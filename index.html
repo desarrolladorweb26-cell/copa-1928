@@ -1173,3 +1173,2345 @@
           <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#fde68a"/>
             <stop offset="50%" stop-color="#f59e0b"/>
+            <stop offset="100%" stop-color="#b45309"/>
+          </linearGradient>
+        </defs>
+        <rect width="1200" height="1600" fill="url(#sky)"/>
+        <polygon points="160,180 540,980 20,980" fill="#60a5fa" opacity="0.11"/>
+        <polygon points="1040,180 1180,980 660,980" fill="#60a5fa" opacity="0.11"/>
+        <ellipse cx="600" cy="1160" rx="760" ry="340" fill="url(#pitch)" stroke="#10b981" stroke-width="5" opacity="0.92"/>
+        <ellipse cx="600" cy="1120" rx="220" ry="85" fill="none" stroke="#a7f3d0" stroke-width="4" opacity="0.5"/>
+        <line x1="0" y1="1120" x2="1200" y2="1120" stroke="#a7f3d0" stroke-width="4" opacity="0.45"/>
+        <g transform="translate(600,560)">
+          <path d="M-150,-170 L150,-170 L130,30 C115,135 0,205 0,205 C0,205 -115,135 -130,30 Z" fill="#0f172a" stroke="url(#gold)" stroke-width="14"/>
+          <circle cx="0" cy="-10" r="78" fill="#f8fafc" stroke="#0f172a" stroke-width="6"/>
+          <polygon points="0,-52 38,-24 23,20 -23,20 -38,-24" fill="#0f172a"/>
+          <polygon points="0,-88 26,-68 0,-52 -26,-68" fill="#0f172a"/>
+          <polygon points="72,-28 58,12 38,-24 55,-52" fill="#0f172a"/>
+          <polygon points="-72,-28 -58,12 -38,-24 -55,-52" fill="#0f172a"/>
+          <polygon points="44,64 0,68 23,20 58,34" fill="#0f172a"/>
+          <polygon points="-44,64 0,68 -23,20 -58,34" fill="#0f172a"/>
+        </g>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function getDefaultLogoSvg(color = "#10b981") {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <defs>
+          <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${color}"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+          </linearGradient>
+        </defs>
+        <rect width="100" height="100" rx="22" fill="url(#lg)"/>
+        <path d="M50 14 L80 26 V52 C80 71 50 86 50 86 C50 86 20 71 20 52 V26 Z" fill="#0b1222" stroke="#f59e0b" stroke-width="4"/>
+        <circle cx="50" cy="49" r="16" fill="#fff"/>
+        <polygon points="50,39 59,46 55,56 45,56 41,46" fill="#0b1222"/>
+      </svg>`;
+    }
+
+    /* ==================== DATOS INICIALES DE EJEMPLO (8 EQUIPOS + 64 JUGADORES) ==================== */
+    function createDefaultState() {
+      const teams = [
+        {
+          id: "t1", name: "Atlético Norte", short: "ATN", color: "#ef4444",
+          players: [
+            { id: "p101", num: 1, name: "Marcos Benítez" },
+            { id: "p102", num: 2, name: "Lucas Pereyra" },
+            { id: "p103", num: 4, name: "Facundo Sosa" },
+            { id: "p104", num: 5, name: "Matías Giménez" },
+            { id: "p105", num: 7, name: "Nicolás Acosta" },
+            { id: "p106", num: 9, name: "Julián Romero" },
+            { id: "p107", num: 10, name: "Enzo Villalba" },
+            { id: "p108", num: 11, name: "Tomás Ferreyra" }
+          ]
+        },
+        {
+          id: "t2", name: "Deportivo Sur", short: "DPS", color: "#3b82f6",
+          players: [
+            { id: "p201", num: 1, name: "Sebastián Roldán" },
+            { id: "p202", num: 3, name: "Gonzalo Díaz" },
+            { id: "p203", num: 5, name: "Ramiro Cabrera" },
+            { id: "p204", num: 6, name: "Diego Molina" },
+            { id: "p205", num: 8, name: "Franco Maidana" },
+            { id: "p206", num: 9, name: "Lautaro Silva" },
+            { id: "p207", num: 10, name: "Agustín Torres" },
+            { id: "p208", num: 14, name: "Kevin Bustos" }
+          ]
+        },
+        {
+          id: "t3", name: "Unión Central", short: "UNC", color: "#10b981",
+          players: [
+            { id: "p301", num: 1, name: "Hernán López" },
+            { id: "p302", num: 2, name: "Ezequiel Navarro" },
+            { id: "p303", num: 5, name: "Ignacio Méndez" },
+            { id: "p304", num: 7, name: "Valentín Ortiz" },
+            { id: "p305", num: 8, name: "Bruno Suárez" },
+            { id: "p306", num: 9, name: "Maximiliano Vega" },
+            { id: "p307", num: 10, name: "Leandro Ríos" },
+            { id: "p308", num: 17, name: "Santiago Ibáñez" }
+          ]
+        },
+        {
+          id: "t4", name: "Defensores FC", short: "DFC", color: "#f59e0b",
+          players: [
+            { id: "p401", num: 1, name: "Cristian Álvarez" },
+            { id: "p402", num: 4, name: "Pablo Domínguez" },
+            { id: "p403", num: 5, name: "Rodrigo Núñez" },
+            { id: "p404", num: 6, name: "Federico Campos" },
+            { id: "p405", num: 8, name: "Alejo Herrera" },
+            { id: "p406", num: 9, name: "Gastón Medina" },
+            { id: "p407", num: 10, name: "Iván Quiroga" },
+            { id: "p408", num: 19, name: "Damián Castro" }
+          ]
+        },
+        {
+          id: "t5", name: "Real Barrio", short: "RBA", color: "#8b5cf6",
+          players: [
+            { id: "p501", num: 1, name: "Walter Sánchez" },
+            { id: "p502", num: 2, name: "Nahuel Godoy" },
+            { id: "p503", num: 5, name: "Esteban Paz" },
+            { id: "p504", num: 7, name: "Joaquín Vera" },
+            { id: "p505", num: 8, name: "Alan Ponce" },
+            { id: "p506", num: 9, name: "Emiliano Cruz" },
+            { id: "p507", num: 10, name: "Thiago Morales" },
+            { id: "p508", num: 20, name: "Brian Delgado" }
+          ]
+        },
+        {
+          id: "t6", name: "Juventud Unida", short: "JUV", color: "#06b6d4",
+          players: [
+            { id: "p601", num: 1, name: "Claudio Ramos" },
+            { id: "p602", num: 3, name: "Oscar Cardozo" },
+            { id: "p603", num: 5, name: "Mauro Ledesma" },
+            { id: "p604", num: 7, name: "Uriel Chávez" },
+            { id: "p605", num: 8, name: "Bautista Arias" },
+            { id: "p606", num: 9, name: "Nicolás Miranda" },
+            { id: "p607", num: 10, name: "Ciro Maldonado" },
+            { id: "p608", num: 22, name: "Axel Figueroa" }
+          ]
+        },
+        {
+          id: "t7", name: "San Lorenzo Oeste", short: "SLO", color: "#ec4899",
+          players: [
+            { id: "p701", num: 1, name: "Gabriel Duarte" },
+            { id: "p702", num: 2, name: "Jorge Mansilla" },
+            { id: "p703", num: 5, name: "Renzo Aguilera" },
+            { id: "p704", num: 7, name: "Lisandro Gómez" },
+            { id: "p705", num: 8, name: "Fabio Barrios" },
+            { id: "p706", num: 9, name: "Mateo Escobar" },
+            { id: "p707", num: 10, name: "Adrián Correa" },
+            { id: "p708", num: 15, name: "Simón Cáceres" }
+          ]
+        },
+        {
+          id: "t8", name: "La Banda FC", short: "LBD", color: "#84cc16",
+          players: [
+            { id: "p801", num: 1, name: "Darío Ramírez" },
+            { id: "p802", num: 4, name: "Sergio Ojeda" },
+            { id: "p803", num: 5, name: "Milton Paredes" },
+            { id: "p804", num: 7, name: "Dylan Salazar" },
+            { id: "p805", num: 8, name: "Joel Alarcón" },
+            { id: "p806", num: 9, name: "Tobías Villagra" },
+            { id: "p807", num: 10, name: "Luka Montenegro" },
+            { id: "p808", num: 18, name: "Camilo Sosa" }
+          ]
+        }
+      ];
+
+      const matches = [
+        {
+          id: "m1", round: 1, date: "Sáb 15:00 • Cancha 1", status: "finalizado",
+          homeId: "t1", awayId: "t2", homeGoals: 3, awayGoals: 1,
+          mvpPlayerId: "p107", mvpCustom: "",
+          cards: [
+            { id: "c1", teamId: "t1", playerId: "p104", type: "yellow", note: "Min 24'" },
+            { id: "c2", teamId: "t2", playerId: "p203", type: "yellow", note: "Min 38'" }
+          ]
+        },
+        {
+          id: "m2", round: 1, date: "Sáb 16:30 • Cancha 1", status: "finalizado",
+          homeId: "t3", awayId: "t4", homeGoals: 2, awayGoals: 2,
+          mvpPlayerId: "p307", mvpCustom: "",
+          cards: [
+            { id: "c3", teamId: "t4", playerId: "p403", type: "red", note: "Doble amarilla Min 71'" }
+          ]
+        },
+        {
+          id: "m3", round: 1, date: "Sáb 18:00 • Cancha 2", status: "finalizado",
+          homeId: "t5", awayId: "t6", homeGoals: 1, awayGoals: 0,
+          mvpPlayerId: "p506", mvpCustom: "",
+          cards: [
+            { id: "c4", teamId: "t6", playerId: "p602", type: "yellow", note: "Min 52'" }
+          ]
+        },
+        {
+          id: "m4", round: 1, date: "Sáb 19:30 • Cancha 2", status: "finalizado",
+          homeId: "t7", awayId: "t8", homeGoals: 0, awayGoals: 2,
+          mvpPlayerId: "p807", mvpCustom: "",
+          cards: []
+        },
+        {
+          id: "m5", round: 2, date: "Sáb 15:00 • Cancha 1", status: "finalizado",
+          homeId: "t1", awayId: "t3", homeGoals: 2, awayGoals: 1,
+          mvpPlayerId: "p106", mvpCustom: "",
+          cards: [
+            { id: "c5", teamId: "t1", playerId: "p104", type: "yellow", note: "Min 60' (2da acumulada)" },
+            { id: "c6", teamId: "t3", playerId: "p303", type: "yellow", note: "Min 41'" }
+          ]
+        },
+        {
+          id: "m6", round: 2, date: "Sáb 16:30 • Cancha 1", status: "finalizado",
+          homeId: "t2", awayId: "t4", homeGoals: 1, awayGoals: 0,
+          mvpPlayerId: "p207", mvpCustom: "",
+          cards: [
+            { id: "c7", teamId: "t2", playerId: "p203", type: "yellow", note: "Min 30'" }
+          ]
+        },
+        {
+          id: "m7", round: 2, date: "Sáb 18:00 • Cancha 2", status: "en_juego",
+          homeId: "t5", awayId: "t7", homeGoals: 1, awayGoals: 1,
+          mvpPlayerId: "", mvpCustom: "",
+          cards: []
+        },
+        {
+          id: "m8", round: 2, date: "Sáb 19:30 • Cancha 2", status: "programado",
+          homeId: "t6", awayId: "t8", homeGoals: 0, awayGoals: 0,
+          mvpPlayerId: "", mvpCustom: "",
+          cards: []
+        },
+        {
+          id: "m9", round: 3, date: "Próximo Sáb 15:00", status: "programado",
+          homeId: "t1", awayId: "t8", homeGoals: 0, awayGoals: 0,
+          mvpPlayerId: "", mvpCustom: "",
+          cards: []
+        },
+        {
+          id: "m10", round: 3, date: "Próximo Sáb 16:30", status: "programado",
+          homeId: "t2", awayId: "t5", homeGoals: 0, awayGoals: 0,
+          mvpPlayerId: "", mvpCustom: "",
+          cards: []
+        }
+      ];
+
+      return {
+        tournament: {
+          name: "Copa 1928",
+          subtitle: "Temporada 2026 • Fútbol Amateur",
+          adminPin: "1234",
+          logoUrl: "",
+          logoColor: "#10b981"
+        },
+        cover: {
+          imageUrl: getDefaultCoverSvg(),
+          fit: "cover",
+          showOverlay: true,
+          title: "COPA 1928",
+          subtitle: "Temporada 2026 • Fixture, Posiciones, Planteles y Disciplina",
+          ctaText: "⚽ TOCAR PARA ENTRAR AL FIXTURE"
+        },
+        socials: {
+          enabled: true,
+          label: "Seguinos en nuestras redes",
+          instagram: "https://instagram.com/",
+          facebook: "",
+          whatsapp: "",
+          tiktok: "",
+          youtube: "",
+          x: ""
+        },
+        disciplineConfig: {
+          title: "Tribunal de Disciplina y Alertas",
+          message: "Al llegar a 2 amarillas el jugador entra en Alarma (en capilla). Con 3 amarillas acumuladas o 1 tarjeta roja directa queda suspendido automáticamente para la siguiente fecha.",
+          yellowWarnLimit: 2,
+          yellowSuspendLimit: 3,
+          yellowSuspendMatches: 1,
+          redSuspendMatches: 1,
+          pulseAlarm: true
+        },
+        manualCards: [],
+        playerStatusOverrides: {},
+        teams,
+        matches,
+        updatedAt: Date.now()
+      };
+    }
+
+    function sanitizeState(raw) {
+      const def = createDefaultState();
+      if (!raw || typeof raw !== "object") return def;
+      return {
+        tournament: { ...def.tournament, ...(raw.tournament || {}) },
+        cover: { ...def.cover, ...(raw.cover || {}) },
+        socials: { ...def.socials, ...(raw.socials || {}) },
+        disciplineConfig: { ...def.disciplineConfig, ...(raw.disciplineConfig || {}) },
+        manualCards: Array.isArray(raw.manualCards) ? raw.manualCards : [],
+        playerStatusOverrides: (raw.playerStatusOverrides && typeof raw.playerStatusOverrides === "object") ? raw.playerStatusOverrides : {},
+        teams: Array.isArray(raw.teams) && raw.teams.length ? raw.teams.map(t => ({
+          id: t.id || ("t_" + Math.random().toString(36).slice(2, 7)),
+          name: t.name || "Equipo",
+          short: t.short || "EQP",
+          color: t.color || "#10b981",
+          players: Array.isArray(t.players) ? t.players : []
+        })) : def.teams,
+        matches: Array.isArray(raw.matches) ? raw.matches.map(m => ({
+          id: m.id || ("m_" + Math.random().toString(36).slice(2, 7)),
+          round: Number(m.round) || 1,
+          date: m.date || "",
+          status: ["programado", "en_juego", "finalizado"].includes(m.status) ? m.status : "programado",
+          homeId: m.homeId || "",
+          awayId: m.awayId || "",
+          homeGoals: Number(m.homeGoals) || 0,
+          awayGoals: Number(m.awayGoals) || 0,
+          mvpPlayerId: m.mvpPlayerId || "",
+          mvpCustom: m.mvpCustom || "",
+          cards: Array.isArray(m.cards) ? m.cards : []
+        })) : def.matches,
+        updatedAt: Number(raw.updatedAt) || Date.now()
+      };
+    }
+
+    function loadInitialState() {
+      try {
+        const embeddedEl = document.getElementById("initial-tournament-data");
+        if (embeddedEl && embeddedEl.textContent.trim() && embeddedEl.textContent.trim() !== "null") {
+          const parsedEmbedded = JSON.parse(embeddedEl.textContent);
+          if (parsedEmbedded && typeof parsedEmbedded === "object") {
+            return sanitizeState(parsedEmbedded);
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const saved = SafeStorage.get(STORAGE_KEY);
+        if (saved) return sanitizeState(JSON.parse(saved));
+      } catch (e) {}
+
+      return createDefaultState();
+    }
+
+    /* ==================== ESTADO GLOBAL DE LA APP ==================== */
+    let state = loadInitialState();
+    let ui = {
+      activeTab: "fixture",
+      isAdmin: false,
+      filterRound: "all",
+      filterTeam: "all",
+      adminTeamId: state.teams[0]?.id || "",
+      deferredInstallPrompt: null,
+      installBarDismissed: false,
+      cloudConnected: false,
+      cloudError: ""
+    };
+
+    /* ==================== DETECCIÓN DE DISPOSITIVO E INSTALACIÓN ==================== */
+    function isAppInstalledStandalone() {
+      try {
+        return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function detectPlatform() {
+      const ua = navigator.userAgent || "";
+      const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isAndroid = /Android/i.test(ua);
+      const isInAppBrowser = /WhatsApp|Instagram|FBAN|FBAV|Line|TikTok/i.test(ua);
+      return { isIOS, isAndroid, isInAppBrowser };
+    }
+
+    function updateInstallButtonsVisibility() {
+      const installed = isAppInstalledStandalone();
+      const coverBtn = document.getElementById("coverInstallBtn");
+      const headerBtn = document.getElementById("installBtn");
+      const fabBar = document.getElementById("floatingInstallBar");
+
+      if (coverBtn) coverBtn.style.display = installed ? "none" : "inline-flex";
+      if (headerBtn) headerBtn.style.display = installed ? "none" : "inline-flex";
+
+      if (fabBar) {
+        if (installed || ui.installBarDismissed) {
+          fabBar.classList.add("hidden");
+        } else {
+          fabBar.classList.remove("hidden");
+        }
+      }
+    }
+
+    /* ==================== FIREBASE FIRESTORE ENGINE ==================== */
+    let db = null;
+    let firestoreUnsub = null;
+    let isApplyingRemote = false;
+
+    function getFirebaseConfig() {
+      let base = { ...FIREBASE_CONFIG };
+      try {
+        const embeddedFb = document.getElementById("initial-firebase-config");
+        if (embeddedFb && embeddedFb.textContent.trim() && embeddedFb.textContent.trim() !== "null") {
+          const parsed = JSON.parse(embeddedFb.textContent);
+          if (parsed && parsed.projectId) base = { ...base, ...parsed };
+        }
+      } catch (e) {}
+
+      try {
+        const saved = SafeStorage.get(FB_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.projectId) base = { ...base, ...parsed };
+        }
+      } catch (e) {}
+
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlDoc = params.get("torneo");
+        if (urlDoc) base.tournamentDocId = urlDoc.trim();
+      } catch (e) {}
+
+      return base;
+    }
+
+    async function initFirebaseSync() {
+      const cfg = getFirebaseConfig();
+      if (!cfg.apiKey || !cfg.projectId || typeof firebase === "undefined") {
+        ui.cloudConnected = false;
+        updateSyncIndicator();
+        return;
+      }
+      try {
+        if (firestoreUnsub) {
+          firestoreUnsub();
+          firestoreUnsub = null;
+        }
+        let appInstance;
+        if (!firebase.apps.length) {
+          appInstance = firebase.initializeApp({
+            apiKey: cfg.apiKey,
+            authDomain: cfg.authDomain,
+            projectId: cfg.projectId,
+            storageBucket: cfg.storageBucket,
+            messagingSenderId: cfg.messagingSenderId,
+            appId: cfg.appId
+          });
+        } else {
+          appInstance = firebase.app();
+        }
+
+        if (firebase.auth) {
+          try { await firebase.auth().signInAnonymously(); } catch (e) {}
+        }
+
+        db = firebase.firestore(appInstance);
+        const docId = (cfg.tournamentDocId || "copa-1928").trim();
+        const docRef = db.collection("torneos").doc(docId);
+
+        firestoreUnsub = docRef.onSnapshot((snap) => {
+          ui.cloudConnected = true;
+          ui.cloudError = "";
+          updateSyncIndicator();
+          if (snap.exists) {
+            const remoteData = snap.data();
+            if (remoteData && remoteData.payload) {
+              const parsed = sanitizeState(remoteData.payload);
+              if ((parsed.updatedAt || 0) > (state.updatedAt || 0)) {
+                isApplyingRemote = true;
+                state = parsed;
+                SafeStorage.set(STORAGE_KEY, JSON.stringify(state));
+                isApplyingRemote = false;
+                renderAll();
+              }
+            }
+          } else {
+            pushStateToFirebase();
+          }
+        }, (err) => {
+          ui.cloudConnected = false;
+          ui.cloudError = err.message || "Error de conexión Firestore";
+          updateSyncIndicator();
+          if (ui.isAdmin) renderAll();
+        });
+      } catch (err) {
+        ui.cloudConnected = false;
+        ui.cloudError = err.message || "Configuración Firebase inválida";
+        updateSyncIndicator();
+      }
+    }
+
+    function pushStateToFirebase() {
+      if (!db || isApplyingRemote) return;
+      const cfg = getFirebaseConfig();
+      if (!cfg.projectId) return;
+      const docId = (cfg.tournamentDocId || "copa-1928").trim();
+      db.collection("torneos").doc(docId).set({
+        payload: state,
+        updatedAt: state.updatedAt
+      }).then(() => {
+        ui.cloudConnected = true;
+        ui.cloudError = "";
+        updateSyncIndicator();
+      }).catch((err) => {
+        ui.cloudError = err.message || "Error al guardar en nube (verificá tamaño de imagen o reglas Firestore)";
+        updateSyncIndicator();
+        showToast("⚠️ Error nube: " + ui.cloudError);
+      });
+    }
+
+    function saveState(skipCloud = false) {
+      if (!ui.isAdmin) return;
+      state.updatedAt = Date.now();
+      SafeStorage.set(STORAGE_KEY, JSON.stringify(state));
+      if (!skipCloud) pushStateToFirebase();
+      renderAll();
+    }
+
+    function updateSyncIndicator() {
+      const el = document.getElementById("syncIndicator");
+      if (!el) return;
+      if (ui.cloudConnected) {
+        el.className = "sync-pill cloud";
+        el.textContent = "☁️ En Vivo";
+      } else if (ui.cloudError) {
+        el.className = "sync-pill err";
+        el.textContent = "⚠️ Sin Red";
+      } else {
+        el.className = "sync-pill";
+        el.textContent = "💾 Local";
+      }
+    }
+
+    /* ==================== UTILIDADES Y CÁLCULOS ==================== */
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function getTeam(id) {
+      return state.teams.find(t => t.id === id) || { id, name: "Por definir", short: "TBD", color: "#475569", players: [] };
+    }
+
+    function findPlayer(playerId) {
+      for (const team of state.teams) {
+        const p = team.players.find(pl => pl.id === playerId);
+        if (p) return { player: p, team };
+      }
+      return null;
+    }
+
+    function computeStandings() {
+      const map = {};
+      state.teams.forEach(t => {
+        map[t.id] = { team: t, pts: 0, pj: 0, pg: 0, pe: 0, pp: 0, gf: 0, gc: 0, dg: 0 };
+      });
+      state.matches.forEach(m => {
+        if (m.status !== "finalizado") return;
+        const h = map[m.homeId];
+        const a = map[m.awayId];
+        if (!h || !a) return;
+        const hg = Number(m.homeGoals) || 0;
+        const ag = Number(m.awayGoals) || 0;
+        h.pj++; a.pj++;
+        h.gf += hg; h.gc += ag;
+        a.gf += ag; a.gc += hg;
+        if (hg > ag) {
+          h.pg++; h.pts += 3; a.pp++;
+        } else if (ag > hg) {
+          a.pg++; a.pts += 3; h.pp++;
+        } else {
+          h.pe++; a.pe++; h.pts += 1; a.pts += 1;
+        }
+      });
+      const list = Object.values(map);
+      list.forEach(r => r.dg = r.gf - r.gc);
+      list.sort((x, y) => (y.pts - x.pts) || (y.dg - x.dg) || (y.gf - x.gf) || x.team.name.localeCompare(y.team.name));
+      return list;
+    }
+
+    function computePlayerStats() {
+      const stats = {};
+      state.teams.forEach(t => {
+        t.players.forEach(p => {
+          stats[p.id] = {
+            player: p,
+            team: t,
+            yellow: 0,
+            red: 0,
+            mvp: 0,
+            history: []
+          };
+        });
+      });
+
+      state.matches.forEach(m => {
+        const home = getTeam(m.homeId);
+        const away = getTeam(m.awayId);
+        const matchLabel = `Fecha ${m.round} (${home.short} vs ${away.short})`;
+        if (m.mvpPlayerId && stats[m.mvpPlayerId]) {
+          stats[m.mvpPlayerId].mvp++;
+        }
+        (m.cards || []).forEach(c => {
+          if (stats[c.playerId]) {
+            if (c.type === "yellow") stats[c.playerId].yellow++;
+            if (c.type === "red") stats[c.playerId].red++;
+            stats[c.playerId].history.push({
+              id: c.id,
+              source: "match",
+              matchId: m.id,
+              type: c.type,
+              context: matchLabel,
+              note: c.note || ""
+            });
+          }
+        });
+      });
+
+      (state.manualCards || []).forEach(mc => {
+        if (stats[mc.playerId]) {
+          if (mc.type === "yellow") stats[mc.playerId].yellow++;
+          if (mc.type === "red") stats[mc.playerId].red++;
+          stats[mc.playerId].history.push({
+            id: mc.id,
+            source: "manual",
+            type: mc.type,
+            context: "Sanción / Carga Directa",
+            note: mc.note || ""
+          });
+        }
+      });
+
+      const cfg = state.disciplineConfig;
+      Object.values(stats).forEach(s => {
+        const override = state.playerStatusOverrides[s.player.id] || "auto";
+        if (override !== "auto") {
+          s.status = override;
+        } else if (s.red > 0 || s.yellow >= Number(cfg.yellowSuspendLimit || 3)) {
+          s.status = "suspended";
+        } else if (s.yellow >= Number(cfg.yellowWarnLimit || 2)) {
+          s.status = "warning";
+        } else {
+          s.status = "ok";
+        }
+      });
+
+      return stats;
+    }
+
+    function compressImageFile(file, maxDim = 960, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            let dataUrl = canvas.toDataURL("image/jpeg", quality);
+            if (dataUrl.length > 420000) {
+              dataUrl = canvas.toDataURL("image/jpeg", 0.52);
+            }
+            resolve(dataUrl);
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function requireAdmin(callback) {
+      if (ui.isAdmin) {
+        if (typeof callback === "function") callback();
+        return;
+      }
+      openModal("🔐 Acceso Administrador", `
+        <p class="muted" style="margin-bottom:12px;">Solo el administrador puede editar el torneo. Ingresá el PIN para habilitar el panel (PIN inicial: <strong>1234</strong>).</p>
+        <form id="pinForm">
+          <div class="form-group">
+            <label>PIN de Administrador</label>
+            <input type="password" id="pinInput" class="input" inputmode="numeric" placeholder="••••" autofocus required />
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+            <button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Desbloquear</button>
+          </div>
+        </form>
+      `);
+      setTimeout(() => {
+        const form = document.getElementById("pinForm");
+        const input = document.getElementById("pinInput");
+        if (input) input.focus();
+        if (form) {
+          form.onsubmit = (e) => {
+            e.preventDefault();
+            if ((input.value || "").trim() === String(state.tournament.adminPin || "1234")) {
+              ui.isAdmin = true;
+              closeModal();
+              showToast("🔓 Modo Administrador activado");
+              renderAll();
+              if (typeof callback === "function") callback();
+            } else {
+              showToast("❌ PIN incorrecto");
+              input.value = "";
+              input.focus();
+            }
+          };
+        }
+      }, 30);
+    }
+
+    /* ==================== MODAL HELPERS ==================== */
+    function openModal(title, bodyHtml) {
+      const backdrop = document.getElementById("modalBackdrop");
+      const box = document.getElementById("modalBox");
+      box.innerHTML = `
+        <div class="modal-head">
+          <strong style="font-size:1.02rem;">${title}</strong>
+          <button type="button" class="btn btn-ghost btn-sm" data-action="close-modal">✕</button>
+        </div>
+        <div>${bodyHtml}</div>
+      `;
+      backdrop.classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.add("hidden");
+    }
+
+    /* ==================== RENDER COVER & HEADER ==================== */
+    function renderCoverAndHeader() {
+      const c = state.cover;
+      const coverImg = document.getElementById("coverImage");
+      coverImg.src = c.imageUrl || getDefaultCoverSvg();
+      coverImg.className = "cover-bg" + (c.fit === "contain" ? " contain-mode" : "");
+
+      const overlay = document.getElementById("coverOverlay");
+      const grad = document.getElementById("coverGradient");
+      overlay.style.display = c.showOverlay ? "block" : "none";
+      grad.style.display = c.showOverlay ? "block" : "none";
+
+      const coverEditBtn = document.getElementById("coverEditBtn");
+      if (coverEditBtn) coverEditBtn.style.display = ui.isAdmin ? "inline-flex" : "none";
+
+      document.getElementById("coverTitleText").textContent = c.title || state.tournament.name;
+      document.getElementById("coverSubtitleText").textContent = c.subtitle || state.tournament.subtitle;
+      document.getElementById("coverCtaText").textContent = c.ctaText || "⚽ TOCAR PARA ENTRAR AL FIXTURE";
+
+      const coverSocials = document.getElementById("coverSocialsBar");
+      if (coverSocials) {
+        const socials = getActiveSocials();
+        coverSocials.innerHTML = socials.map(it => `
+          <a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer" class="cover-social-link" data-stop-cover="true" title="Seguir en ${esc(it.name)}">
+            ${it.svg}
+          </a>
+        `).join("");
+      }
+
+      const logoBox = document.getElementById("headerLogo");
+      if (state.tournament.logoUrl) {
+        logoBox.innerHTML = `<img src="${esc(state.tournament.logoUrl)}" alt="Logo" />`;
+      } else {
+        logoBox.innerHTML = getDefaultLogoSvg(state.tournament.logoColor || "#10b981");
+      }
+
+      document.getElementById("headerTitle").textContent = state.tournament.name;
+      document.getElementById("headerSub").textContent = state.tournament.subtitle;
+
+      const visitorBtn = document.getElementById("visitorPreviewBtn");
+      if (visitorBtn) visitorBtn.style.display = ui.isAdmin ? "inline-flex" : "none";
+
+      const adminBtn = document.getElementById("adminToggleBtn");
+      adminBtn.className = "icon-btn" + (ui.isAdmin ? " admin-on" : "");
+      adminBtn.textContent = ui.isAdmin ? "🔓 Admin" : "🔒 Admin";
+
+      const navAdminTab = document.getElementById("navAdminTab");
+      if (navAdminTab) navAdminTab.style.display = ui.isAdmin ? "inline-flex" : "none";
+
+      if (!ui.isAdmin && ui.activeTab === "admin") {
+        ui.activeTab = "fixture";
+      }
+
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === ui.activeTab);
+      });
+
+      const stats = Object.values(computePlayerStats());
+      const alarmCount = stats.filter(s => s.status === "suspended" || s.status === "warning").length;
+      const badge = document.getElementById("navAlarmBadge");
+      if (alarmCount > 0) {
+        badge.style.display = "inline-block";
+        badge.textContent = alarmCount;
+      } else {
+        badge.style.display = "none";
+      }
+
+      updateSyncIndicator();
+      updateInstallButtonsVisibility();
+    }
+
+    /* ==================== RENDER PESTAÑA 1: FIXTURE ==================== */
+    function renderFixture() {
+      const rounds = [...new Set(state.matches.map(m => m.round))].sort((a, b) => a - b);
+
+      const filtered = state.matches.filter(m => {
+        if (ui.filterRound !== "all" && String(m.round) !== String(ui.filterRound)) return false;
+        if (ui.filterTeam !== "all" && m.homeId !== ui.filterTeam && m.awayId !== ui.filterTeam) return false;
+        return true;
+      });
+
+      let html = `
+        <div class="card-header">
+          <div class="card-title">📅 Fixture de Partidos</div>
+          ${ui.isAdmin ? `
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" data-action="open-new-match">+ Nuevo Partido</button>
+            </div>
+          ` : `<span class="muted">Tocá un equipo para ver su plantel</span>`}
+        </div>
+
+        <div class="filters-row">
+          <select class="select" data-action="filter-round">
+            <option value="all">Todas las Fechas</option>
+            ${rounds.map(r => `<option value="${r}" ${String(ui.filterRound) === String(r) ? "selected" : ""}>Fecha ${r}</option>`).join("")}
+          </select>
+          <select class="select" data-action="filter-team">
+            <option value="all">Todos los Equipos</option>
+            ${state.teams.map(t => `<option value="${t.id}" ${ui.filterTeam === t.id ? "selected" : ""}>${esc(t.name)}</option>`).join("")}
+          </select>
+        </div>
+      `;
+
+      if (!filtered.length) {
+        html += `<div class="card" style="text-align:center;padding:30px;"><p class="muted">No hay partidos para el filtro seleccionado.</p></div>`;
+        return html;
+      }
+
+      filtered.forEach(m => {
+        const home = getTeam(m.homeId);
+        const away = getTeam(m.awayId);
+        const statusLabel = m.status === "finalizado" ? "Finalizado" : m.status === "en_juego" ? "En Juego" : "Programado";
+        const mvpInfo = m.mvpPlayerId ? findPlayer(m.mvpPlayerId) : null;
+        const mvpText = mvpInfo ? `#${mvpInfo.player.num} ${mvpInfo.player.name}` : (m.mvpCustom || "");
+
+        html += `
+          <div class="match-card">
+            <div class="match-meta">
+              <span><strong>Fecha ${m.round}</strong> • ${esc(m.date || "Horario a confirmar")}</span>
+              <span class="status-pill status-${m.status}">${statusLabel}</span>
+            </div>
+
+            <div class="match-scoreboard">
+              <div class="team-tap" data-action="open-roster" data-team-id="${home.id}">
+                <div class="team-shield" style="background:${esc(home.color)}">${esc(home.short)}</div>
+                <div class="team-name">${esc(home.name)}</div>
+                <div class="team-hint">👥 Ver plantel (${home.players.length})</div>
+              </div>
+
+              <div class="score-box">
+                <span>${m.status === "programado" ? "-" : m.homeGoals}</span>
+                <span style="color:var(--muted);font-size:0.9rem;">:</span>
+                <span>${m.status === "programado" ? "-" : m.awayGoals}</span>
+              </div>
+
+              <div class="team-tap" data-action="open-roster" data-team-id="${away.id}">
+                <div class="team-shield" style="background:${esc(away.color)}">${esc(away.short)}</div>
+                <div class="team-name">${esc(away.name)}</div>
+                <div class="team-hint">👥 Ver plantel (${away.players.length})</div>
+              </div>
+            </div>
+
+            ${(mvpText || (m.cards && m.cards.length) || ui.isAdmin) ? `
+              <div class="match-events">
+                ${mvpText ? `<span class="event-chip mvp">⭐ MVP: ${esc(mvpText)}</span>` : ""}
+                ${(m.cards || []).map(c => {
+                  const found = findPlayer(c.playerId);
+                  const pLabel = found ? `#${found.player.num} ${found.player.name}` : "Jugador";
+                  return `<span class="event-chip">${c.type === "red" ? "🟥" : "🟨"} ${esc(pLabel)}</span>`;
+                }).join("")}
+                ${ui.isAdmin ? `
+                  <button type="button" class="btn btn-gold btn-sm" style="margin-left:auto;" data-action="edit-match" data-match-id="${m.id}">
+                    ✏️ Editar Resultado / Tarjetas
+                  </button>
+                ` : ""}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      });
+
+      return html;
+    }
+
+    /* ==================== RENDER PESTAÑA 2: POSICIONES ==================== */
+    function renderStandings() {
+      const rows = computeStandings();
+      return `
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🏆 Tabla de Posiciones</div>
+            <span class="muted">Actualizada en vivo con partidos finalizados</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="num-col">#</th>
+                  <th>Equipo (tocá para plantel)</th>
+                  <th class="num-col">PTS</th>
+                  <th class="num-col">PJ</th>
+                  <th class="num-col">PG</th>
+                  <th class="num-col">PE</th>
+                  <th class="num-col">PP</th>
+                  <th class="num-col">GF</th>
+                  <th class="num-col">GC</th>
+                  <th class="num-col">DG</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map((r, i) => `
+                  <tr class="${i < 4 ? "qualify-row" : ""}">
+                    <td class="num-col"><strong>${i + 1}</strong></td>
+                    <td>
+                      <button type="button" data-action="open-roster" data-team-id="${r.team.id}" style="display:inline-flex;align-items:center;gap:8px;font-weight:700;text-align:left;">
+                        <span style="width:12px;height:12px;border-radius:4px;background:${esc(r.team.color)};display:inline-block;"></span>
+                        ${esc(r.team.name)}
+                      </button>
+                    </td>
+                    <td class="pts-col">${r.pts}</td>
+                    <td class="num-col">${r.pj}</td>
+                    <td class="num-col">${r.pg}</td>
+                    <td class="num-col">${r.pe}</td>
+                    <td class="num-col">${r.pp}</td>
+                    <td class="num-col">${r.gf}</td>
+                    <td class="num-col">${r.gc}</td>
+                    <td class="num-col">${r.dg > 0 ? "+" + r.dg : r.dg}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+          <p class="muted" style="margin-top:10px;">🟢 Barra verde izquierda: Zona de clasificación (Top 4).</p>
+        </div>
+      `;
+    }
+
+    /* ==================== RENDER PESTAÑA 3: DISCIPLINA & ALERTAS ==================== */
+    function renderDiscipline() {
+      const cfg = state.disciplineConfig;
+      const allStats = Object.values(computePlayerStats());
+      const suspendedList = allStats.filter(s => s.status === "suspended");
+      const warningList = allStats.filter(s => s.status === "warning");
+
+      const disciplinedPlayers = allStats
+        .filter(s => s.yellow > 0 || s.red > 0 || s.status !== "ok")
+        .sort((a, b) => {
+          const rank = { suspended: 3, warning: 2, ok: 1 };
+          return (rank[b.status] - rank[a.status]) || (b.red - a.red) || (b.yellow - a.yellow);
+        });
+
+      const allEvents = [];
+      allStats.forEach(s => {
+        s.history.forEach(h => {
+          allEvents.push({ ...h, player: s.player, team: s.team });
+        });
+      });
+
+      return `
+        <div class="alarm-banner ${cfg.pulseAlarm && (suspendedList.length || warningList.length) ? "alarm-pulse" : ""}">
+          <div class="card-header" style="margin-bottom:6px;">
+            <div class="card-title">🚨 ${esc(cfg.title)}</div>
+            ${ui.isAdmin ? `
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-gold btn-sm" data-action="open-discipline-editor">
+                  ✏️ Editar Disciplina y Alertas
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" data-action="open-add-manual-card">
+                  + Tarjeta / Sanción
+                </button>
+              </div>
+            ` : ""}
+          </div>
+          <p class="muted">${esc(cfg.message)}</p>
+
+          <div class="alarm-grid">
+            <div class="alarm-box red-alarm">
+              <strong style="color:#fca5a5;font-size:0.86rem;">🚨 ALARMA ROJA — SUSPENDIDOS (${suspendedList.length})</strong>
+              ${suspendedList.length ? suspendedList.map(s => `
+                <div class="alarm-item">
+                  <span><strong>#${s.player.num} ${esc(s.player.name)}</strong> <span class="muted">(${esc(s.team.short)})</span></span>
+                  <span>🟨${s.yellow} 🟥${s.red}</span>
+                </div>
+              `).join("") : `<p class="muted" style="margin-top:6px;">Sin jugadores suspendidos actualmente.</p>`}
+            </div>
+
+            <div class="alarm-box yellow-alarm">
+              <strong style="color:#fde047;font-size:0.86rem;">⚠️ ALARMA AMARILLA — EN CAPILLA (${warningList.length})</strong>
+              ${warningList.length ? warningList.map(s => `
+                <div class="alarm-item">
+                  <span><strong>#${s.player.num} ${esc(s.player.name)}</strong> <span class="muted">(${esc(s.team.short)})</span></span>
+                  <span>🟨${s.yellow}/${cfg.yellowSuspendLimit}</span>
+                </div>
+              `).join("") : `<p class="muted" style="margin-top:6px;">Sin jugadores en capilla.</p>`}
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📋 Control de Tarjetas</div>
+            <span class="muted">Límite suspensión: ${cfg.yellowSuspendLimit} 🟨 o 1 🟥</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Jugador</th>
+                  <th>Equipo</th>
+                  <th class="num-col">🟨</th>
+                  <th class="num-col">🟥</th>
+                  <th>Estado</th>
+                  ${ui.isAdmin ? `<th>Edición Rápida Admin</th>` : ""}
+                </tr>
+              </thead>
+              <tbody>
+                ${disciplinedPlayers.length ? disciplinedPlayers.map(s => {
+                  const statusBadge = s.status === "suspended"
+                    ? `<span class="pill-status pill-suspended">🚨 SUSPENDIDO</span>`
+                    : s.status === "warning"
+                    ? `<span class="pill-status pill-warning">⚠️ EN CAPILLA</span>`
+                    : `<span class="pill-status pill-ok">✅ HABILITADO</span>`;
+                  const curOverride = state.playerStatusOverrides[s.player.id] || "auto";
+                  return `
+                    <tr>
+                      <td><strong>#${s.player.num}</strong> ${esc(s.player.name)}</td>
+                      <td>${esc(s.team.name)}</td>
+                      <td class="num-col"><strong>${s.yellow}</strong></td>
+                      <td class="num-col"><strong>${s.red}</strong></td>
+                      <td>${statusBadge}</td>
+                      ${ui.isAdmin ? `
+                        <td>
+                          <div style="display:flex;gap:4px;align-items:center;">
+                            <button type="button" class="btn btn-ghost btn-sm" data-action="quick-card" data-player-id="${s.player.id}" data-team-id="${s.team.id}" data-type="yellow" data-delta="1">+🟨</button>
+                            <button type="button" class="btn btn-ghost btn-sm" data-action="quick-card" data-player-id="${s.player.id}" data-team-id="${s.team.id}" data-type="yellow" data-delta="-1">-🟨</button>
+                            <button type="button" class="btn btn-ghost btn-sm" data-action="quick-card" data-player-id="${s.player.id}" data-team-id="${s.team.id}" data-type="red" data-delta="1">+🟥</button>
+                            <button type="button" class="btn btn-ghost btn-sm" data-action="quick-card" data-player-id="${s.player.id}" data-team-id="${s.team.id}" data-type="red" data-delta="-1">-🟥</button>
+                            <select class="select" style="padding:4px 6px;font-size:0.75rem;width:auto;" data-action="set-player-override" data-player-id="${s.player.id}">
+                              <option value="auto" ${curOverride === "auto" ? "selected" : ""}>Auto</option>
+                              <option value="warning" ${curOverride === "warning" ? "selected" : ""}>⚠️ Alarma</option>
+                              <option value="suspended" ${curOverride === "suspended" ? "selected" : ""}>🚨 Suspendido</option>
+                              <option value="ok" ${curOverride === "ok" ? "selected" : ""}>✅ Habilitado</option>
+                            </select>
+                          </div>
+                        </td>
+                      ` : ""}
+                    </tr>
+                  `;
+                }).join("") : `<tr><td colspan="${ui.isAdmin ? 6 : 5}" style="text-align:center;" class="muted">No hay tarjetas registradas aún.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🗂️ Historial de Tarjetas</div>
+          </div>
+          ${allEvents.length ? allEvents.map(ev => `
+            <div class="alarm-item" style="margin-bottom:6px;">
+              <div>
+                <span>${ev.type === "red" ? "🟥" : "🟨"} <strong>#${ev.player.num} ${esc(ev.player.name)}</strong> (${esc(ev.team.short)})</span>
+                <div class="muted" style="font-size:0.74rem;">${esc(ev.context)} ${ev.note ? "• " + esc(ev.note) : ""}</div>
+              </div>
+              ${ui.isAdmin ? `
+                <button type="button" class="btn btn-danger btn-sm" data-action="delete-card-event" data-source="${ev.source}" data-match-id="${ev.matchId || ""}" data-card-id="${ev.id}">🗑️</button>
+              ` : ""}
+            </div>
+          `).join("") : `<p class="muted">Sin registros en el historial disciplinario.</p>`}
+        </div>
+      `;
+    }
+
+    /* ==================== RENDER PESTAÑA 4: MVP ==================== */
+    function renderMvp() {
+      const list = Object.values(computePlayerStats())
+        .filter(s => s.mvp > 0)
+        .sort((a, b) => b.mvp - a.mvp || a.player.name.localeCompare(b.player.name));
+
+      return `
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⭐ Ranking Jugador del Partido (MVP)</div>
+            <span class="muted">Calculado desde los partidos del Fixture</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="num-col">#</th>
+                  <th>Jugador</th>
+                  <th>Equipo</th>
+                  <th class="num-col">Premios MVP</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.length ? list.map((s, idx) => `
+                  <tr class="${idx === 0 ? "qualify-row" : ""}">
+                    <td class="num-col"><strong>${idx === 0 ? "👑 1" : idx + 1}</strong></td>
+                    <td><strong>#${s.player.num}</strong> ${esc(s.player.name)}</td>
+                    <td>${esc(s.team.name)}</td>
+                    <td class="pts-col">⭐ ${s.mvp}</td>
+                  </tr>
+                `).join("") : `<tr><td colspan="4" style="text-align:center;" class="muted">Aún no se asignaron Jugadores del Partido.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ==================== RENDER PESTAÑA 5: ADMIN (SOLO ORGANIZADOR) ==================== */
+    function renderAdmin() {
+      if (!ui.isAdmin) {
+        return `
+          <div class="card" style="text-align:center;padding:34px 18px;">
+            <div style="font-size:2.4rem;margin-bottom:8px;">🔐</div>
+            <h2 style="margin-bottom:6px;">Acceso Restringido al Administrador</h2>
+            <p class="muted" style="margin-bottom:16px;">Ingresá el PIN de organizador para habilitar la edición.</p>
+            <button type="button" class="btn btn-primary" data-action="toggle-admin">Ingresar PIN</button>
+          </div>
+        `;
+      }
+
+      const selectedTeam = getTeam(ui.adminTeamId) || state.teams[0];
+      const fbCfg = getFirebaseConfig();
+      const soc = state.socials || {};
+
+      return `
+        <!-- 1. CONEXIÓN FIREBASE EN TIEMPO REAL -->
+        <div class="card" style="border-color:rgba(16,185,129,0.5);">
+          <div class="card-header">
+            <div class="card-title">☁️ Firebase Nube en Tiempo Real (${esc(fbCfg.projectId || "copa-1928")})</div>
+            <span class="sync-pill ${ui.cloudConnected ? "cloud" : ui.cloudError ? "err" : ""}">
+              ${ui.cloudConnected ? "● Conectado en Vivo" : ui.cloudError ? "● Error de Conexión" : "○ Sin conectar (Local)"}
+            </span>
+          </div>
+          <p class="muted" style="margin-bottom:10px;">
+            Conectado al proyecto <strong>${esc(fbCfg.projectId || "copa-1928")}</strong>. Todos los cambios que guardes se sincronizan automáticamente con los visitantes.
+          </p>
+          ${ui.cloudError ? `<p style="color:#fca5a5;font-size:0.8rem;margin-bottom:8px;">⚠️ ${esc(ui.cloudError)}</p>` : ""}
+          <form id="firebaseConfigForm">
+            <div class="grid-3">
+              <div class="form-group">
+                <label>apiKey</label>
+                <input class="input" name="apiKey" value="${esc(fbCfg.apiKey)}" placeholder="AIzaSy..." />
+              </div>
+              <div class="form-group">
+                <label>authDomain</label>
+                <input class="input" name="authDomain" value="${esc(fbCfg.authDomain)}" placeholder="copa-1928.firebaseapp.com" />
+              </div>
+              <div class="form-group">
+                <label>projectId</label>
+                <input class="input" name="projectId" value="${esc(fbCfg.projectId)}" placeholder="copa-1928" />
+              </div>
+              <div class="form-group">
+                <label>storageBucket</label>
+                <input class="input" name="storageBucket" value="${esc(fbCfg.storageBucket)}" placeholder="copa-1928.firebasestorage.app" />
+              </div>
+              <div class="form-group">
+                <label>messagingSenderId</label>
+                <input class="input" name="messagingSenderId" value="${esc(fbCfg.messagingSenderId)}" placeholder="563650414655" />
+              </div>
+              <div class="form-group">
+                <label>appId</label>
+                <input class="input" name="appId" value="${esc(fbCfg.appId)}" placeholder="1:563650414655:web:..." />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>ID del Torneo en Firestore (colección: torneos)</label>
+              <input class="input" name="tournamentDocId" value="${esc(fbCfg.tournamentDocId || "copa-1928")}" />
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary">💾 Guardar y Reconectar Firebase</button>
+              <button type="button" class="btn btn-ghost" data-action="push-cloud-now">⬆️ Forzar Subida a la Nube</button>
+              <button type="button" class="btn btn-gold" data-action="download-standalone-html">⬇️ Descargar index.html Listo</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 2. IDENTIDAD DEL TORNEO Y LOGOTIPO -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🛡️ Identidad del Torneo y Logotipo</div>
+            <button type="button" class="btn btn-gold btn-sm" data-action="open-cover-editor">🖼️ Editar Portada Inicial</button>
+          </div>
+          <form id="tournamentSettingsForm">
+            <div class="grid-3">
+              <div class="form-group">
+                <label>Nombre del Torneo</label>
+                <input class="input" name="name" value="${esc(state.tournament.name)}" required />
+              </div>
+              <div class="form-group">
+                <label>Subtítulo / Temporada</label>
+                <input class="input" name="subtitle" value="${esc(state.tournament.subtitle)}" />
+              </div>
+              <div class="form-group">
+                <label>PIN de Administrador</label>
+                <input class="input" name="adminPin" value="${esc(state.tournament.adminPin)}" required />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Subir Logotipo (PNG / JPG / SVG)</label>
+                <input type="file" id="logoFileInput" class="input" accept="image/*" />
+              </div>
+              <div class="form-group">
+                <label>Color del Escudo SVG (si no subís imagen)</label>
+                <input type="color" name="logoColor" class="input" style="height:42px;padding:4px;" value="${esc(state.tournament.logoColor || "#10b981")}" />
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary">Guardar Identidad</button>
+              ${state.tournament.logoUrl ? `<button type="button" class="btn btn-ghost" data-action="clear-logo">Usar Escudo SVG</button>` : ""}
+            </div>
+          </form>
+        </div>
+
+        <!-- 3. REDES SOCIALES (CPANEL PARA SEGUIR) -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📲 Redes Sociales (Iconos para Seguir)</div>
+            <span class="muted">Dejá vacío el campo que quieras ocultar</span>
+          </div>
+          <form id="socialsSettingsForm">
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Mostrar barra de redes a visitantes</label>
+                <select class="select" name="enabled">
+                  <option value="true" ${soc.enabled ? "selected" : ""}>Activada (Portada y Pie)</option>
+                  <option value="false" ${!soc.enabled ? "selected" : ""}>Oculta</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Título de invitación</label>
+                <input class="input" name="label" value="${esc(soc.label || "Seguinos en nuestras redes")}" placeholder="Seguinos en nuestras redes" />
+              </div>
+            </div>
+            <div class="grid-2">
+              ${Object.keys(SOCIAL_META).map(key => `
+                <div class="form-group">
+                  <label>${SOCIAL_META[key].name} (URL o @usuario)</label>
+                  <input class="input" name="${key}" value="${esc(soc[key] || "")}" placeholder="${esc(SOCIAL_META[key].placeholder)}" />
+                </div>
+              `).join("")}
+            </div>
+            <button type="submit" class="btn btn-primary">💾 Guardar Redes Sociales</button>
+          </form>
+        </div>
+
+        <!-- 4. EQUIPOS Y GRILLA DE PLANTELES -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">👥 Equipos y Planteles (N° y Nombre y Apellido)</div>
+            <button type="button" class="btn btn-primary btn-sm" data-action="open-new-team">+ Nuevo Equipo</button>
+          </div>
+
+          <div class="filters-row">
+            <select class="select" data-action="select-admin-team">
+              ${state.teams.map(t => `<option value="${t.id}" ${selectedTeam && selectedTeam.id === t.id ? "selected" : ""}>${esc(t.name)} (${t.players.length} jug.)</option>`).join("")}
+            </select>
+            ${selectedTeam ? `
+              <button type="button" class="btn btn-ghost btn-sm" data-action="edit-team" data-team-id="${selectedTeam.id}">✏️ Editar Equipo</button>
+              <button type="button" class="btn btn-danger btn-sm" data-action="delete-team" data-team-id="${selectedTeam.id}">🗑️ Eliminar Equipo</button>
+            ` : ""}
+          </div>
+
+          ${selectedTeam ? `
+            <form id="addPlayerForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+              <input type="number" name="num" class="input" style="width:90px;" placeholder="N°" min="1" max="99" required />
+              <input type="text" name="name" class="input" style="flex:1 1 200px;" placeholder="Nombre y Apellido del jugador" required />
+              <button type="submit" class="btn btn-primary">+ Agregar Jugador</button>
+            </form>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="num-col" style="width:70px;">N°</th>
+                    <th>Nombre y Apellido</th>
+                    <th style="width:130px;">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${[...selectedTeam.players].sort((a, b) => a.num - b.num).map(p => `
+                    <tr>
+                      <td class="num-col"><strong>#${p.num}</strong></td>
+                      <td>${esc(p.name)}</td>
+                      <td>
+                        <button type="button" class="btn btn-ghost btn-sm" data-action="edit-player" data-team-id="${selectedTeam.id}" data-player-id="${p.id}">✏️</button>
+                        <button type="button" class="btn btn-danger btn-sm" data-action="delete-player" data-team-id="${selectedTeam.id}" data-player-id="${p.id}">🗑️</button>
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          ` : ""}
+        </div>
+
+        <!-- 5. GENERADOR DE FIXTURE Y RESPALDOS -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⚡ Herramientas de Fixture, Descarga y Respaldo</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-gold" data-action="generate-round-robin">🔄 Generar Fixture Todos contra Todos</button>
+            <button type="button" class="btn btn-primary" data-action="download-standalone-html">⬇️ Descargar index.html Autónomo</button>
+            <button type="button" class="btn btn-ghost" data-action="export-json">📤 Exportar JSON</button>
+            <button type="button" class="btn btn-ghost" data-action="trigger-import-json">📥 Importar JSON</button>
+            <button type="button" class="btn btn-danger" data-action="reset-demo">♻️ Restaurar Demo</button>
+            <input type="file" id="importJsonInput" accept="application/json" style="display:none;" />
+          </div>
+        </div>
+      `;
+    }
+
+    /* ==================== MODALES DE EDICIÓN ==================== */
+    function openRosterModal(teamId) {
+      const team = getTeam(teamId);
+      const pStats = computePlayerStats();
+      const sorted = [...team.players].sort((a, b) => a.num - b.num);
+
+      openModal(`🛡️ Plantel: ${esc(team.name)}`, `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="team-shield" style="background:${esc(team.color)}">${esc(team.short)}</div>
+            <div>
+              <strong>${esc(team.name)}</strong>
+              <div class="muted">${sorted.length} jugadores inscriptos</div>
+            </div>
+          </div>
+          ${ui.isAdmin ? `
+            <button type="button" class="btn btn-gold btn-sm" data-action="jump-edit-roster" data-team-id="${team.id}">
+              ✏️ Editar plantel en Admin
+            </button>
+          ` : ""}
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="num-col" style="width:65px;">N°</th>
+                <th>Nombre y Apellido</th>
+                <th>Estado / Stats</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${sorted.length ? sorted.map(p => {
+                const st = pStats[p.id] || { yellow: 0, red: 0, mvp: 0, status: "ok" };
+                let badges = "";
+                if (st.status === "suspended") badges += `<span class="pill-status pill-suspended">🚨 SUSP.</span> `;
+                else if (st.status === "warning") badges += `<span class="pill-status pill-warning">⚠️ CAPILLA</span> `;
+                if (st.yellow) badges += `🟨${st.yellow} `;
+                if (st.red) badges += `🟥${st.red} `;
+                if (st.mvp) badges += `⭐${st.mvp}`;
+                return `
+                  <tr>
+                    <td class="num-col"><strong>#${p.num}</strong></td>
+                    <td>${esc(p.name)}</td>
+                    <td style="font-size:0.78rem;">${badges || `<span class="muted">Habilitado</span>`}</td>
+                  </tr>
+                `;
+              }).join("") : `<tr><td colspan="3" style="text-align:center;" class="muted">Sin jugadores cargados.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      `);
+    }
+
+    function openCoverEditorModal() {
+      requireAdmin(() => {
+        const c = state.cover;
+        openModal("🖼️ Editar Portada Inicial (Pantalla Completa)", `
+          <form id="coverEditorForm">
+            <div class="form-group">
+              <label>Subir Imagen o Flyer desde tu dispositivo</label>
+              <input type="file" id="coverFileInput" class="input" accept="image/*" />
+            </div>
+            <div class="form-group">
+              <label>O pegar URL de imagen</label>
+              <input type="text" name="imageUrl" id="coverUrlInput" class="input" value="${esc(c.imageUrl.startsWith("data:") ? "" : c.imageUrl)}" placeholder="https://..." />
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Encuadre de imagen</label>
+                <select name="fit" class="select">
+                  <option value="cover" ${c.fit === "cover" ? "selected" : ""}>Pantalla completa (Cover)</option>
+                  <option value="contain" ${c.fit === "contain" ? "selected" : ""}>Flyer completo sin recortar (Contain)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Textos sobre la imagen</label>
+                <select name="showOverlay" class="select">
+                  <option value="true" ${c.showOverlay ? "selected" : ""}>Mostrar título y botón</option>
+                  <option value="false" ${!c.showOverlay ? "selected" : ""}>Solo imagen limpia</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Título de Portada</label>
+              <input type="text" name="title" class="input" value="${esc(c.title)}" />
+            </div>
+            <div class="form-group">
+              <label>Subtítulo</label>
+              <input type="text" name="subtitle" class="input" value="${esc(c.subtitle)}" />
+            </div>
+            <div class="form-group">
+              <label>Texto del Botón de Entrada</label>
+              <input type="text" name="ctaText" class="input" value="${esc(c.ctaText)}" />
+            </div>
+            <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:14px;">
+              <button type="button" class="btn btn-ghost btn-sm" data-action="reset-cover-default">Restaurar Portada Default</button>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar Portada</button>
+              </div>
+            </div>
+          </form>
+        `);
+
+        setTimeout(() => {
+          const form = document.getElementById("coverEditorForm");
+          const fileInput = document.getElementById("coverFileInput");
+          let uploadedDataUrl = "";
+
+          if (fileInput) {
+            fileInput.onchange = async (e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              showToast("⏳ Procesando imagen...");
+              uploadedDataUrl = await compressImageFile(file, 960, 0.72);
+              showToast("✅ Imagen lista para guardar");
+            };
+          }
+
+          if (form) {
+            form.onsubmit = (e) => {
+              e.preventDefault();
+              const fd = new FormData(form);
+              const urlVal = (fd.get("imageUrl") || "").trim();
+              if (uploadedDataUrl) state.cover.imageUrl = uploadedDataUrl;
+              else if (urlVal) state.cover.imageUrl = urlVal;
+
+              state.cover.fit = fd.get("fit");
+              state.cover.showOverlay = fd.get("showOverlay") === "true";
+              state.cover.title = fd.get("title");
+              state.cover.subtitle = fd.get("subtitle");
+              state.cover.ctaText = fd.get("ctaText");
+              closeModal();
+              saveState();
+              showToast("✅ Portada actualizada");
+            };
+          }
+        }, 30);
+      });
+    }
+
+    function openDisciplineEditorModal() {
+      requireAdmin(() => {
+        const cfg = state.disciplineConfig;
+        openModal("⚖️ Editar Pantalla de Disciplina y Alertas", `
+          <form id="disciplineEditorForm">
+            <div class="form-group">
+              <label>Título del Panel Disciplinario</label>
+              <input class="input" name="title" value="${esc(cfg.title)}" required />
+            </div>
+            <div class="form-group">
+              <label>Mensaje / Reglamento Visible</label>
+              <textarea class="textarea" name="message" rows="3">${esc(cfg.message)}</textarea>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Umbral Alarma Amarilla (En Capilla)</label>
+                <input type="number" class="input" name="yellowWarnLimit" min="1" max="10" value="${cfg.yellowWarnLimit}" required />
+              </div>
+              <div class="form-group">
+                <label>Límite Amarillas para Suspensión</label>
+                <input type="number" class="input" name="yellowSuspendLimit" min="1" max="15" value="${cfg.yellowSuspendLimit}" required />
+              </div>
+              <div class="form-group">
+                <label>Fechas Suspensión por Amarillas</label>
+                <input type="number" class="input" name="yellowSuspendMatches" min="1" max="10" value="${cfg.yellowSuspendMatches}" />
+              </div>
+              <div class="form-group">
+                <label>Fechas Suspensión por Roja</label>
+                <input type="number" class="input" name="redSuspendMatches" min="1" max="10" value="${cfg.redSuspendMatches}" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Animación de Alarma Visual</label>
+              <select class="select" name="pulseAlarm">
+                <option value="true" ${cfg.pulseAlarm ? "selected" : ""}>Activada (Pulso visual en alertas)</option>
+                <option value="false" ${!cfg.pulseAlarm ? "selected" : ""}>Desactivada (Estática)</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+              <button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button>
+              <button type="submit" class="btn btn-primary">Guardar Reglas</button>
+            </div>
+          </form>
+        `);
+
+        setTimeout(() => {
+          const form = document.getElementById("disciplineEditorForm");
+          if (form) {
+            form.onsubmit = (e) => {
+              e.preventDefault();
+              const fd = new FormData(form);
+              state.disciplineConfig = {
+                title: fd.get("title"),
+                message: fd.get("message"),
+                yellowWarnLimit: Math.max(1, Number(fd.get("yellowWarnLimit")) || 2),
+                yellowSuspendLimit: Math.max(1, Number(fd.get("yellowSuspendLimit")) || 3),
+                yellowSuspendMatches: Math.max(1, Number(fd.get("yellowSuspendMatches")) || 1),
+                redSuspendMatches: Math.max(1, Number(fd.get("redSuspendMatches")) || 1),
+                pulseAlarm: fd.get("pulseAlarm") === "true"
+              };
+              closeModal();
+              saveState();
+              showToast("✅ Reglas de disciplina actualizadas");
+            };
+          }
+        }, 30);
+      });
+    }
+
+    function openAddManualCardModal() {
+      if (!ui.isAdmin) return;
+      const playerOptions = state.teams.map(t => `
+        <optgroup label="${esc(t.name)}">
+          ${[...t.players].sort((a, b) => a.num - b.num).map(p => `
+            <option value="${t.id}::${p.id}">#${p.num} ${esc(p.name)}</option>
+          `).join("")}
+        </optgroup>
+      `).join("");
+
+      openModal("🟨🟥 Cargar Tarjeta / Sanción Directa", `
+        <form id="manualCardForm">
+          <div class="form-group">
+            <label>Jugador</label>
+            <select class="select" name="teamPlayer" required>${playerOptions}</select>
+          </div>
+          <div class="form-group">
+            <label>Tipo de Tarjeta</label>
+            <select class="select" name="type">
+              <option value="yellow">🟨 Tarjeta Amarilla</option>
+              <option value="red">🟥 Tarjeta Roja</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Observación / Motivo</label>
+            <input class="input" name="note" placeholder="Ej: Acumulación / Informe arbitral" />
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+            <button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Registrar</button>
+          </div>
+        </form>
+      `);
+
+      setTimeout(() => {
+        const form = document.getElementById("manualCardForm");
+        if (form) {
+          form.onsubmit = (e) => {
+            e.preventDefault();
+            const fd = new FormData(form);
+            const [teamId, playerId] = String(fd.get("teamPlayer")).split("::");
+            state.manualCards.push({
+              id: "mc_" + Date.now(),
+              teamId,
+              playerId,
+              type: fd.get("type"),
+              note: fd.get("note") || ""
+            });
+            closeModal();
+            saveState();
+            showToast("✅ Tarjeta registrada en disciplina");
+          };
+        }
+      }, 30);
+    }
+
+    function openMatchEditorModal(matchId) {
+      if (!ui.isAdmin) return;
+      const isNew = !matchId;
+      const match = isNew ? {
+        id: "m_" + Date.now(),
+        round: (Math.max(0, ...state.matches.map(m => m.round)) || 1),
+        date: "Sáb 16:00 • Cancha 1",
+        status: "finalizado",
+        homeId: state.teams[0]?.id || "",
+        awayId: state.teams[1]?.id || "",
+        homeGoals: 0,
+        awayGoals: 0,
+        mvpPlayerId: "",
+        mvpCustom: "",
+        cards: []
+      } : JSON.parse(JSON.stringify(state.matches.find(m => m.id === matchId)));
+
+      function renderEditorContent() {
+        const home = getTeam(match.homeId);
+        const away = getTeam(match.awayId);
+        const bothPlayers = [
+          ...home.players.map(p => ({ ...p, team: home })),
+          ...away.players.map(p => ({ ...p, team: away }))
+        ];
+
+        openModal(isNew ? "+ Nuevo Partido" : `✏️ Editar Partido (Fecha ${match.round})`, `
+          <form id="matchEditorForm">
+            <div class="grid-3">
+              <div class="form-group">
+                <label>Fecha N°</label>
+                <input type="number" class="input" name="round" min="1" value="${match.round}" required />
+              </div>
+              <div class="form-group">
+                <label>Estado</label>
+                <select class="select" name="status">
+                  <option value="programado" ${match.status === "programado" ? "selected" : ""}>Programado</option>
+                  <option value="en_juego" ${match.status === "en_juego" ? "selected" : ""}>En Juego</option>
+                  <option value="finalizado" ${match.status === "finalizado" ? "selected" : ""}>Finalizado (Suma Pts)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Día / Hora / Cancha</label>
+                <input class="input" name="date" value="${esc(match.date)}" />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Equipo Local</label>
+                <select class="select" name="homeId" id="editMatchHome">
+                  ${state.teams.map(t => `<option value="${t.id}" ${t.id === match.homeId ? "selected" : ""}>${esc(t.name)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Equipo Visitante</label>
+                <select class="select" name="awayId" id="editMatchAway">
+                  ${state.teams.map(t => `<option value="${t.id}" ${t.id === match.awayId ? "selected" : ""}>${esc(t.name)}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Goles Local (${esc(home.short)})</label>
+                <input type="number" class="input" name="homeGoals" min="0" value="${match.homeGoals}" />
+              </div>
+              <div class="form-group">
+                <label>Goles Visitante (${esc(away.short)})</label>
+                <input type="number" class="input" name="awayGoals" min="0" value="${match.awayGoals}" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>⭐ Jugador del Partido (MVP)</label>
+              <select class="select" name="mvpPlayerId">
+                <option value="">-- Sin asignar --</option>
+                ${bothPlayers.map(p => `
+                  <option value="${p.id}" ${match.mvpPlayerId === p.id ? "selected" : ""}>
+                    [${esc(p.team.short)}] #${p.num} ${esc(p.name)}
+                  </option>
+                `).join("")}
+              </select>
+            </div>
+
+            <div style="background:var(--bg-elev);border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:12px;">
+              <strong style="font-size:0.84rem;display:block;margin-bottom:8px;">🟨🟥 Tarjetas del Partido</strong>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                <select class="select" id="newCardPlayer" style="flex:1 1 180px;">
+                  ${bothPlayers.map(p => `<option value="${p.team.id}::${p.id}">[${esc(p.team.short)}] #${p.num} ${esc(p.name)}</option>`).join("")}
+                </select>
+                <select class="select" id="newCardType" style="width:120px;">
+                  <option value="yellow">🟨 Amarilla</option>
+                  <option value="red">🟥 Roja</option>
+                </select>
+                <button type="button" class="btn btn-gold btn-sm" id="addMatchCardBtn">+ Añadir</button>
+              </div>
+              ${match.cards.length ? match.cards.map((c, idx) => {
+                const fp = findPlayer(c.playerId);
+                return `
+                  <div class="alarm-item">
+                    <span>${c.type === "red" ? "🟥" : "🟨"} ${fp ? `#${fp.player.num} ${esc(fp.player.name)} (${esc(fp.team.short)})` : "Jugador"}</span>
+                    <button type="button" class="btn btn-danger btn-sm" data-remove-card-idx="${idx}">✕</button>
+                  </div>
+                `;
+              }).join("") : `<span class="muted">Sin tarjetas en este partido.</span>`}
+            </div>
+
+            <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;">
+              ${!isNew ? `<button type="button" class="btn btn-danger btn-sm" id="deleteMatchBtn">🗑️ Eliminar Partido</button>` : `<span></span>`}
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar Partido</button>
+              </div>
+            </div>
+          </form>
+        `);
+
+        setTimeout(() => {
+          const form = document.getElementById("matchEditorForm");
+          const homeSel = document.getElementById("editMatchHome");
+          const awaySel = document.getElementById("editMatchAway");
+          if (homeSel) homeSel.onchange = () => { match.homeId = homeSel.value; renderEditorContent(); };
+          if (awaySel) awaySel.onchange = () => { match.awayId = awaySel.value; renderEditorContent(); };
+
+          const addCardBtn = document.getElementById("addMatchCardBtn");
+          if (addCardBtn) {
+            addCardBtn.onclick = () => {
+              const val = document.getElementById("newCardPlayer").value;
+              const type = document.getElementById("newCardType").value;
+              if (!val) return;
+              const [teamId, playerId] = val.split("::");
+              match.cards.push({ id: "c_" + Date.now(), teamId, playerId, type, note: "" });
+              renderEditorContent();
+            };
+          }
+
+          document.querySelectorAll("[data-remove-card-idx]").forEach(btn => {
+            btn.onclick = () => {
+              match.cards.splice(Number(btn.dataset.removeCardIdx), 1);
+              renderEditorContent();
+            };
+          });
+
+          const delBtn = document.getElementById("deleteMatchBtn");
+          if (delBtn) {
+            delBtn.onclick = () => {
+              state.matches = state.matches.filter(m => m.id !== match.id);
+              closeModal();
+              saveState();
+              showToast("🗑️ Partido eliminado");
+            };
+          }
+
+          if (form) {
+            form.onsubmit = (e) => {
+              e.preventDefault();
+              const fd = new FormData(form);
+              match.round = Math.max(1, Number(fd.get("round")) || 1);
+              match.status = fd.get("status");
+              match.date = fd.get("date");
+              match.homeId = fd.get("homeId");
+              match.awayId = fd.get("awayId");
+              match.homeGoals = Math.max(0, Number(fd.get("homeGoals")) || 0);
+              match.awayGoals = Math.max(0, Number(fd.get("awayGoals")) || 0);
+              match.mvpPlayerId = fd.get("mvpPlayerId");
+
+              if (isNew) state.matches.push(match);
+              else {
+                const idx = state.matches.findIndex(m => m.id === match.id);
+                if (idx >= 0) state.matches[idx] = match;
+              }
+              closeModal();
+              saveState();
+              showToast("✅ Partido y tabla actualizados");
+            };
+          }
+        }, 30);
+      }
+
+      renderEditorContent();
+    }
+
+    /* ==================== MODAL DE INSTALACIÓN DIRECTA (ANDROID + APPLE) ==================== */
+    function openInstallGuideModal() {
+      const { isIOS, isAndroid, isInAppBrowser } = detectPlatform();
+
+      if (isIOS) {
+        openModal("🍎 Instalar App en iPhone / iPad", `
+          ${isInAppBrowser ? `
+            <div style="background:rgba(245,158,11,0.16);border:1px solid var(--gold);border-radius:10px;padding:10px;margin-bottom:12px;font-size:0.83rem;">
+              ⚠️ Estás viendo esta página dentro de <strong>WhatsApp / Instagram</strong>. Tocá el ícono de <strong>Safari (brújula 🧭)</strong> abajo a la derecha para abrirla en Safari y poder instalarla.
+            </div>
+          ` : ""}
+          <p class="muted" style="margin-bottom:12px;">En dispositivos Apple (iOS/iPadOS), seguí estos 3 toques rápidos desde <strong>Safari</strong>:</p>
+          <div class="ios-step-card">
+            <div class="ios-step-num">1</div>
+            <div>Tocá el botón <strong>Compartir (□↑)</strong> en la barra inferior de Safari.</div>
+          </div>
+          <div class="ios-step-card">
+            <div class="ios-step-num">2</div>
+            <div>Deslizá hacia abajo y elegí <strong>"Agregar a inicio"</strong> (o <em>"Add to Home Screen"</em>).</div>
+          </div>
+          <div class="ios-step-card">
+            <div class="ios-step-num">3</div>
+            <div>Tocá <strong>"Agregar"</strong> arriba a la derecha. ¡Listo! Tendrás el ícono de Copa 1928 en tu pantalla principal.</div>
+          </div>
+          <div style="text-align:right;margin-top:12px;">
+            <button type="button" class="btn btn-primary" data-action="close-modal">Entendido</button>
+          </div>
+        `);
+        return;
+      }
+
+      openModal("📲 Instalar App en Android / Celular", `
+        ${isInAppBrowser ? `
+          <div style="background:rgba(245,158,11,0.16);border:1px solid var(--gold);border-radius:10px;padding:10px;margin-bottom:12px;font-size:0.83rem;">
+            ⚠️ Abriste el enlace dentro de una app (WhatsApp/Instagram). Tocá los <strong>3 puntos (⋮)</strong> arriba a la derecha y elegí <strong>"Abrir en Chrome"</strong> para instalarla con 1 toque.
+          </div>
+        ` : ""}
+        <p class="muted" style="margin-bottom:12px;">${isAndroid ? "Instalación rápida en Android:" : "Instalación rápida en tu dispositivo:"}</p>
+        <div class="ios-step-card">
+          <div class="ios-step-num">1</div>
+          <div>Tocá el menú de <strong>3 puntos (⋮)</strong> arriba a la derecha de Chrome.</div>
+        </div>
+        <div class="ios-step-card">
+          <div class="ios-step-num">2</div>
+          <div>Seleccioná <strong>"Instalar aplicación"</strong> o <strong>"Agregar a la pantalla principal"</strong>.</div>
+        </div>
+        <div class="ios-step-card">
+          <div class="ios-step-num">3</div>
+          <div>Confirmá <strong>"Instalar"</strong> y se creará el acceso directo como App nativa.</div>
+        </div>
+        <div style="text-align:right;margin-top:12px;">
+          <button type="button" class="btn btn-primary" data-action="close-modal">Entendido</button>
+        </div>
+      `);
+    }
+
+    /* ==================== RENDER GENERAL & BINDING DE FORMULARIOS ==================== */
+    function renderAll() {
+      renderCoverAndHeader();
+      const main = document.getElementById("appMain");
+      let content = "";
+      if (ui.activeTab === "fixture") content = renderFixture();
+      else if (ui.activeTab === "standings") content = renderStandings();
+      else if (ui.activeTab === "discipline") content = renderDiscipline();
+      else if (ui.activeTab === "mvp") content = renderMvp();
+      else if (ui.activeTab === "admin" && ui.isAdmin) content = renderAdmin();
+      else content = renderFixture();
+
+      if (ui.activeTab !== "admin") {
+        content += renderSocialFooterCard();
+      }
+      main.innerHTML = content;
+
+      bindAdminForms();
+    }
+
+    function bindAdminForms() {
+      if (!ui.isAdmin) return;
+
+      const fbForm = document.getElementById("firebaseConfigForm");
+      if (fbForm) {
+        fbForm.onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(fbForm);
+          const cfg = {
+            apiKey: (fd.get("apiKey") || "").trim(),
+            authDomain: (fd.get("authDomain") || "").trim(),
+            projectId: (fd.get("projectId") || "").trim(),
+            storageBucket: (fd.get("storageBucket") || "").trim(),
+            messagingSenderId: (fd.get("messagingSenderId") || "").trim(),
+            appId: (fd.get("appId") || "").trim(),
+            tournamentDocId: (fd.get("tournamentDocId") || "copa-1928").trim()
+          };
+          SafeStorage.set(FB_STORAGE_KEY, JSON.stringify(cfg));
+          initFirebaseSync();
+          pushStateToFirebase();
+          showToast("☁️ Configuración de Firebase guardada");
+        };
+      }
+
+      const tourForm = document.getElementById("tournamentSettingsForm");
+      if (tourForm) {
+        const logoInput = document.getElementById("logoFileInput");
+        let newLogoData = "";
+        if (logoInput) {
+          logoInput.onchange = async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            newLogoData = await compressImageFile(file, 320, 0.85);
+            showToast("✅ Logotipo cargado");
+          };
+        }
+        tourForm.onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(tourForm);
+          state.tournament.name = fd.get("name");
+          state.tournament.subtitle = fd.get("subtitle");
+          state.tournament.adminPin = fd.get("adminPin") || "1234";
+          state.tournament.logoColor = fd.get("logoColor");
+          if (newLogoData) state.tournament.logoUrl = newLogoData;
+          saveState();
+          showToast("✅ Identidad del torneo guardada");
+        };
+      }
+
+      const socialsForm = document.getElementById("socialsSettingsForm");
+      if (socialsForm) {
+        socialsForm.onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(socialsForm);
+          state.socials = {
+            enabled: fd.get("enabled") === "true",
+            label: (fd.get("label") || "Seguinos en nuestras redes").trim(),
+            instagram: (fd.get("instagram") || "").trim(),
+            facebook: (fd.get("facebook") || "").trim(),
+            whatsapp: (fd.get("whatsapp") || "").trim(),
+            tiktok: (fd.get("tiktok") || "").trim(),
+            youtube: (fd.get("youtube") || "").trim(),
+            x: (fd.get("x") || "").trim()
+          };
+          saveState();
+          showToast("✅ Redes sociales actualizadas");
+        };
+      }
+
+      const addPlayerForm = document.getElementById("addPlayerForm");
+      if (addPlayerForm) {
+        addPlayerForm.onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(addPlayerForm);
+          const team = getTeam(ui.adminTeamId);
+          if (!team) return;
+          team.players.push({
+            id: "p_" + Date.now(),
+            num: Number(fd.get("num")) || 1,
+            name: (fd.get("name") || "").trim()
+          });
+          saveState();
+          showToast("✅ Jugador agregado al plantel");
+        };
+      }
+
+      const importInput = document.getElementById("importJsonInput");
+      if (importInput) {
+        importInput.onchange = (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              state = sanitizeState(JSON.parse(ev.target.result));
+              saveState();
+              showToast("✅ Respaldo JSON importado");
+            } catch (err) {
+              showToast("❌ Archivo JSON inválido");
+            }
+          };
+          reader.readAsText(file);
+        };
+      }
+    }
+
+    /* ==================== DELEGACIÓN GLOBAL DE EVENTOS ==================== */
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("[data-stop-cover]")) {
+        e.stopPropagation();
+        return;
+      }
+
+      const target = e.target.closest("[data-action]");
+      if (!target) return;
+      const action = target.dataset.action;
+
+      if (action === "enter-app") {
+        document.getElementById("coverScreen").classList.add("hidden");
+        ui.activeTab = "fixture";
+        renderAll();
+      } else if (action === "show-cover") {
+        document.getElementById("coverScreen").classList.remove("hidden");
+      } else if (action === "open-cover-editor") {
+        e.stopPropagation();
+        openCoverEditorModal();
+      } else if (action === "switch-tab") {
+        const nextTab = target.dataset.tab;
+        if (nextTab === "admin" && !ui.isAdmin) {
+          requireAdmin(() => { ui.activeTab = "admin"; renderAll(); });
+          return;
+        }
+        ui.activeTab = nextTab;
+        renderAll();
+      } else if (action === "exit-admin") {
+        ui.isAdmin = false;
+        if (ui.activeTab === "admin") ui.activeTab = "fixture";
+        renderAll();
+        showToast("👁️ Vista Visitante activa");
+      } else if (action === "toggle-admin") {
+        if (ui.isAdmin) {
+          ui.isAdmin = false;
+          if (ui.activeTab === "admin") ui.activeTab = "fixture";
+          renderAll();
+          showToast("🔒 Modo Admin bloqueado");
+        } else {
+          requireAdmin(() => {
+            ui.activeTab = "admin";
+            renderAll();
+          });
+        }
+      } else if (action === "open-roster") {
+        openRosterModal(target.dataset.teamId);
+      } else if (action === "jump-edit-roster") {
+        if (!ui.isAdmin) return;
+        closeModal();
+        ui.adminTeamId = target.dataset.teamId;
+        ui.activeTab = "admin";
+        renderAll();
+      } else if (action === "edit-match") {
+        openMatchEditorModal(target.dataset.matchId);
+      } else if (action === "open-new-match") {
+        openMatchEditorModal(null);
+      } else if (action === "open-discipline-editor") {
+        openDisciplineEditorModal();
+      } else if (action === "open-add-manual-card") {
+        openAddManualCardModal();
+      } else if (action === "quick-card") {
+        if (!ui.isAdmin) return;
+        const playerId = target.dataset.playerId;
+        const teamId = target.dataset.teamId;
+        const type = target.dataset.type;
+        const delta = Number(target.dataset.delta);
+        if (delta > 0) {
+          state.manualCards.push({
+            id: "mc_" + Date.now(),
+            teamId,
+            playerId,
+            type,
+            note: "Ajuste rápido Admin"
+          });
+        } else {
+          const mIdx = state.manualCards.findIndex(c => c.playerId === playerId && c.type === type);
+          if (mIdx >= 0) state.manualCards.splice(mIdx, 1);
+          else {
+            for (const m of state.matches) {
+              const cIdx = (m.cards || []).findIndex(c => c.playerId === playerId && c.type === type);
+              if (cIdx >= 0) { m.cards.splice(cIdx, 1); break; }
+            }
+          }
+        }
+        saveState();
+      } else if (action === "delete-card-event") {
+        if (!ui.isAdmin) return;
+        const { source, matchId, cardId } = target.dataset;
+        if (source === "manual") {
+          state.manualCards = state.manualCards.filter(c => c.id !== cardId);
+        } else {
+          const m = state.matches.find(x => x.id === matchId);
+          if (m) m.cards = (m.cards || []).filter(c => c.id !== cardId);
+        }
+        saveState();
+        showToast("🗑️ Tarjeta eliminada");
+      } else if (action === "reset-cover-default") {
+        if (!ui.isAdmin) return;
+        state.cover.imageUrl = getDefaultCoverSvg();
+        closeModal();
+        saveState();
+        showToast("🖼️ Portada restaurada");
+      } else if (action === "clear-logo") {
+        if (!ui.isAdmin) return;
+        state.tournament.logoUrl = "";
+        saveState();
+      } else if (action === "open-new-team") {
+        if (!ui.isAdmin) return;
+        openModal("+ Nuevo Equipo", `
+          <form id="teamForm">
+            <div class="form-group"><label>Nombre del Equipo</label><input class="input" name="name" required /></div>
+            <div class="grid-2">
+              <div class="form-group"><label>Sigla (3 letras)</label><input class="input" name="short" maxlength="4" required /></div>
+              <div class="form-group"><label>Color</label><input type="color" class="input" name="color" value="#10b981" style="height:42px;padding:4px;" /></div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Crear Equipo</button>
+          </form>
+        `);
+        setTimeout(() => {
+          document.getElementById("teamForm").onsubmit = (ev) => {
+            ev.preventDefault();
+            const fd = new FormData(ev.target);
+            const id = "t_" + Date.now();
+            state.teams.push({
+              id,
+              name: fd.get("name"),
+              short: (fd.get("short") || "EQP").toUpperCase(),
+              color: fd.get("color"),
+              players: []
+            });
+            ui.adminTeamId = id;
+            closeModal();
+            saveState();
+            showToast("✅ Equipo creado");
+          };
+        }, 30);
+      } else if (action === "edit-team") {
+        if (!ui.isAdmin) return;
+        const team = getTeam(target.dataset.teamId);
+        openModal("✏️ Editar Equipo", `
+          <form id="editTeamForm">
+            <div class="form-group"><label>Nombre</label><input class="input" name="name" value="${esc(team.name)}" required /></div>
+            <div class="grid-2">
+              <div class="form-group"><label>Sigla</label><input class="input" name="short" maxlength="4" value="${esc(team.short)}" required /></div>
+              <div class="form-group"><label>Color</label><input type="color" class="input" name="color" value="${esc(team.color)}" style="height:42px;padding:4px;" /></div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Guardar Cambios</button>
+          </form>
+        `);
+        setTimeout(() => {
+          document.getElementById("editTeamForm").onsubmit = (ev) => {
+            ev.preventDefault();
+            const fd = new FormData(ev.target);
+            team.name = fd.get("name");
+            team.short = (fd.get("short") || "EQP").toUpperCase();
+            team.color = fd.get("color");
+            closeModal();
+            saveState();
+          };
+        }, 30);
+      } else if (action === "delete-team") {
+        if (!ui.isAdmin) return;
+        if (state.teams.length <= 2) { showToast("⚠️ Debe haber al menos 2 equipos"); return; }
+        const tid = target.dataset.teamId;
+        state.teams = state.teams.filter(t => t.id !== tid);
+        ui.adminTeamId = state.teams[0]?.id || "";
+        saveState();
+        showToast("🗑️ Equipo eliminado");
+      } else if (action === "edit-player") {
+        if (!ui.isAdmin) return;
+        const team = getTeam(target.dataset.teamId);
+        const pl = team.players.find(p => p.id === target.dataset.playerId);
+        if (!pl) return;
+        openModal("✏️ Editar Jugador", `
+          <form id="editPlayerForm">
+            <div class="form-group"><label>Número de Camiseta</label><input type="number" class="input" name="num" value="${pl.num}" required /></div>
+            <div class="form-group"><label>Nombre y Apellido</label><input class="input" name="name" value="${esc(pl.name)}" required /></div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Guardar</button>
+          </form>
+        `);
+        setTimeout(() => {
+          document.getElementById("editPlayerForm").onsubmit = (ev) => {
+            ev.preventDefault();
+            const fd = new FormData(ev.target);
+            pl.num = Number(fd.get("num")) || 1;
+            pl.name = fd.get("name");
+            closeModal();
+            saveState();
+          };
+        }, 30);
+      } else if (action === "delete-player") {
+        if (!ui.isAdmin) return;
+        const team = getTeam(target.dataset.teamId);
+        team.players = team.players.filter(p => p.id !== target.dataset.playerId);
+        saveState();
+      } else if (action === "generate-round-robin") {
+        if (!ui.isAdmin) return;
+        const list = [...state.teams];
+        if (list.length % 2 !== 0) list.push({ id: "bye", name: "LIBRE" });
+        const n = list.length;
+        const generated = [];
+        for (let r = 0; r < n - 1; r++) {
+          for (let i = 0; i < n / 2; i++) {
+            const t1 = list[i];
+            const t2 = list[n - 1 - i];
+            if (t1.id !== "bye" && t2.id !== "bye") {
+              generated.push({
+                id: `m_rr_${r}_${i}_${Date.now()}`,
+                round: r + 1,
+                date: `Fecha ${r + 1} • Horario a confirmar`,
+                status: "programado",
+                homeId: t1.id,
+                awayId: t2.id,
+                homeGoals: 0,
+                awayGoals: 0,
+                mvpPlayerId: "",
+                mvpCustom: "",
+                cards: []
+              });
+            }
+          }
+          list.splice(1, 0, list.pop());
+        }
+        state.matches = generated;
+        saveState();
+        showToast(`✅ Fixture generado (${generated.length} partidos)`);
+      } else if (action === "push-cloud-now") {
+        if (!ui.isAdmin) return;
+        pushStateToFirebase();
+        showToast("⬆️ Sincronizando con Firebase...");
+      } else if (action === "download-standalone-html") {
+        if (!ui.isAdmin) return;
+        const clone = document.documentElement.cloneNode(true);
+        const dataScript = clone.querySelector("#initial-tournament-data");
+        if (dataScript) {
+          dataScript.textContent = JSON.stringify(state).replace(/<\//g, "<\\/");
+        }
+        const fbScript = clone.querySelector("#initial-firebase-config");
+        if (fbScript) {
+          const curFb = getFirebaseConfig();
+          fbScript.textContent = curFb.projectId ? JSON.stringify(curFb).replace(/<\//g, "<\\/") : "null";
+        }
+        const coverEl = clone.querySelector("#coverScreen");
+        if (coverEl) coverEl.classList.remove("hidden");
+        const blob = new Blob(["<!DOCTYPE html>\n" + clone.outerHTML], { type: "text/html;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "index.html";
+        a.click();
+        showToast("⬇️ Descargando index.html con datos y Firebase");
+      } else if (action === "export-json") {
+        if (!ui.isAdmin) return;
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "copa-1928-respaldo.json";
+        a.click();
+      } else if (action === "trigger-import-json") {
+        if (!ui.isAdmin) return;
+        document.getElementById("importJsonInput")?.click();
+      } else if (action === "reset-demo") {
+        if (!ui.isAdmin) return;
+        state = createDefaultState();
+        saveState();
+        showToast("♻️ Datos de ejemplo restaurados");
+      } else if (action === "close-modal") {
+        closeModal();
+      } else if (action === "close-modal-backdrop" && e.target.id === "modalBackdrop") {
+        closeModal();
+      } else if (action === "dismiss-install-bar") {
+        e.stopPropagation();
+        ui.installBarDismissed = true;
+        updateInstallButtonsVisibility();
+      } else if (action === "install-pwa") {
+        e.stopPropagation();
+        if (ui.deferredInstallPrompt) {
+          ui.deferredInstallPrompt.prompt();
+          ui.deferredInstallPrompt.userChoice.then((choice) => {
+            if (choice && choice.outcome === "accepted") {
+              showToast("✅ Instalando aplicación...");
+              ui.installBarDismissed = true;
+              updateInstallButtonsVisibility();
+            }
+            ui.deferredInstallPrompt = null;
+          }).catch(() => {});
+        } else {
+          openInstallGuideModal();
+        }
+      }
+    });
+
+    document.addEventListener("change", (e) => {
+      const target = e.target.closest("[data-action]");
+      if (!target) return;
+      const action = target.dataset.action;
+
+      if (action === "filter-round") {
+        ui.filterRound = target.value;
+        renderAll();
+      } else if (action === "filter-team") {
+        ui.filterTeam = target.value;
+        renderAll();
+      } else if (action === "select-admin-team") {
+        if (!ui.isAdmin) return;
+        ui.adminTeamId = target.value;
+        renderAll();
+      } else if (action === "set-player-override") {
+        if (!ui.isAdmin) return;
+        state.playerStatusOverrides[target.dataset.playerId] = target.value;
+        saveState();
+      }
+    });
+
+    /* ==================== PWA MANIFEST + ICONOS PNG (ANDROID + APPLE) ==================== */
+    (function setupPwa() {
+      function renderPngIcon(size, callback) {
+        const svgStr = getDefaultLogoSvg(state.tournament.logoColor || "#10b981");
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, size, size);
+            callback(canvas.toDataURL("image/png"));
+          } catch (e) {
+            callback("data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svgStr));
+          }
+        };
+        img.onerror = () => callback("data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svgStr));
+        img.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svgStr);
+      }
+
+      renderPngIcon(192, (icon192) => {
+        const fav = document.getElementById("dynamic-favicon");
+        if (fav) fav.href = icon192;
+        const appleIcon = document.getElementById("dynamic-apple-icon");
+        if (appleIcon) appleIcon.href = icon192;
+
+        renderPngIcon(512, (icon512) => {
+          const manifest = {
+            name: state.tournament.name || "Copa 1928",
+            short_name: state.tournament.name || "Copa 1928",
+            description: state.tournament.subtitle || "Fixture, Posiciones, Planteles y Disciplina",
+            start_url: window.location.pathname || "./",
+            scope: "./",
+            display: "standalone",
+            orientation: "portrait",
+            background_color: "#070b14",
+            theme_color: "#090e1a",
+            icons: [
+              { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+              { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+            ]
+          };
+          const link = document.getElementById("dynamic-manifest");
+          if (link) {
+            try {
+              const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+              link.href = URL.createObjectURL(blob);
+            } catch (e) {
+              link.href = "data:application/manifest+json;charset=UTF-8," + encodeURIComponent(JSON.stringify(manifest));
+            }
+          }
+        });
+      });
+
+      window.addEventListener("beforeinstallprompt", (ev) => {
+        ev.preventDefault();
+        ui.deferredInstallPrompt = ev;
+        updateInstallButtonsVisibility();
+      });
+
+      window.addEventListener("appinstalled", () => {
+        ui.deferredInstallPrompt = null;
+        ui.installBarDismissed = true;
+        updateInstallButtonsVisibility();
+        showToast("✅ App Copa 1928 instalada");
+      });
+    })();
+
+    /* ==================== INICIO ==================== */
+    renderAll();
+    initFirebaseSync();
+  </script>
+</body>
+</html>
