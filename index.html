@@ -2515,6 +2515,168 @@
       return parsed;
     }
 
+    function isNoiseExcelCell(val) {
+      const clean = normalizeHeaderKey(val);
+      if (!clean) return true;
+      const noiseList = [
+        "nombre", "apellido", "nombreyapellido", "nombrecompleto", "jugador", "jugadores",
+        "equipo", "club", "lista", "listadebuenaFe", "listadebuenafe", "dni", "documento",
+        "fecha", "fechadenacimiento", "edad", "camiseta", "numero", "nro", "n", "dorsal",
+        "firma", "observaciones", "telefono", "delegado", "capitan", "dt", "total", "planilla"
+      ];
+      if (noiseList.includes(clean)) return true;
+      if (/^\d+$/.test(clean)) return true;
+      if (/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}$/.test(String(val).trim())) return true;
+      return false;
+    }
+
+    function parseWorkbookAllFormats(workbook) {
+      const rawCandidates = [];
+
+      workbook.SheetNames.forEach((sheetName, sIdx) => {
+        const sheet = workbook.Sheets[sheetName];
+        if (!sheet) return;
+
+        // Format A: Tabular rows with explicit "Equipo" + "Nombre y Apellido" columns
+        const jsonRows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+        const tabularParsed = parseExcelRows(jsonRows);
+        if (tabularParsed.length > 0) {
+          tabularParsed.forEach(item => rawCandidates.push(item));
+          return;
+        }
+
+        // Format B: Matrix / Team-per-sheet or side-by-side team blocks (like printed roster sheets)
+        const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+        if (!matrix || !matrix.length) return;
+
+        const cleanSheetName = String(sheetName || "").trim();
+        const isGenericSheet = /^hoja\s*\d+$/i.test(cleanSheetName) || /^sheet\s*\d+$/i.test(cleanSheetName);
+
+        // Detect if there is a prominent team title near top of sheet
+        let sheetTeamTitle = !isGenericSheet ? cleanSheetName : "";
+        for (let r = 0; r < Math.min(6, matrix.length); r++) {
+          const row = matrix[r] || [];
+          for (let c = 0; c < row.length; c++) {
+            const cellStr = String(row[c] ?? "").trim();
+            const matchEq = cellStr.match(/^(?:equipo|club|team)\s*[:\-]\s*(.+)$/i);
+            if (matchEq && matchEq[1].trim()) {
+              sheetTeamTitle = matchEq[1].trim();
+              break;
+            }
+          }
+          if (sheetTeamTitle && isGenericSheet) break;
+        }
+
+        // Check for column headers like "Nombre" / "Apellido" / "Nombre y Apellido" / "Camiseta"
+        let headerRowIdx = -1;
+        let colTeam = -1;
+        let colFull = -1;
+        let colFirst = -1;
+        let colLast = -1;
+        let colNum = -1;
+
+        for (let r = 0; r < Math.min(12, matrix.length); r++) {
+          const row = matrix[r] || [];
+          row.forEach((cell, cIdx) => {
+            const nk = normalizeHeaderKey(cell);
+            if (nk === "equipo" || nk === "club") colTeam = cIdx;
+            else if (nk === "nombreyapellido" || nk === "nombrecompleto" || nk === "jugador") colFull = cIdx;
+            else if (nk === "nombre" || nk === "nombres") colFirst = cIdx;
+            else if (nk === "apellido" || nk === "apellidos") colLast = cIdx;
+            else if (nk === "numerocamiseta" || nk === "camiseta" || nk === "dorsal" || nk === "numero" || nk === "nro") colNum = cIdx;
+          });
+          if (colFull !== -1 || colFirst !== -1 || colLast !== -1) {
+            headerRowIdx = r;
+            break;
+          }
+        }
+
+        if (headerRowIdx !== -1) {
+          let currentTeam = sheetTeamTitle || "Equipo " + (sIdx + 1);
+          for (let r = headerRowIdx + 1; r < matrix.length; r++) {
+            const row = matrix[r] || [];
+            if (colTeam !== -1 && String(row[colTeam] ?? "").trim()) {
+              currentTeam = String(row[colTeam]).trim();
+            }
+            let pName = "";
+            if (colFull !== -1) {
+              pName = String(row[colFull] ?? "").trim();
+            } else {
+              const fn = colFirst !== -1 ? String(row[colFirst] ?? "").trim() : "";
+              const ln = colLast !== -1 ? String(row[colLast] ?? "").trim() : "";
+              pName = [fn, ln].filter(Boolean).join(" ").trim();
+            }
+            const rawN = colNum !== -1 ? String(row[colNum] ?? "").trim() : "";
+            const pNum = (rawN !== "" && !Number.isNaN(Number(rawN)) && Number(rawN) > 0)
+              ? Math.min(99, Math.max(1, Math.floor(Number(rawN))))
+              : "";
+
+            if (pName && !isNoiseExcelCell(pName)) {
+              rawCandidates.push({
+                id: `imp_${sIdx}_${r}_${Math.random().toString(36).slice(2, 6)}`,
+                teamName: currentTeam,
+                playerName: pName,
+                num: pNum
+              });
+            }
+          }
+          return;
+        }
+
+        // Format C: Side-by-side team columns (Row 0 has team names, rows below have player names)
+        const nonEmptyCols = [];
+        const maxCols = Math.max(...matrix.map(r => (r ? r.length : 0)), 0);
+        for (let c = 0; c < maxCols; c++) {
+          const vals = [];
+          for (let r = 0; r < matrix.length; r++) {
+            const v = String((matrix[r] && matrix[r][c]) ?? "").trim();
+            if (v) vals.push({ r, v });
+          }
+          if (vals.length >= 2) nonEmptyCols.push({ c, vals });
+        }
+
+        if (nonEmptyCols.length > 0) {
+          nonEmptyCols.forEach(({ c, vals }) => {
+            const firstCell = vals[0].v;
+            const useSheetAsTeam = Boolean(sheetTeamTitle) && nonEmptyCols.length === 1;
+            const teamTitle = useSheetAsTeam ? sheetTeamTitle : firstCell;
+            const startIdx = useSheetAsTeam ? 0 : 1;
+
+            for (let i = startIdx; i < vals.length; i++) {
+              const candidate = vals[i].v;
+              if (!isNoiseExcelCell(candidate) && candidate.toLowerCase() !== teamTitle.toLowerCase()) {
+                rawCandidates.push({
+                  id: `imp_${sIdx}_${c}_${i}_${Math.random().toString(36).slice(2, 6)}`,
+                  teamName: teamTitle,
+                  playerName: candidate,
+                  num: ""
+                });
+              }
+            }
+          });
+        }
+      });
+
+      // Deduplicate automatically (same team + same player name)
+      const seen = new Set();
+      const deduplicated = [];
+      rawCandidates.forEach(item => {
+        const normTeam = item.teamName.replace(/\s+/g, " ").trim();
+        const normPlayer = item.playerName.replace(/\s+/g, " ").trim();
+        const key = normTeam.toLowerCase() + "::" + normPlayer.toLowerCase();
+        if (normTeam && normPlayer && !seen.has(key)) {
+          seen.add(key);
+          deduplicated.push({
+            ...item,
+            teamName: normTeam,
+            playerName: normPlayer
+          });
+        }
+      });
+
+      return deduplicated;
+    }
+
     function openExcelPreviewModal() {
       if (!ui.isAdmin) return;
       const uniqueTeams = [...new Set(ui.excelPreviewRows.map(r => r.teamName))].sort((a, b) => a.localeCompare(b));
@@ -3106,12 +3268,10 @@
             try {
               const data = new Uint8Array(ev.target.result);
               const workbook = XLSX.read(data, { type: "array" });
-              const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-              const jsonRows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
-              const parsed = parseExcelRows(jsonRows);
+              const parsed = parseWorkbookAllFormats(workbook);
               excelInput.value = "";
               if (!parsed.length) {
-                showToast("⚠️ No se encontraron filas válidas (columnas: Equipo, Nombre y Apellido)");
+                showToast("⚠️ No se encontraron equipos y jugadores válidos en la planilla");
                 return;
               }
               ui.excelPreviewRows = parsed;
