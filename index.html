@@ -1044,6 +1044,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <!-- SHEETJS (XLSX) FOR EXCEL IMPORT / EXPORT -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
   <script>
     /* =====================================================================
@@ -1339,7 +1341,10 @@
       deferredInstallPrompt: null,
       installBarDismissed: false,
       cloudConnected: false,
-      cloudError: ""
+      cloudError: "",
+      excelPreviewRows: [],
+      excelFilterTeam: "all",
+      excelFilterQuery: ""
     };
 
     let db = null;
@@ -1800,15 +1805,33 @@
       const stats = Object.values(computePlayerStats());
       const alarmCount = stats.filter(s => s.status === "suspended" || s.status === "warning").length;
       const badge = document.getElementById("navAlarmBadge");
-      if (alarmCount > 0) {
-        badge.style.display = "inline-block";
-        badge.textContent = alarmCount;
-      } else {
-        badge.style.display = "none";
+      if (badge) {
+        if (alarmCount > 0) {
+          badge.style.display = "inline-block";
+          badge.textContent = alarmCount;
+        } else {
+          badge.style.display = "none";
+        }
       }
 
       updateSyncIndicator();
       updateInstallButtonsVisibility();
+    }
+
+    function formatJerseyDisplay(num) {
+      if (num === null || num === undefined || num === "" || Number(num) <= 0 || Number.isNaN(Number(num))) {
+        return "S/N";
+      }
+      return "#" + Number(num);
+    }
+
+    function sortPlayersByJersey(players) {
+      return [...players].sort((a, b) => {
+        const na = (a.num !== null && a.num !== undefined && a.num !== "" && Number(a.num) > 0) ? Number(a.num) : 9999;
+        const nb = (b.num !== null && b.num !== undefined && b.num !== "" && Number(b.num) > 0) ? Number(b.num) : 9999;
+        if (na !== nb) return na - nb;
+        return String(a.name || "").localeCompare(String(b.name || ""));
+      });
     }
 
     function renderFixture() {
@@ -1852,7 +1875,7 @@
         const away = getTeamDisplay(m.awayId);
         const statusLabel = m.status === "finalizado" ? "Finalizado" : m.status === "en_juego" ? "En Juego" : "Programado";
         const mvpInfo = m.mvpPlayerId ? findPlayer(m.mvpPlayerId) : null;
-        const mvpText = mvpInfo ? `#${mvpInfo.player.num} ${mvpInfo.player.name}` : (m.mvpCustom || "");
+        const mvpText = mvpInfo ? `${formatJerseyDisplay(mvpInfo.player.num)} ${mvpInfo.player.name}` : (m.mvpCustom || "");
 
         html += `
           <div class="match-card">
@@ -1886,7 +1909,7 @@
                 ${mvpText ? `<span class="event-chip mvp">⭐ MVP: ${esc(mvpText)}</span>` : ""}
                 ${(m.cards || []).map(c => {
                   const found = findPlayer(c.playerId);
-                  const pLabel = found ? `#${found.player.num} ${found.player.name}` : "Jugador";
+                  const pLabel = found ? `${formatJerseyDisplay(found.player.num)} ${found.player.name}` : "Jugador";
                   return `<span class="event-chip">${c.type === "red" ? "🟥" : "🟨"} ${esc(pLabel)}</span>`;
                 }).join("")}
                 ${ui.isAdmin ? `
@@ -1997,7 +2020,7 @@
               <strong style="color:#fca5a5;font-size:0.86rem;">🚨 ALARMA ROJA — SUSPENDIDOS (${suspendedList.length})</strong>
               ${suspendedList.length ? suspendedList.map(s => `
                 <div class="alarm-item">
-                  <span><strong>#${s.player.num} ${esc(s.player.name)}</strong> <span class="muted">(${esc(s.team.short)})</span></span>
+                  <span><strong>${formatJerseyDisplay(s.player.num)} ${esc(s.player.name)}</strong> <span class="muted">(${esc(s.team.short)})</span></span>
                   <span>🟨${s.yellow} 🟥${s.red}</span>
                 </div>
               `).join("") : `<p class="muted" style="margin-top:6px;">Sin jugadores suspendidos actualmente.</p>`}
@@ -2007,7 +2030,7 @@
               <strong style="color:#fde047;font-size:0.86rem;">⚠️ ALARMA AMARILLA — EN CAPILLA (${warningList.length})</strong>
               ${warningList.length ? warningList.map(s => `
                 <div class="alarm-item">
-                  <span><strong>#${s.player.num} ${esc(s.player.name)}</strong> <span class="muted">(${esc(s.team.short)})</span></span>
+                  <span><strong>${formatJerseyDisplay(s.player.num)} ${esc(s.player.name)}</strong> <span class="muted">(${esc(s.team.short)})</span></span>
                   <span>🟨${s.yellow}/${cfg.yellowSuspendLimit}</span>
                 </div>
               `).join("") : `<p class="muted" style="margin-top:6px;">Sin jugadores en capilla.</p>`}
@@ -2042,7 +2065,7 @@
                   const curOverride = state.playerStatusOverrides[s.player.id] || "auto";
                   return `
                     <tr>
-                      <td><strong>#${s.player.num}</strong> ${esc(s.player.name)}</td>
+                      <td><strong>${formatJerseyDisplay(s.player.num)}</strong> ${esc(s.player.name)}</td>
                       <td>${esc(s.team.name)}</td>
                       <td class="num-col"><strong>${s.yellow}</strong></td>
                       <td class="num-col"><strong>${s.red}</strong></td>
@@ -2078,7 +2101,7 @@
           ${allEvents.length ? allEvents.map(ev => `
             <div class="alarm-item" style="margin-bottom:6px;">
               <div>
-                <span>${ev.type === "red" ? "🟥" : "🟨"} <strong>#${ev.player.num} ${esc(ev.player.name)}</strong> (${esc(ev.team.short)})</span>
+                <span>${ev.type === "red" ? "🟥" : "🟨"} <strong>${formatJerseyDisplay(ev.player.num)} ${esc(ev.player.name)}</strong> (${esc(ev.team.short)})</span>
                 <div class="muted" style="font-size:0.74rem;">${esc(ev.context)} ${ev.note ? "• " + esc(ev.note) : ""}</div>
               </div>
               ${ui.isAdmin ? `
@@ -2115,7 +2138,7 @@
                 ${list.length ? list.map((s, idx) => `
                   <tr class="${idx === 0 ? "qualify-row" : ""}">
                     <td class="num-col"><strong>${idx === 0 ? "👑 1" : idx + 1}</strong></td>
-                    <td><strong>#${s.player.num}</strong> ${esc(s.player.name)}</td>
+                    <td><strong>${formatJerseyDisplay(s.player.num)}</strong> ${esc(s.player.name)}</td>
                     <td>${esc(s.team.name)}</td>
                     <td class="pts-col">⭐ ${s.mvp}</td>
                   </tr>
@@ -2271,11 +2294,17 @@
         <div class="card">
           <div class="card-header">
             <div class="card-title">👥 Equipos y Planteles (${state.teams.length} equipos)</div>
-            <button type="button" class="btn btn-primary btn-sm" data-action="open-new-team">+ Nuevo Equipo</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-ghost btn-sm" data-action="download-excel-template">⬇️ Descargar Plantilla Excel</button>
+              <button type="button" class="btn btn-gold btn-sm" data-action="trigger-excel-import">📊 Importar desde Excel (.xlsx / .xls / .csv)</button>
+              <button type="button" class="btn btn-primary btn-sm" data-action="open-new-team">+ Nuevo Equipo</button>
+            </div>
           </div>
 
+          <input type="file" id="excelImportInput" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" style="display:none;" />
+
           ${state.teams.length === 0 ? `
-            <p class="muted" style="text-align:center;padding:16px 0;">Aún no hay equipos creados. Tocá <strong>"+ Nuevo Equipo"</strong> para comenzar a cargar el torneo desde cero.</p>
+            <p class="muted" style="text-align:center;padding:16px 0;">Aún no hay equipos creados. Tocá <strong>"+ Nuevo Equipo"</strong> o usá <strong>"📊 Importar desde Excel"</strong> para cargar equipos y jugadores masivamente.</p>
           ` : `
             <div class="filters-row">
               <select class="select" data-action="select-admin-team">
@@ -2289,7 +2318,7 @@
 
             ${selectedTeam ? `
               <form id="addPlayerForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-                <input type="number" name="num" class="input" style="width:90px;" placeholder="N°" min="1" max="99" required />
+                <input type="number" name="num" class="input" style="width:105px;" placeholder="N° (opc.)" min="1" max="99" />
                 <input type="text" name="name" class="input" style="flex:1 1 200px;" placeholder="Nombre y Apellido del jugador" required />
                 <button type="submit" class="btn btn-primary">+ Agregar Jugador</button>
               </form>
@@ -2298,22 +2327,38 @@
                 <table>
                   <thead>
                     <tr>
-                      <th class="num-col" style="width:70px;">N°</th>
+                      <th class="num-col" style="width:92px;">N° Camiseta</th>
                       <th>Nombre y Apellido</th>
-                      <th style="width:130px;">Acciones</th>
+                      <th style="width:120px;">Acciones</th>
                     </tr>
                   </thead>
                   <tbody>
-                    ${selectedTeam.players.length ? [...selectedTeam.players].sort((a, b) => a.num - b.num).map(p => `
-                      <tr>
-                        <td class="num-col"><strong>#${p.num}</strong></td>
-                        <td>${esc(p.name)}</td>
-                        <td>
-                          <button type="button" class="btn btn-ghost btn-sm" data-action="edit-player" data-team-id="${selectedTeam.id}" data-player-id="${p.id}">✏️</button>
-                          <button type="button" class="btn btn-danger btn-sm" data-action="delete-player" data-team-id="${selectedTeam.id}" data-player-id="${p.id}">🗑️</button>
-                        </td>
-                      </tr>
-                    `).join("") : `<tr><td colspan="3" style="text-align:center;" class="muted">Sin jugadores cargados en este equipo.</td></tr>`}
+                    ${selectedTeam.players.length ? sortPlayersByJersey(selectedTeam.players).map(p => {
+                      const hasNum = p.num !== null && p.num !== undefined && p.num !== "" && Number(p.num) > 0;
+                      return `
+                        <tr>
+                          <td class="num-col">
+                            <input
+                              type="number"
+                              min="1"
+                              max="99"
+                              class="input"
+                              style="width:72px;padding:4px 6px;text-align:center;font-weight:800;"
+                              value="${hasNum ? Number(p.num) : ""}"
+                              placeholder="S/N"
+                              data-action="inline-player-num"
+                              data-team-id="${selectedTeam.id}"
+                              data-player-id="${p.id}"
+                            />
+                          </td>
+                          <td>${esc(p.name)}</td>
+                          <td>
+                            <button type="button" class="btn btn-ghost btn-sm" data-action="edit-player" data-team-id="${selectedTeam.id}" data-player-id="${p.id}">✏️</button>
+                            <button type="button" class="btn btn-danger btn-sm" data-action="delete-player" data-team-id="${selectedTeam.id}" data-player-id="${p.id}">🗑️</button>
+                          </td>
+                        </tr>
+                      `;
+                    }).join("") : `<tr><td colspan="3" style="text-align:center;" class="muted">Sin jugadores cargados en este equipo.</td></tr>`}
                   </tbody>
                 </table>
               </div>
@@ -2343,7 +2388,7 @@
     function openRosterModal(teamId) {
       const team = getTeamDisplay(teamId);
       const pStats = computePlayerStats();
-      const sorted = [...team.players].sort((a, b) => a.num - b.num);
+      const sorted = sortPlayersByJersey(team.players);
 
       openModal(`🛡️ Plantel: ${esc(team.name)}`, `
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
@@ -2381,7 +2426,7 @@
                 if (st.mvp) badges += `⭐${st.mvp}`;
                 return `
                   <tr>
-                    <td class="num-col"><strong>#${p.num}</strong></td>
+                    <td class="num-col"><strong>${formatJerseyDisplay(p.num)}</strong></td>
                     <td>${esc(p.name)}</td>
                     <td style="font-size:0.78rem;">${badges || `<span class="muted">Habilitado</span>`}</td>
                   </tr>
@@ -2393,161 +2438,242 @@
       `);
     }
 
-    function openCoverEditorModal() {
-      requireAdmin(() => {
-        const c = state.cover;
-        openModal("🖼️ Editar Portada Inicial (Pantalla Completa)", `
-          <form id="coverEditorForm">
-            <div class="form-group">
-              <label>Subir Imagen o Flyer desde tu dispositivo</label>
-              <input type="file" id="coverFileInput" class="input" accept="image/*" />
-            </div>
-            <div class="form-group">
-              <label>O pegar URL de imagen</label>
-              <input type="text" name="imageUrl" id="coverUrlInput" class="input" value="${esc(c.imageUrl.startsWith("data:") ? "" : c.imageUrl)}" placeholder="https://..." />
-            </div>
-            <div class="grid-2">
-              <div class="form-group">
-                <label>Encuadre de imagen</label>
-                <select name="fit" class="select">
-                  <option value="cover" ${c.fit === "cover" ? "selected" : ""}>Pantalla completa (Cover)</option>
-                  <option value="contain" ${c.fit === "contain" ? "selected" : ""}>Flyer completo sin recortar (Contain)</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label>Textos sobre la imagen</label>
-                <select name="showOverlay" class="select">
-                  <option value="true" ${c.showOverlay ? "selected" : ""}>Mostrar título y botón</option>
-                  <option value="false" ${!c.showOverlay ? "selected" : ""}>Solo imagen limpia</option>
-                </select>
-              </div>
-            </div>
-            <div class="form-group">
-              <label>Título de Portada</label>
-              <input type="text" name="title" class="input" value="${esc(c.title)}" />
-            </div>
-            <div class="form-group">
-              <label>Subtítulo</label>
-              <input type="text" name="subtitle" class="input" value="${esc(c.subtitle)}" />
-            </div>
-            <div class="form-group">
-              <label>Texto del Botón de Entrada</label>
-              <input type="text" name="ctaText" class="input" value="${esc(c.ctaText)}" />
-            </div>
-            <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:14px;">
-              <button type="button" class="btn btn-ghost btn-sm" data-action="reset-cover-default">Restaurar Portada Default</button>
-              <div style="display:flex;gap:8px;">
-                <button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button>
-                <button type="submit" class="btn btn-primary">Guardar Portada</button>
-              </div>
-            </div>
-          </form>
-        `);
+    /* =====================================================================
+       EXCEL TEMPLATE EXPORT & INTERACTIVE IMPORT PREVIEW
+       ===================================================================== */
+    const TEAM_COLOR_PALETTE = [
+      "#ef4444", "#3b82f6", "#10b981", "#f59e0b", "#8b5cf6",
+      "#06b6d4", "#ec4899", "#84cc16", "#f97316", "#14b8a6",
+      "#6366f1", "#e11d48"
+    ];
 
-        setTimeout(() => {
-          const form = document.getElementById("coverEditorForm");
-          const fileInput = document.getElementById("coverFileInput");
-          let uploadedDataUrl = "";
-
-          if (fileInput) {
-            fileInput.onchange = async (e) => {
-              const file = e.target.files?.[0];
-              if (!file) return;
-              showToast("⏳ Procesando imagen...");
-              uploadedDataUrl = await compressImageFile(file, 960, 0.72);
-              showToast("✅ Imagen lista para guardar");
-            };
-          }
-
-          if (form) {
-            form.onsubmit = (e) => {
-              e.preventDefault();
-              const fd = new FormData(form);
-              const urlVal = (fd.get("imageUrl") || "").trim();
-              if (uploadedDataUrl) state.cover.imageUrl = uploadedDataUrl;
-              else if (urlVal) state.cover.imageUrl = urlVal;
-
-              state.cover.fit = fd.get("fit");
-              state.cover.showOverlay = fd.get("showOverlay") === "true";
-              state.cover.title = fd.get("title");
-              state.cover.subtitle = fd.get("subtitle");
-              state.cover.ctaText = fd.get("ctaText");
-              closeModal();
-              saveState();
-              showToast("✅ Portada actualizada");
-            };
-          }
-        }, 30);
-      });
+    function downloadExcelTemplate() {
+      if (typeof XLSX === "undefined") {
+        showToast("⚠️ Librería Excel aún cargando, reintentá en unos segundos");
+        return;
+      }
+      const rows = [
+        { "Equipo": "Atlético Norte", "Nombre y Apellido": "Juan Pérez", "Numero Camiseta": 10 },
+        { "Equipo": "Atlético Norte", "Nombre y Apellido": "Carlos Gómez", "Numero Camiseta": "" },
+        { "Equipo": "Deportivo Sur", "Nombre y Apellido": "Lucas Martínez", "Numero Camiseta": 9 },
+        { "Equipo": "Deportivo Sur", "Nombre y Apellido": "Diego Fernández", "Numero Camiseta": "" }
+      ];
+      const ws = XLSX.utils.json_to_sheet(rows);
+      ws["!cols"] = [{ wch: 24 }, { wch: 30 }, { wch: 20 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Planteles");
+      XLSX.writeFile(wb, "plantilla-equipos-copa-1928.xlsx");
+      showToast("⬇️ Plantilla Excel descargada");
     }
 
-    function openDisciplineEditorModal() {
-      requireAdmin(() => {
-        const cfg = state.disciplineConfig;
-        openModal("⚖️ Editar Pantalla de Disciplina y Alertas", `
-          <form id="disciplineEditorForm">
-            <div class="form-group">
-              <label>Título del Panel Disciplinario</label>
-              <input class="input" name="title" value="${esc(cfg.title)}" required />
-            </div>
-            <div class="form-group">
-              <label>Mensaje / Reglamento Visible</label>
-              <textarea class="textarea" name="message" rows="3">${esc(cfg.message)}</textarea>
-            </div>
-            <div class="grid-2">
-              <div class="form-group">
-                <label>Umbral Alarma Amarilla (En Capilla)</label>
-                <input type="number" class="input" name="yellowWarnLimit" min="1" max="10" value="${cfg.yellowWarnLimit}" required />
-              </div>
-              <div class="form-group">
-                <label>Límite Amarillas para Suspensión</label>
-                <input type="number" class="input" name="yellowSuspendLimit" min="1" max="15" value="${cfg.yellowSuspendLimit}" required />
-              </div>
-              <div class="form-group">
-                <label>Fechas Suspensión por Amarillas</label>
-                <input type="number" class="input" name="yellowSuspendMatches" min="1" max="10" value="${cfg.yellowSuspendMatches}" />
-              </div>
-              <div class="form-group">
-                <label>Fechas Suspensión por Roja</label>
-                <input type="number" class="input" name="redSuspendMatches" min="1" max="10" value="${cfg.redSuspendMatches}" />
-              </div>
-            </div>
-            <div class="form-group">
-              <label>Animación de Alarma Visual</label>
-              <select class="select" name="pulseAlarm">
-                <option value="true" ${cfg.pulseAlarm ? "selected" : ""}>Activada (Pulso visual en alertas)</option>
-                <option value="false" ${!cfg.pulseAlarm ? "selected" : ""}>Desactivada (Estática)</option>
-              </select>
-            </div>
-            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
-              <button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button>
-              <button type="submit" class="btn btn-primary">Guardar Reglas</button>
-            </div>
-          </form>
-        `);
+    function normalizeHeaderKey(key) {
+      return String(key || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
+    }
 
-        setTimeout(() => {
-          const form = document.getElementById("disciplineEditorForm");
-          if (form) {
-            form.onsubmit = (e) => {
-              e.preventDefault();
-              const fd = new FormData(form);
-              state.disciplineConfig = {
-                title: fd.get("title"),
-                message: fd.get("message"),
-                yellowWarnLimit: Math.max(1, Number(fd.get("yellowWarnLimit")) || 2),
-                yellowSuspendLimit: Math.max(1, Number(fd.get("yellowSuspendLimit")) || 3),
-                yellowSuspendMatches: Math.max(1, Number(fd.get("yellowSuspendMatches")) || 1),
-                redSuspendMatches: Math.max(1, Number(fd.get("redSuspendMatches")) || 1),
-                pulseAlarm: fd.get("pulseAlarm") === "true"
-              };
-              closeModal();
-              saveState();
-              showToast("✅ Reglas de disciplina actualizadas");
-            };
-          }
-        }, 30);
+    function parseExcelRows(rawRows) {
+      const parsed = [];
+      rawRows.forEach((row, idx) => {
+        if (!row || typeof row !== "object") return;
+        const normMap = {};
+        Object.keys(row).forEach(k => {
+          normMap[normalizeHeaderKey(k)] = row[k];
+        });
+
+        const teamVal = String(
+          normMap.equipo ?? normMap.club ?? normMap.team ?? ""
+        ).trim();
+
+        let fullName = String(
+          normMap.nombreyapellido ?? normMap.jugador ?? normMap.nombrecompleto ?? normMap.player ?? ""
+        ).trim();
+
+        if (!fullName) {
+          const firstName = String(normMap.nombre ?? normMap.nombres ?? "").trim();
+          const lastName = String(normMap.apellido ?? normMap.apellidos ?? "").trim();
+          fullName = [firstName, lastName].filter(Boolean).join(" ").trim();
+        }
+
+        const rawNum = normMap.numerocamiseta ?? normMap.numero ?? normMap.camiseta ?? normMap.dorsal ?? normMap.nro ?? normMap.n ?? "";
+        const numStr = String(rawNum ?? "").trim();
+        const parsedNum = (numStr !== "" && !Number.isNaN(Number(numStr)) && Number(numStr) > 0)
+          ? Math.min(99, Math.max(1, Math.floor(Number(numStr))))
+          : "";
+
+        if (teamVal && fullName) {
+          parsed.push({
+            id: "imp_" + idx + "_" + Math.random().toString(36).slice(2, 6),
+            teamName: teamVal,
+            playerName: fullName,
+            num: parsedNum
+          });
+        }
       });
+      return parsed;
+    }
+
+    function openExcelPreviewModal() {
+      if (!ui.isAdmin) return;
+      const uniqueTeams = [...new Set(ui.excelPreviewRows.map(r => r.teamName))].sort((a, b) => a.localeCompare(b));
+
+      openModal(`📊 Vista Previa Importación Excel (${ui.excelPreviewRows.length} jugadores)`, `
+        <p class="muted" style="margin-bottom:10px;">
+          Filtrá por equipo o nombre y completá o editá el <strong>N° de Camiseta</strong> directamente antes de confirmar (podés dejarlo vacío para mostrar <strong>S/N</strong>).
+        </p>
+
+        <div class="filters-row" style="margin-bottom:10px;">
+          <select class="select" id="excelPreviewTeamFilter">
+            <option value="all">Todos los Equipos (${uniqueTeams.length})</option>
+            ${uniqueTeams.map(tName => `<option value="${esc(tName)}" ${ui.excelFilterTeam === tName ? "selected" : ""}>${esc(tName)}</option>`).join("")}
+          </select>
+          <input type="text" class="input" id="excelPreviewSearchInput" style="flex:1 1 180px;" placeholder="🔍 Buscar por nombre y apellido..." value="${esc(ui.excelFilterQuery)}" />
+        </div>
+
+        <div class="table-wrap" style="max-height:46dvh;overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Equipo</th>
+                <th>Nombre y Apellido</th>
+                <th class="num-col" style="width:105px;">N° Camiseta</th>
+                <th class="num-col" style="width:46px;"></th>
+              </tr>
+            </thead>
+            <tbody id="excelPreviewTbody"></tbody>
+          </table>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;">
+          <span class="muted" id="excelPreviewCounter"></span>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button>
+            <button type="button" class="btn btn-primary" data-action="confirm-excel-import">✅ Confirmar e Importar</button>
+          </div>
+        </div>
+      `);
+
+      renderExcelPreviewRows();
+
+      setTimeout(() => {
+        const teamSel = document.getElementById("excelPreviewTeamFilter");
+        const searchInp = document.getElementById("excelPreviewSearchInput");
+        if (teamSel) {
+          teamSel.onchange = () => {
+            ui.excelFilterTeam = teamSel.value;
+            renderExcelPreviewRows();
+          };
+        }
+        if (searchInp) {
+          searchInp.oninput = () => {
+            ui.excelFilterQuery = searchInp.value;
+            renderExcelPreviewRows();
+          };
+        }
+      }, 20);
+    }
+
+    function renderExcelPreviewRows() {
+      const tbody = document.getElementById("excelPreviewTbody");
+      const counter = document.getElementById("excelPreviewCounter");
+      if (!tbody) return;
+
+      const q = (ui.excelFilterQuery || "").trim().toLowerCase();
+      const filtered = ui.excelPreviewRows.filter(r => {
+        if (ui.excelFilterTeam !== "all" && r.teamName !== ui.excelFilterTeam) return false;
+        if (q && !r.playerName.toLowerCase().includes(q) && !r.teamName.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (counter) {
+        counter.textContent = `Mostrando ${filtered.length} de ${ui.excelPreviewRows.length} registros`;
+      }
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;" class="muted">No hay coincidencias con el filtro actual.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => `
+        <tr>
+          <td><strong>${esc(r.teamName)}</strong></td>
+          <td>${esc(r.playerName)}</td>
+          <td class="num-col">
+            <input
+              type="number"
+              min="1"
+              max="99"
+              class="input"
+              style="width:76px;padding:4px 6px;text-align:center;font-weight:800;"
+              placeholder="S/N"
+              value="${r.num !== "" ? r.num : ""}"
+              data-excel-num-id="${esc(r.id)}"
+            />
+          </td>
+          <td class="num-col">
+            <button type="button" class="btn btn-danger btn-sm" data-excel-remove-id="${esc(r.id)}" title="Quitar fila">✕</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function commitExcelImport() {
+      if (!ui.isAdmin || !ui.excelPreviewRows.length) return;
+      let createdTeams = 0;
+      let addedPlayers = 0;
+
+      ui.excelPreviewRows.forEach(row => {
+        const cleanTeamName = row.teamName.trim();
+        const cleanPlayerName = row.playerName.trim();
+        if (!cleanTeamName || !cleanPlayerName) return;
+
+        let team = state.teams.find(t => t.name.trim().toLowerCase() === cleanTeamName.toLowerCase());
+        if (!team) {
+          const words = cleanTeamName.split(/\s+/).filter(Boolean);
+          let shortCode = words.length >= 2
+            ? words.slice(0, 3).map(w => w[0]).join("").toUpperCase()
+            : cleanTeamName.slice(0, 3).toUpperCase();
+          if (shortCode.length < 2) shortCode = (cleanTeamName + "EQ").slice(0, 3).toUpperCase();
+
+          const color = TEAM_COLOR_PALETTE[state.teams.length % TEAM_COLOR_PALETTE.length];
+          team = {
+            id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            name: cleanTeamName,
+            short: shortCode,
+            color,
+            players: []
+          };
+          state.teams.push(team);
+          createdTeams++;
+        }
+
+        const numVal = (row.num !== "" && !Number.isNaN(Number(row.num)) && Number(row.num) > 0)
+          ? Number(row.num)
+          : "";
+
+        const existingPlayer = team.players.find(p => p.name.trim().toLowerCase() === cleanPlayerName.toLowerCase());
+        if (existingPlayer) {
+          if (numVal !== "") existingPlayer.num = numVal;
+        } else {
+          team.players.push({
+            id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            num: numVal,
+            name: cleanPlayerName
+          });
+          addedPlayers++;
+        }
+      });
+
+      if (state.teams.length && !getTeam(ui.adminTeamId)) {
+        ui.adminTeamId = state.teams[0].id;
+      }
+
+      ui.excelPreviewRows = [];
+      closeModal();
+      saveState();
+      showToast(`✅ Importados ${addedPlayers} jugadores${createdTeams ? ` y ${createdTeams} equipos nuevos` : ""}`);
     }
 
     function openAddManualCardModal() {
@@ -2560,8 +2686,8 @@
 
       const playerOptions = state.teams.map(t => `
         <optgroup label="${esc(t.name)}">
-          ${[...t.players].sort((a, b) => a.num - b.num).map(p => `
-            <option value="${t.id}::${p.id}">#${p.num} ${esc(p.name)}</option>
+          ${sortPlayersByJersey(t.players).map(p => `
+            <option value="${t.id}::${p.id}">${formatJerseyDisplay(p.num)} ${esc(p.name)}</option>
           `).join("")}
         </optgroup>
       `).join("");
@@ -2695,7 +2821,7 @@
                 <option value="">-- Sin asignar --</option>
                 ${bothPlayers.map(p => `
                   <option value="${p.id}" ${match.mvpPlayerId === p.id ? "selected" : ""}>
-                    [${esc(p.team.short)}] #${p.num} ${esc(p.name)}
+                    [${esc(p.team.short)}] ${formatJerseyDisplay(p.num)} ${esc(p.name)}
                   </option>
                 `).join("")}
               </select>
@@ -2706,7 +2832,7 @@
               ${bothPlayers.length ? `
                 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
                   <select class="select" id="newCardPlayer" style="flex:1 1 180px;">
-                    ${bothPlayers.map(p => `<option value="${p.team.id}::${p.id}">[${esc(p.team.short)}] #${p.num} ${esc(p.name)}</option>`).join("")}
+                    ${bothPlayers.map(p => `<option value="${p.team.id}::${p.id}">[${esc(p.team.short)}] ${formatJerseyDisplay(p.num)} ${esc(p.name)}</option>`).join("")}
                   </select>
                   <select class="select" id="newCardType" style="width:120px;">
                     <option value="yellow">🟨 Amarilla</option>
@@ -2719,7 +2845,7 @@
                 const fp = findPlayer(c.playerId);
                 return `
                   <div class="alarm-item">
-                    <span>${c.type === "red" ? "🟥" : "🟨"} ${fp ? `#${fp.player.num} ${esc(fp.player.name)} (${esc(fp.team.short)})` : "Jugador"}</span>
+                    <span>${c.type === "red" ? "🟥" : "🟨"} ${fp ? `${formatJerseyDisplay(fp.player.num)} ${esc(fp.player.name)} (${esc(fp.team.short)})` : "Jugador"}</span>
                     <button type="button" class="btn btn-danger btn-sm" data-remove-card-idx="${idx}">✕</button>
                   </div>
                 `;
@@ -2954,13 +3080,50 @@
           const fd = new FormData(addPlayerForm);
           const team = getTeam(ui.adminTeamId);
           if (!team) return;
+          const rawNum = String(fd.get("num") || "").trim();
+          const numVal = (rawNum !== "" && Number(rawNum) > 0) ? Number(rawNum) : "";
           team.players.push({
             id: "p_" + Date.now(),
-            num: Number(fd.get("num")) || 1,
+            num: numVal,
             name: (fd.get("name") || "").trim()
           });
           saveState();
           showToast("✅ Jugador agregado al plantel");
+        };
+      }
+
+      const excelInput = document.getElementById("excelImportInput");
+      if (excelInput) {
+        excelInput.onchange = (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          if (typeof XLSX === "undefined") {
+            showToast("⚠️ Librería Excel aún cargando, reintentá en unos segundos");
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const data = new Uint8Array(ev.target.result);
+              const workbook = XLSX.read(data, { type: "array" });
+              const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+              const jsonRows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+              const parsed = parseExcelRows(jsonRows);
+              excelInput.value = "";
+              if (!parsed.length) {
+                showToast("⚠️ No se encontraron filas válidas (columnas: Equipo, Nombre y Apellido)");
+                return;
+              }
+              ui.excelPreviewRows = parsed;
+              ui.excelFilterTeam = "all";
+              ui.excelFilterQuery = "";
+              openExcelPreviewModal();
+            } catch (err) {
+              excelInput.value = "";
+              showToast("❌ No se pudo leer el archivo Excel");
+            }
+          };
+          reader.readAsArrayBuffer(file);
         };
       }
 
@@ -2991,9 +3154,31 @@
         return;
       }
 
+      const removeExcelBtn = e.target.closest("[data-excel-remove-id]");
+      if (removeExcelBtn) {
+        const remId = removeExcelBtn.dataset.excelRemoveId;
+        ui.excelPreviewRows = ui.excelPreviewRows.filter(r => r.id !== remId);
+        renderExcelPreviewRows();
+        return;
+      }
+
       const target = e.target.closest("[data-action]");
       if (!target) return;
       const action = target.dataset.action;
+
+      if (action === "download-excel-template") {
+        if (!ui.isAdmin) return;
+        downloadExcelTemplate();
+        return;
+      } else if (action === "trigger-excel-import") {
+        if (!ui.isAdmin) return;
+        document.getElementById("excelImportInput")?.click();
+        return;
+      } else if (action === "confirm-excel-import") {
+        if (!ui.isAdmin) return;
+        commitExcelImport();
+        return;
+      }
 
       if (action === "enter-app") {
         document.getElementById("coverScreen").classList.add("hidden");
@@ -3162,9 +3347,10 @@
         if (!team) return;
         const pl = team.players.find(p => p.id === target.dataset.playerId);
         if (!pl) return;
+        const curNumVal = (pl.num !== null && pl.num !== undefined && pl.num !== "" && Number(pl.num) > 0) ? Number(pl.num) : "";
         openModal("✏️ Editar Jugador", `
           <form id="editPlayerForm">
-            <div class="form-group"><label>Número de Camiseta</label><input type="number" class="input" name="num" value="${pl.num}" required /></div>
+            <div class="form-group"><label>Número de Camiseta (opcional, dejar vacío para S/N)</label><input type="number" class="input" name="num" min="1" max="99" placeholder="S/N" value="${curNumVal}" /></div>
             <div class="form-group"><label>Nombre y Apellido</label><input class="input" name="name" value="${esc(pl.name)}" required /></div>
             <button type="submit" class="btn btn-primary" style="width:100%;">Guardar</button>
           </form>
@@ -3173,7 +3359,8 @@
           document.getElementById("editPlayerForm").onsubmit = (ev) => {
             ev.preventDefault();
             const fd = new FormData(ev.target);
-            pl.num = Number(fd.get("num")) || 1;
+            const rawN = String(fd.get("num") || "").trim();
+            pl.num = (rawN !== "" && Number(rawN) > 0) ? Number(rawN) : "";
             pl.name = fd.get("name");
             closeModal();
             saveState();
@@ -3256,18 +3443,10 @@
         document.getElementById("importJsonInput")?.click();
       } else if (action === "reset-all-zero") {
         if (!ui.isAdmin) return;
-        const keepPin = state.tournament.adminPin;
-        const keepName = state.tournament.name;
-        const keepSub = state.tournament.subtitle;
         state = createEmptyState();
-        state.tournament.adminPin = keepPin;
-        state.tournament.name = keepName;
-        state.tournament.subtitle = keepSub;
         ui.adminTeamId = "";
-        ui.filterRound = "all";
-        ui.filterTeam = "all";
         saveState();
-        showToast("🗑️ Torneo vaciado a cero");
+        showToast("🗑️ Todos los datos y contadores se reiniciaron a cero");
       } else if (action === "close-modal") {
         closeModal();
       } else if (action === "close-modal-backdrop" && e.target.id === "modalBackdrop") {
@@ -3294,6 +3473,18 @@
       }
     });
 
+    document.addEventListener("input", (e) => {
+      const excelNumInput = e.target.closest("[data-excel-num-id]");
+      if (excelNumInput) {
+        const rowId = excelNumInput.dataset.excelNumId;
+        const item = ui.excelPreviewRows.find(r => r.id === rowId);
+        if (item) {
+          const val = String(excelNumInput.value || "").trim();
+          item.num = (val !== "" && Number(val) > 0) ? Math.min(99, Math.max(1, Math.floor(Number(val)))) : "";
+        }
+      }
+    });
+
     document.addEventListener("change", (e) => {
       const target = e.target.closest("[data-action]");
       if (!target) return;
@@ -3313,6 +3504,16 @@
         if (!ui.isAdmin) return;
         state.playerStatusOverrides[target.dataset.playerId] = target.value;
         saveState();
+      } else if (action === "inline-player-num") {
+        if (!ui.isAdmin) return;
+        const team = getTeam(target.dataset.teamId);
+        if (!team) return;
+        const pl = team.players.find(p => p.id === target.dataset.playerId);
+        if (!pl) return;
+        const rawVal = String(target.value || "").trim();
+        pl.num = (rawVal !== "" && Number(rawVal) > 0) ? Math.min(99, Math.max(1, Math.floor(Number(rawVal)))) : "";
+        saveState();
+        showToast("✅ Número de camiseta actualizado");
       }
     });
 
