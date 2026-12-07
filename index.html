@@ -12,6 +12,9 @@
   <link id="dynamic-favicon" rel="icon" type="image/png" href="" />
   <link id="dynamic-apple-icon" rel="apple-touch-icon" href="" />
   <style>
+    /* =====================================================================
+       1. DESIGN TOKENS & BASE STYLES
+       ===================================================================== */
     :root {
       --bg: #070b14;
       --bg-elev: #0f172a;
@@ -66,7 +69,9 @@
       text-decoration: none;
     }
 
-    /* ==================== COVER FULLSCREEN ==================== */
+    /* =====================================================================
+       2. FULLSCREEN COVER SCREEN
+       ===================================================================== */
     .cover-screen {
       position: fixed;
       inset: 0;
@@ -145,7 +150,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
     }
 
     .cover-edit-pill:hover {
@@ -197,7 +202,7 @@
       font-weight: 900;
       letter-spacing: -0.02em;
       color: #fff;
-      text-shadow: 0 4px 18px rgba(0,0,0,0.75);
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
       margin-bottom: 6px;
     }
 
@@ -205,7 +210,7 @@
       font-size: clamp(0.95rem, 2.5vw, 1.12rem);
       color: #cbd5e1;
       margin-bottom: 16px;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
     }
 
     .cover-socials {
@@ -229,7 +234,7 @@
       justify-content: center;
       color: #fff;
       transition: 0.18s;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
     }
 
     .cover-social-link:hover {
@@ -259,7 +264,9 @@
       50% { transform: scale(1.04); }
     }
 
-    /* ==================== APP SHELL ==================== */
+    /* =====================================================================
+       3. HEADER, NAVIGATION & MAIN SHELL
+       ===================================================================== */
     .app-header {
       position: sticky;
       top: 0;
@@ -440,7 +447,9 @@
       padding: 16px 14px 96px;
     }
 
-    /* ==================== FOOTER SOCIAL BAR ==================== */
+    /* =====================================================================
+       4. FOOTER SOCIAL BAR, CARDS, FORMS & TABLES
+       ===================================================================== */
     .social-footer-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -487,7 +496,6 @@
       transform: translateY(-1px);
     }
 
-    /* ==================== COMMON CARDS & FORMS ==================== */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -609,7 +617,9 @@
       flex: 1 1 160px;
     }
 
-    /* ==================== FIXTURE ==================== */
+    /* =====================================================================
+       5. FIXTURE, STANDINGS & DISCIPLINE ALARMS
+       ===================================================================== */
     .match-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -678,7 +688,7 @@
       font-weight: 900;
       font-size: 0.85rem;
       color: #fff;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
       flex-shrink: 0;
     }
 
@@ -734,7 +744,6 @@
       font-weight: 700;
     }
 
-    /* ==================== TABLES ==================== */
     .table-wrap {
       width: 100%;
       overflow-x: auto;
@@ -773,7 +782,6 @@
     .num-col { text-align: center; }
     .pts-col { font-weight: 900; color: var(--accent); text-align: center; font-size: 0.94rem; }
 
-    /* ==================== DISCIPLINE & ALARMS ==================== */
     .alarm-banner {
       border-radius: var(--radius);
       padding: 14px;
@@ -839,7 +847,9 @@
     .pill-warning { background: var(--yellow); color: #140d02; }
     .pill-ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
 
-    /* ==================== MODAL ==================== */
+    /* =====================================================================
+       6. MODALS, INSTALL BANNER & TOAST
+       ===================================================================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -876,7 +886,6 @@
       border-bottom: 1px solid var(--border);
     }
 
-    /* ==================== FLOATING DIRECT INSTALL BAR ==================== */
     .install-fab-bar {
       position: fixed;
       left: 12px;
@@ -938,7 +947,7 @@
       border-radius: 999px;
       font-size: 0.84rem;
       font-weight: 700;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
       transition: transform 0.28s ease;
       pointer-events: none;
     }
@@ -950,7 +959,7 @@
 </head>
 <body>
 
-  <!-- ==================== 1. PORTADA EDITABLE A PANTALLA COMPLETA ==================== -->
+  <!-- 1. FULLSCREEN COVER SCREEN -->
   <section id="coverScreen" class="cover-screen" data-action="enter-app">
     <img id="coverImage" class="cover-bg" alt="Portada del Torneo" />
     <div id="coverGradient" class="cover-gradient"></div>
@@ -971,7 +980,7 @@
     </div>
   </section>
 
-  <!-- ==================== 2. HEADER & NAVEGACIÓN ==================== -->
+  <!-- 2. HEADER & NAVIGATION -->
   <header class="app-header">
     <div class="header-top">
       <div class="brand-box" data-action="show-cover" title="Volver a la portada">
@@ -1004,15 +1013,15 @@
     </nav>
   </header>
 
-  <!-- ==================== 3. CONTENIDO PRINCIPAL ==================== -->
+  <!-- 3. MAIN CONTENT -->
   <main id="appMain" class="main-container"></main>
 
-  <!-- ==================== 4. MODAL DINÁMICO ==================== -->
+  <!-- 4. MODAL CONTAINER -->
   <div id="modalBackdrop" class="modal-backdrop hidden" data-action="close-modal-backdrop">
     <div class="modal-box" id="modalBox"></div>
   </div>
 
-  <!-- ==================== 5. BARRA DIRECTA DE INSTALACIÓN (ANDROID / APPLE) ==================== -->
+  <!-- 5. FLOATING INSTALL BAR -->
   <div id="floatingInstallBar" class="install-fab-bar hidden">
     <div style="min-width:0;">
       <div style="font-size:0.84rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📲 Instalar App Copa 1928</div>
@@ -1024,22 +1033,22 @@
     </div>
   </div>
 
-  <!-- ==================== 6. TOAST NOTIFICACIÓN ==================== -->
+  <!-- 6. TOAST -->
   <div id="toast" class="toast"></div>
 
-  <!-- ==================== ESTADO INICIAL INCRUSTADO (PARA DESCARGA AUTÓNOMA) ==================== -->
+  <!-- EMBEDDED STATE FOR STANDALONE EXPORT -->
   <script type="application/json" id="initial-tournament-data">null</script>
   <script type="application/json" id="initial-firebase-config">null</script>
 
-  <!-- ==================== FIREBASE SDK (APP + AUTH + FIRESTORE COMPAT) ==================== -->
+  <!-- FIREBASE COMPAT SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
   <script>
-    /* ==========================================================================
-       🔥 CONFIGURACIÓN DE FIREBASE CONECTADA (PROYECTO: copa-1928)
-       ========================================================================== */
+    /* =====================================================================
+       FIREBASE CONFIGURATION (PROJECT: copa-1928)
+       ===================================================================== */
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyCTuTQyR5eGaPBql4nNBoMyJ83iPQPIC_I",
       authDomain: "copa-1928.firebaseapp.com",
@@ -1050,7 +1059,9 @@
       tournamentDocId: "copa-1928"
     };
 
-    /* ==================== ALMACENAMIENTO SEGURO ==================== */
+    /* =====================================================================
+       SAFE STORAGE WITH MEMORY FALLBACK
+       ===================================================================== */
     window.__MEM_STORE__ = {};
     const SafeStorage = {
       get(key) {
@@ -1071,10 +1082,12 @@
       }
     };
 
-    const STORAGE_KEY = "copa_1928_torneo_state_v1";
+    const STORAGE_KEY = "copa_1928_torneo_state_clean_v1";
     const FB_STORAGE_KEY = "copa_1928_firebase_cfg_v1";
 
-    /* ==================== ICONOS DE REDES SOCIALES ==================== */
+    /* =====================================================================
+       SOCIAL NETWORKS METADATA & HELPERS
+       ===================================================================== */
     const SOCIAL_META = {
       instagram: {
         name: "Instagram",
@@ -1157,7 +1170,9 @@
       `;
     }
 
-    /* ==================== SVG PORTADA & LOGO POR DEFECTO ==================== */
+    /* =====================================================================
+       DEFAULT COVER & SHIELD SVG ASSETS
+       ===================================================================== */
     function getDefaultCoverSvg() {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1600">
         <defs>
@@ -1211,190 +1226,10 @@
       </svg>`;
     }
 
-    /* ==================== DATOS INICIALES DE EJEMPLO (8 EQUIPOS + 64 JUGADORES) ==================== */
-    function createDefaultState() {
-      const teams = [
-        {
-          id: "t1", name: "Atlético Norte", short: "ATN", color: "#ef4444",
-          players: [
-            { id: "p101", num: 1, name: "Marcos Benítez" },
-            { id: "p102", num: 2, name: "Lucas Pereyra" },
-            { id: "p103", num: 4, name: "Facundo Sosa" },
-            { id: "p104", num: 5, name: "Matías Giménez" },
-            { id: "p105", num: 7, name: "Nicolás Acosta" },
-            { id: "p106", num: 9, name: "Julián Romero" },
-            { id: "p107", num: 10, name: "Enzo Villalba" },
-            { id: "p108", num: 11, name: "Tomás Ferreyra" }
-          ]
-        },
-        {
-          id: "t2", name: "Deportivo Sur", short: "DPS", color: "#3b82f6",
-          players: [
-            { id: "p201", num: 1, name: "Sebastián Roldán" },
-            { id: "p202", num: 3, name: "Gonzalo Díaz" },
-            { id: "p203", num: 5, name: "Ramiro Cabrera" },
-            { id: "p204", num: 6, name: "Diego Molina" },
-            { id: "p205", num: 8, name: "Franco Maidana" },
-            { id: "p206", num: 9, name: "Lautaro Silva" },
-            { id: "p207", num: 10, name: "Agustín Torres" },
-            { id: "p208", num: 14, name: "Kevin Bustos" }
-          ]
-        },
-        {
-          id: "t3", name: "Unión Central", short: "UNC", color: "#10b981",
-          players: [
-            { id: "p301", num: 1, name: "Hernán López" },
-            { id: "p302", num: 2, name: "Ezequiel Navarro" },
-            { id: "p303", num: 5, name: "Ignacio Méndez" },
-            { id: "p304", num: 7, name: "Valentín Ortiz" },
-            { id: "p305", num: 8, name: "Bruno Suárez" },
-            { id: "p306", num: 9, name: "Maximiliano Vega" },
-            { id: "p307", num: 10, name: "Leandro Ríos" },
-            { id: "p308", num: 17, name: "Santiago Ibáñez" }
-          ]
-        },
-        {
-          id: "t4", name: "Defensores FC", short: "DFC", color: "#f59e0b",
-          players: [
-            { id: "p401", num: 1, name: "Cristian Álvarez" },
-            { id: "p402", num: 4, name: "Pablo Domínguez" },
-            { id: "p403", num: 5, name: "Rodrigo Núñez" },
-            { id: "p404", num: 6, name: "Federico Campos" },
-            { id: "p405", num: 8, name: "Alejo Herrera" },
-            { id: "p406", num: 9, name: "Gastón Medina" },
-            { id: "p407", num: 10, name: "Iván Quiroga" },
-            { id: "p408", num: 19, name: "Damián Castro" }
-          ]
-        },
-        {
-          id: "t5", name: "Real Barrio", short: "RBA", color: "#8b5cf6",
-          players: [
-            { id: "p501", num: 1, name: "Walter Sánchez" },
-            { id: "p502", num: 2, name: "Nahuel Godoy" },
-            { id: "p503", num: 5, name: "Esteban Paz" },
-            { id: "p504", num: 7, name: "Joaquín Vera" },
-            { id: "p505", num: 8, name: "Alan Ponce" },
-            { id: "p506", num: 9, name: "Emiliano Cruz" },
-            { id: "p507", num: 10, name: "Thiago Morales" },
-            { id: "p508", num: 20, name: "Brian Delgado" }
-          ]
-        },
-        {
-          id: "t6", name: "Juventud Unida", short: "JUV", color: "#06b6d4",
-          players: [
-            { id: "p601", num: 1, name: "Claudio Ramos" },
-            { id: "p602", num: 3, name: "Oscar Cardozo" },
-            { id: "p603", num: 5, name: "Mauro Ledesma" },
-            { id: "p604", num: 7, name: "Uriel Chávez" },
-            { id: "p605", num: 8, name: "Bautista Arias" },
-            { id: "p606", num: 9, name: "Nicolás Miranda" },
-            { id: "p607", num: 10, name: "Ciro Maldonado" },
-            { id: "p608", num: 22, name: "Axel Figueroa" }
-          ]
-        },
-        {
-          id: "t7", name: "San Lorenzo Oeste", short: "SLO", color: "#ec4899",
-          players: [
-            { id: "p701", num: 1, name: "Gabriel Duarte" },
-            { id: "p702", num: 2, name: "Jorge Mansilla" },
-            { id: "p703", num: 5, name: "Renzo Aguilera" },
-            { id: "p704", num: 7, name: "Lisandro Gómez" },
-            { id: "p705", num: 8, name: "Fabio Barrios" },
-            { id: "p706", num: 9, name: "Mateo Escobar" },
-            { id: "p707", num: 10, name: "Adrián Correa" },
-            { id: "p708", num: 15, name: "Simón Cáceres" }
-          ]
-        },
-        {
-          id: "t8", name: "La Banda FC", short: "LBD", color: "#84cc16",
-          players: [
-            { id: "p801", num: 1, name: "Darío Ramírez" },
-            { id: "p802", num: 4, name: "Sergio Ojeda" },
-            { id: "p803", num: 5, name: "Milton Paredes" },
-            { id: "p804", num: 7, name: "Dylan Salazar" },
-            { id: "p805", num: 8, name: "Joel Alarcón" },
-            { id: "p806", num: 9, name: "Tobías Villagra" },
-            { id: "p807", num: 10, name: "Luka Montenegro" },
-            { id: "p808", num: 18, name: "Camilo Sosa" }
-          ]
-        }
-      ];
-
-      const matches = [
-        {
-          id: "m1", round: 1, date: "Sáb 15:00 • Cancha 1", status: "finalizado",
-          homeId: "t1", awayId: "t2", homeGoals: 3, awayGoals: 1,
-          mvpPlayerId: "p107", mvpCustom: "",
-          cards: [
-            { id: "c1", teamId: "t1", playerId: "p104", type: "yellow", note: "Min 24'" },
-            { id: "c2", teamId: "t2", playerId: "p203", type: "yellow", note: "Min 38'" }
-          ]
-        },
-        {
-          id: "m2", round: 1, date: "Sáb 16:30 • Cancha 1", status: "finalizado",
-          homeId: "t3", awayId: "t4", homeGoals: 2, awayGoals: 2,
-          mvpPlayerId: "p307", mvpCustom: "",
-          cards: [
-            { id: "c3", teamId: "t4", playerId: "p403", type: "red", note: "Doble amarilla Min 71'" }
-          ]
-        },
-        {
-          id: "m3", round: 1, date: "Sáb 18:00 • Cancha 2", status: "finalizado",
-          homeId: "t5", awayId: "t6", homeGoals: 1, awayGoals: 0,
-          mvpPlayerId: "p506", mvpCustom: "",
-          cards: [
-            { id: "c4", teamId: "t6", playerId: "p602", type: "yellow", note: "Min 52'" }
-          ]
-        },
-        {
-          id: "m4", round: 1, date: "Sáb 19:30 • Cancha 2", status: "finalizado",
-          homeId: "t7", awayId: "t8", homeGoals: 0, awayGoals: 2,
-          mvpPlayerId: "p807", mvpCustom: "",
-          cards: []
-        },
-        {
-          id: "m5", round: 2, date: "Sáb 15:00 • Cancha 1", status: "finalizado",
-          homeId: "t1", awayId: "t3", homeGoals: 2, awayGoals: 1,
-          mvpPlayerId: "p106", mvpCustom: "",
-          cards: [
-            { id: "c5", teamId: "t1", playerId: "p104", type: "yellow", note: "Min 60' (2da acumulada)" },
-            { id: "c6", teamId: "t3", playerId: "p303", type: "yellow", note: "Min 41'" }
-          ]
-        },
-        {
-          id: "m6", round: 2, date: "Sáb 16:30 • Cancha 1", status: "finalizado",
-          homeId: "t2", awayId: "t4", homeGoals: 1, awayGoals: 0,
-          mvpPlayerId: "p207", mvpCustom: "",
-          cards: [
-            { id: "c7", teamId: "t2", playerId: "p203", type: "yellow", note: "Min 30'" }
-          ]
-        },
-        {
-          id: "m7", round: 2, date: "Sáb 18:00 • Cancha 2", status: "en_juego",
-          homeId: "t5", awayId: "t7", homeGoals: 1, awayGoals: 1,
-          mvpPlayerId: "", mvpCustom: "",
-          cards: []
-        },
-        {
-          id: "m8", round: 2, date: "Sáb 19:30 • Cancha 2", status: "programado",
-          homeId: "t6", awayId: "t8", homeGoals: 0, awayGoals: 0,
-          mvpPlayerId: "", mvpCustom: "",
-          cards: []
-        },
-        {
-          id: "m9", round: 3, date: "Próximo Sáb 15:00", status: "programado",
-          homeId: "t1", awayId: "t8", homeGoals: 0, awayGoals: 0,
-          mvpPlayerId: "", mvpCustom: "",
-          cards: []
-        },
-        {
-          id: "m10", round: 3, date: "Próximo Sáb 16:30", status: "programado",
-          homeId: "t2", awayId: "t5", homeGoals: 0, awayGoals: 0,
-          mvpPlayerId: "", mvpCustom: "",
-          cards: []
-        }
-      ];
-
+    /* =====================================================================
+       CLEAN INITIAL STATE (0 TEAMS, 0 MATCHES, ALL COUNTERS AT 0)
+       ===================================================================== */
+    function createEmptyState() {
       return {
         tournament: {
           name: "Copa 1928",
@@ -1414,7 +1249,7 @@
         socials: {
           enabled: true,
           label: "Seguinos en nuestras redes",
-          instagram: "https://instagram.com/",
+          instagram: "",
           facebook: "",
           whatsapp: "",
           tiktok: "",
@@ -1432,14 +1267,14 @@
         },
         manualCards: [],
         playerStatusOverrides: {},
-        teams,
-        matches,
+        teams: [],
+        matches: [],
         updatedAt: Date.now()
       };
     }
 
     function sanitizeState(raw) {
-      const def = createDefaultState();
+      const def = createEmptyState();
       if (!raw || typeof raw !== "object") return def;
       return {
         tournament: { ...def.tournament, ...(raw.tournament || {}) },
@@ -1448,13 +1283,13 @@
         disciplineConfig: { ...def.disciplineConfig, ...(raw.disciplineConfig || {}) },
         manualCards: Array.isArray(raw.manualCards) ? raw.manualCards : [],
         playerStatusOverrides: (raw.playerStatusOverrides && typeof raw.playerStatusOverrides === "object") ? raw.playerStatusOverrides : {},
-        teams: Array.isArray(raw.teams) && raw.teams.length ? raw.teams.map(t => ({
+        teams: Array.isArray(raw.teams) ? raw.teams.map(t => ({
           id: t.id || ("t_" + Math.random().toString(36).slice(2, 7)),
           name: t.name || "Equipo",
           short: t.short || "EQP",
           color: t.color || "#10b981",
           players: Array.isArray(t.players) ? t.players : []
-        })) : def.teams,
+        })) : [],
         matches: Array.isArray(raw.matches) ? raw.matches.map(m => ({
           id: m.id || ("m_" + Math.random().toString(36).slice(2, 7)),
           round: Number(m.round) || 1,
@@ -1467,7 +1302,7 @@
           mvpPlayerId: m.mvpPlayerId || "",
           mvpCustom: m.mvpCustom || "",
           cards: Array.isArray(m.cards) ? m.cards : []
-        })) : def.matches,
+        })) : [],
         updatedAt: Number(raw.updatedAt) || Date.now()
       };
     }
@@ -1488,10 +1323,12 @@
         if (saved) return sanitizeState(JSON.parse(saved));
       } catch (e) {}
 
-      return createDefaultState();
+      return createEmptyState();
     }
 
-    /* ==================== ESTADO GLOBAL DE LA APP ==================== */
+    /* =====================================================================
+       APP STATE & FIREBASE FIRESTORE ENGINE
+       ===================================================================== */
     let state = loadInitialState();
     let ui = {
       activeTab: "fixture",
@@ -1505,7 +1342,10 @@
       cloudError: ""
     };
 
-    /* ==================== DETECCIÓN DE DISPOSITIVO E INSTALACIÓN ==================== */
+    let db = null;
+    let firestoreUnsub = null;
+    let isApplyingRemote = false;
+
     function isAppInstalledStandalone() {
       try {
         return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
@@ -1539,11 +1379,6 @@
         }
       }
     }
-
-    /* ==================== FIREBASE FIRESTORE ENGINE ==================== */
-    let db = null;
-    let firestoreUnsub = null;
-    let isApplyingRemote = false;
 
     function getFirebaseConfig() {
       let base = { ...FIREBASE_CONFIG };
@@ -1651,7 +1486,7 @@
         ui.cloudError = "";
         updateSyncIndicator();
       }).catch((err) => {
-        ui.cloudError = err.message || "Error al guardar en nube (verificá tamaño de imagen o reglas Firestore)";
+        ui.cloudError = err.message || "Error al guardar en nube";
         updateSyncIndicator();
         showToast("⚠️ Error nube: " + ui.cloudError);
       });
@@ -1680,7 +1515,9 @@
       }
     }
 
-    /* ==================== UTILIDADES Y CÁLCULOS ==================== */
+    /* =====================================================================
+       COMPUTATIONS, IMAGE COMPRESSION, ADMIN AUTH & MODALS
+       ===================================================================== */
     function esc(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;")
@@ -1699,7 +1536,11 @@
     }
 
     function getTeam(id) {
-      return state.teams.find(t => t.id === id) || { id, name: "Por definir", short: "TBD", color: "#475569", players: [] };
+      return state.teams.find(t => t.id === id) || null;
+    }
+
+    function getTeamDisplay(id) {
+      return getTeam(id) || { id, name: "Por definir", short: "TBD", color: "#475569", players: [] };
     }
 
     function findPlayer(playerId) {
@@ -1755,8 +1596,8 @@
       });
 
       state.matches.forEach(m => {
-        const home = getTeam(m.homeId);
-        const away = getTeam(m.awayId);
+        const home = getTeamDisplay(m.homeId);
+        const away = getTeamDisplay(m.awayId);
         const matchLabel = `Fecha ${m.round} (${home.short} vs ${away.short})`;
         if (m.mvpPlayerId && stats[m.mvpPlayerId]) {
           stats[m.mvpPlayerId].mvp++;
@@ -1845,7 +1686,7 @@
         return;
       }
       openModal("🔐 Acceso Administrador", `
-        <p class="muted" style="margin-bottom:12px;">Solo el administrador puede editar el torneo. Ingresá el PIN para habilitar el panel (PIN inicial: <strong>1234</strong>).</p>
+        <p class="muted" style="margin-bottom:12px;">Solo el administrador puede editar el torneo. Ingresá tu PIN para habilitar el panel.</p>
         <form id="pinForm">
           <div class="form-group">
             <label>PIN de Administrador</label>
@@ -1880,7 +1721,6 @@
       }, 30);
     }
 
-    /* ==================== MODAL HELPERS ==================== */
     function openModal(title, bodyHtml) {
       const backdrop = document.getElementById("modalBackdrop");
       const box = document.getElementById("modalBox");
@@ -1898,7 +1738,9 @@
       document.getElementById("modalBackdrop").classList.add("hidden");
     }
 
-    /* ==================== RENDER COVER & HEADER ==================== */
+    /* =====================================================================
+       RENDERING VIEWS (COVER, FIXTURE, STANDINGS, DISCIPLINE, MVP, ADMIN)
+       ===================================================================== */
     function renderCoverAndHeader() {
       const c = state.cover;
       const coverImg = document.getElementById("coverImage");
@@ -1969,7 +1811,6 @@
       updateInstallButtonsVisibility();
     }
 
-    /* ==================== RENDER PESTAÑA 1: FIXTURE ==================== */
     function renderFixture() {
       const rounds = [...new Set(state.matches.map(m => m.round))].sort((a, b) => a - b);
 
@@ -2002,13 +1843,13 @@
       `;
 
       if (!filtered.length) {
-        html += `<div class="card" style="text-align:center;padding:30px;"><p class="muted">No hay partidos para el filtro seleccionado.</p></div>`;
+        html += `<div class="card" style="text-align:center;padding:30px;"><p class="muted">Aún no hay partidos cargados en el fixture.</p></div>`;
         return html;
       }
 
       filtered.forEach(m => {
-        const home = getTeam(m.homeId);
-        const away = getTeam(m.awayId);
+        const home = getTeamDisplay(m.homeId);
+        const away = getTeamDisplay(m.awayId);
         const statusLabel = m.status === "finalizado" ? "Finalizado" : m.status === "en_juego" ? "En Juego" : "Programado";
         const mvpInfo = m.mvpPlayerId ? findPlayer(m.mvpPlayerId) : null;
         const mvpText = mvpInfo ? `#${mvpInfo.player.num} ${mvpInfo.player.name}` : (m.mvpCustom || "");
@@ -2062,7 +1903,6 @@
       return html;
     }
 
-    /* ==================== RENDER PESTAÑA 2: POSICIONES ==================== */
     function renderStandings() {
       const rows = computeStandings();
       return `
@@ -2088,7 +1928,7 @@
                 </tr>
               </thead>
               <tbody>
-                ${rows.map((r, i) => `
+                ${rows.length ? rows.map((r, i) => `
                   <tr class="${i < 4 ? "qualify-row" : ""}">
                     <td class="num-col"><strong>${i + 1}</strong></td>
                     <td>
@@ -2106,16 +1946,15 @@
                     <td class="num-col">${r.gc}</td>
                     <td class="num-col">${r.dg > 0 ? "+" + r.dg : r.dg}</td>
                   </tr>
-                `).join("")}
+                `).join("") : `<tr><td colspan="10" style="text-align:center;" class="muted">Aún no hay equipos registrados en el torneo.</td></tr>`}
               </tbody>
             </table>
           </div>
-          <p class="muted" style="margin-top:10px;">🟢 Barra verde izquierda: Zona de clasificación (Top 4).</p>
+          ${rows.length ? `<p class="muted" style="margin-top:10px;">🟢 Barra verde izquierda: Zona de clasificación (Top 4).</p>` : ""}
         </div>
       `;
     }
 
-    /* ==================== RENDER PESTAÑA 3: DISCIPLINA & ALERTAS ==================== */
     function renderDiscipline() {
       const cfg = state.disciplineConfig;
       const allStats = Object.values(computePlayerStats());
@@ -2251,7 +2090,6 @@
       `;
     }
 
-    /* ==================== RENDER PESTAÑA 4: MVP ==================== */
     function renderMvp() {
       const list = Object.values(computePlayerStats())
         .filter(s => s.mvp > 0)
@@ -2289,7 +2127,6 @@
       `;
     }
 
-    /* ==================== RENDER PESTAÑA 5: ADMIN (SOLO ORGANIZADOR) ==================== */
     function renderAdmin() {
       if (!ui.isAdmin) {
         return `
@@ -2302,12 +2139,17 @@
         `;
       }
 
-      const selectedTeam = getTeam(ui.adminTeamId) || state.teams[0];
+      if (state.teams.length > 0 && !getTeam(ui.adminTeamId)) {
+        ui.adminTeamId = state.teams[0].id;
+      } else if (state.teams.length === 0) {
+        ui.adminTeamId = "";
+      }
+
+      const selectedTeam = getTeam(ui.adminTeamId);
       const fbCfg = getFirebaseConfig();
       const soc = state.socials || {};
 
       return `
-        <!-- 1. CONEXIÓN FIREBASE EN TIEMPO REAL -->
         <div class="card" style="border-color:rgba(16,185,129,0.5);">
           <div class="card-header">
             <div class="card-title">☁️ Firebase Nube en Tiempo Real (${esc(fbCfg.projectId || "copa-1928")})</div>
@@ -2358,7 +2200,6 @@
           </form>
         </div>
 
-        <!-- 2. IDENTIDAD DEL TORNEO Y LOGOTIPO -->
         <div class="card">
           <div class="card-header">
             <div class="card-title">🛡️ Identidad del Torneo y Logotipo</div>
@@ -2396,7 +2237,6 @@
           </form>
         </div>
 
-        <!-- 3. REDES SOCIALES (CPANEL PARA SEGUIR) -->
         <div class="card">
           <div class="card-header">
             <div class="card-title">📲 Redes Sociales (Iconos para Seguir)</div>
@@ -2428,57 +2268,59 @@
           </form>
         </div>
 
-        <!-- 4. EQUIPOS Y GRILLA DE PLANTELES -->
         <div class="card">
           <div class="card-header">
-            <div class="card-title">👥 Equipos y Planteles (N° y Nombre y Apellido)</div>
+            <div class="card-title">👥 Equipos y Planteles (${state.teams.length} equipos)</div>
             <button type="button" class="btn btn-primary btn-sm" data-action="open-new-team">+ Nuevo Equipo</button>
           </div>
 
-          <div class="filters-row">
-            <select class="select" data-action="select-admin-team">
-              ${state.teams.map(t => `<option value="${t.id}" ${selectedTeam && selectedTeam.id === t.id ? "selected" : ""}>${esc(t.name)} (${t.players.length} jug.)</option>`).join("")}
-            </select>
-            ${selectedTeam ? `
-              <button type="button" class="btn btn-ghost btn-sm" data-action="edit-team" data-team-id="${selectedTeam.id}">✏️ Editar Equipo</button>
-              <button type="button" class="btn btn-danger btn-sm" data-action="delete-team" data-team-id="${selectedTeam.id}">🗑️ Eliminar Equipo</button>
-            ` : ""}
-          </div>
-
-          ${selectedTeam ? `
-            <form id="addPlayerForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-              <input type="number" name="num" class="input" style="width:90px;" placeholder="N°" min="1" max="99" required />
-              <input type="text" name="name" class="input" style="flex:1 1 200px;" placeholder="Nombre y Apellido del jugador" required />
-              <button type="submit" class="btn btn-primary">+ Agregar Jugador</button>
-            </form>
-
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th class="num-col" style="width:70px;">N°</th>
-                    <th>Nombre y Apellido</th>
-                    <th style="width:130px;">Acciones</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${[...selectedTeam.players].sort((a, b) => a.num - b.num).map(p => `
-                    <tr>
-                      <td class="num-col"><strong>#${p.num}</strong></td>
-                      <td>${esc(p.name)}</td>
-                      <td>
-                        <button type="button" class="btn btn-ghost btn-sm" data-action="edit-player" data-team-id="${selectedTeam.id}" data-player-id="${p.id}">✏️</button>
-                        <button type="button" class="btn btn-danger btn-sm" data-action="delete-player" data-team-id="${selectedTeam.id}" data-player-id="${p.id}">🗑️</button>
-                      </td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
+          ${state.teams.length === 0 ? `
+            <p class="muted" style="text-align:center;padding:16px 0;">Aún no hay equipos creados. Tocá <strong>"+ Nuevo Equipo"</strong> para comenzar a cargar el torneo desde cero.</p>
+          ` : `
+            <div class="filters-row">
+              <select class="select" data-action="select-admin-team">
+                ${state.teams.map(t => `<option value="${t.id}" ${selectedTeam && selectedTeam.id === t.id ? "selected" : ""}>${esc(t.name)} (${t.players.length} jug.)</option>`).join("")}
+              </select>
+              ${selectedTeam ? `
+                <button type="button" class="btn btn-ghost btn-sm" data-action="edit-team" data-team-id="${selectedTeam.id}">✏️ Editar Equipo</button>
+                <button type="button" class="btn btn-danger btn-sm" data-action="delete-team" data-team-id="${selectedTeam.id}">🗑️ Eliminar Equipo</button>
+              ` : ""}
             </div>
-          ` : ""}
+
+            ${selectedTeam ? `
+              <form id="addPlayerForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                <input type="number" name="num" class="input" style="width:90px;" placeholder="N°" min="1" max="99" required />
+                <input type="text" name="name" class="input" style="flex:1 1 200px;" placeholder="Nombre y Apellido del jugador" required />
+                <button type="submit" class="btn btn-primary">+ Agregar Jugador</button>
+              </form>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th class="num-col" style="width:70px;">N°</th>
+                      <th>Nombre y Apellido</th>
+                      <th style="width:130px;">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${selectedTeam.players.length ? [...selectedTeam.players].sort((a, b) => a.num - b.num).map(p => `
+                      <tr>
+                        <td class="num-col"><strong>#${p.num}</strong></td>
+                        <td>${esc(p.name)}</td>
+                        <td>
+                          <button type="button" class="btn btn-ghost btn-sm" data-action="edit-player" data-team-id="${selectedTeam.id}" data-player-id="${p.id}">✏️</button>
+                          <button type="button" class="btn btn-danger btn-sm" data-action="delete-player" data-team-id="${selectedTeam.id}" data-player-id="${p.id}">🗑️</button>
+                        </td>
+                      </tr>
+                    `).join("") : `<tr><td colspan="3" style="text-align:center;" class="muted">Sin jugadores cargados en este equipo.</td></tr>`}
+                  </tbody>
+                </table>
+              </div>
+            ` : ""}
+          `}
         </div>
 
-        <!-- 5. GENERADOR DE FIXTURE Y RESPALDOS -->
         <div class="card">
           <div class="card-header">
             <div class="card-title">⚡ Herramientas de Fixture, Descarga y Respaldo</div>
@@ -2488,16 +2330,18 @@
             <button type="button" class="btn btn-primary" data-action="download-standalone-html">⬇️ Descargar index.html Autónomo</button>
             <button type="button" class="btn btn-ghost" data-action="export-json">📤 Exportar JSON</button>
             <button type="button" class="btn btn-ghost" data-action="trigger-import-json">📥 Importar JSON</button>
-            <button type="button" class="btn btn-danger" data-action="reset-demo">♻️ Restaurar Demo</button>
+            <button type="button" class="btn btn-danger" data-action="reset-all-zero">🗑️ Vaciar Todo a Cero</button>
             <input type="file" id="importJsonInput" accept="application/json" style="display:none;" />
           </div>
         </div>
       `;
     }
 
-    /* ==================== MODALES DE EDICIÓN ==================== */
+    /* =====================================================================
+       MODALS: ROSTER, COVER, DISCIPLINE, MANUAL CARD, MATCH & INSTALL
+       ===================================================================== */
     function openRosterModal(teamId) {
-      const team = getTeam(teamId);
+      const team = getTeamDisplay(teamId);
       const pStats = computePlayerStats();
       const sorted = [...team.players].sort((a, b) => a.num - b.num);
 
@@ -2510,7 +2354,7 @@
               <div class="muted">${sorted.length} jugadores inscriptos</div>
             </div>
           </div>
-          ${ui.isAdmin ? `
+          ${ui.isAdmin && getTeam(team.id) ? `
             <button type="button" class="btn btn-gold btn-sm" data-action="jump-edit-roster" data-team-id="${team.id}">
               ✏️ Editar plantel en Admin
             </button>
@@ -2708,6 +2552,12 @@
 
     function openAddManualCardModal() {
       if (!ui.isAdmin) return;
+      const hasPlayers = state.teams.some(t => t.players.length > 0);
+      if (!hasPlayers) {
+        showToast("⚠️ Primero creá equipos y jugadores en Admin");
+        return;
+      }
+
       const playerOptions = state.teams.map(t => `
         <optgroup label="${esc(t.name)}">
           ${[...t.players].sort((a, b) => a.num - b.num).map(p => `
@@ -2764,6 +2614,11 @@
 
     function openMatchEditorModal(matchId) {
       if (!ui.isAdmin) return;
+      if (!state.teams.length) {
+        showToast("⚠️ Primero creá al menos un equipo en Admin");
+        return;
+      }
+
       const isNew = !matchId;
       const match = isNew ? {
         id: "m_" + Date.now(),
@@ -2771,7 +2626,7 @@
         date: "Sáb 16:00 • Cancha 1",
         status: "finalizado",
         homeId: state.teams[0]?.id || "",
-        awayId: state.teams[1]?.id || "",
+        awayId: state.teams[1]?.id || state.teams[0]?.id || "",
         homeGoals: 0,
         awayGoals: 0,
         mvpPlayerId: "",
@@ -2780,11 +2635,11 @@
       } : JSON.parse(JSON.stringify(state.matches.find(m => m.id === matchId)));
 
       function renderEditorContent() {
-        const home = getTeam(match.homeId);
-        const away = getTeam(match.awayId);
+        const home = getTeamDisplay(match.homeId);
+        const away = getTeamDisplay(match.awayId);
         const bothPlayers = [
           ...home.players.map(p => ({ ...p, team: home })),
-          ...away.players.map(p => ({ ...p, team: away }))
+          ...(away.id !== home.id ? away.players.map(p => ({ ...p, team: away })) : [])
         ];
 
         openModal(isNew ? "+ Nuevo Partido" : `✏️ Editar Partido (Fecha ${match.round})`, `
@@ -2848,16 +2703,18 @@
 
             <div style="background:var(--bg-elev);border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:12px;">
               <strong style="font-size:0.84rem;display:block;margin-bottom:8px;">🟨🟥 Tarjetas del Partido</strong>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-                <select class="select" id="newCardPlayer" style="flex:1 1 180px;">
-                  ${bothPlayers.map(p => `<option value="${p.team.id}::${p.id}">[${esc(p.team.short)}] #${p.num} ${esc(p.name)}</option>`).join("")}
-                </select>
-                <select class="select" id="newCardType" style="width:120px;">
-                  <option value="yellow">🟨 Amarilla</option>
-                  <option value="red">🟥 Roja</option>
-                </select>
-                <button type="button" class="btn btn-gold btn-sm" id="addMatchCardBtn">+ Añadir</button>
-              </div>
+              ${bothPlayers.length ? `
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                  <select class="select" id="newCardPlayer" style="flex:1 1 180px;">
+                    ${bothPlayers.map(p => `<option value="${p.team.id}::${p.id}">[${esc(p.team.short)}] #${p.num} ${esc(p.name)}</option>`).join("")}
+                  </select>
+                  <select class="select" id="newCardType" style="width:120px;">
+                    <option value="yellow">🟨 Amarilla</option>
+                    <option value="red">🟥 Roja</option>
+                  </select>
+                  <button type="button" class="btn btn-gold btn-sm" id="addMatchCardBtn">+ Añadir</button>
+                </div>
+              ` : `<p class="muted" style="margin-bottom:6px;">Cargá jugadores en los planteles para asignar tarjetas o MVP.</p>`}
               ${match.cards.length ? match.cards.map((c, idx) => {
                 const fp = findPlayer(c.playerId);
                 return `
@@ -2944,7 +2801,6 @@
       renderEditorContent();
     }
 
-    /* ==================== MODAL DE INSTALACIÓN DIRECTA (ANDROID + APPLE) ==================== */
     function openInstallGuideModal() {
       const { isIOS, isAndroid, isInAppBrowser } = detectPlatform();
 
@@ -3000,7 +2856,9 @@
       `);
     }
 
-    /* ==================== RENDER GENERAL & BINDING DE FORMULARIOS ==================== */
+    /* =====================================================================
+       RENDER LOOP, FORM BINDINGS & GLOBAL EVENT DELEGATION
+       ===================================================================== */
     function renderAll() {
       renderCoverAndHeader();
       const main = document.getElementById("appMain");
@@ -3115,6 +2973,7 @@
           reader.onload = (ev) => {
             try {
               state = sanitizeState(JSON.parse(ev.target.result));
+              ui.adminTeamId = state.teams[0]?.id || "";
               saveState();
               showToast("✅ Respaldo JSON importado");
             } catch (err) {
@@ -3126,7 +2985,6 @@
       }
     }
 
-    /* ==================== DELEGACIÓN GLOBAL DE EVENTOS ==================== */
     document.addEventListener("click", (e) => {
       if (e.target.closest("[data-stop-cover]")) {
         e.stopPropagation();
@@ -3266,6 +3124,7 @@
       } else if (action === "edit-team") {
         if (!ui.isAdmin) return;
         const team = getTeam(target.dataset.teamId);
+        if (!team) return;
         openModal("✏️ Editar Equipo", `
           <form id="editTeamForm">
             <div class="form-group"><label>Nombre</label><input class="input" name="name" value="${esc(team.name)}" required /></div>
@@ -3289,15 +3148,18 @@
         }, 30);
       } else if (action === "delete-team") {
         if (!ui.isAdmin) return;
-        if (state.teams.length <= 2) { showToast("⚠️ Debe haber al menos 2 equipos"); return; }
         const tid = target.dataset.teamId;
         state.teams = state.teams.filter(t => t.id !== tid);
+        state.matches = state.matches.filter(m => m.homeId !== tid && m.awayId !== tid);
+        state.manualCards = state.manualCards.filter(c => c.teamId !== tid);
+        if (ui.filterTeam === tid) ui.filterTeam = "all";
         ui.adminTeamId = state.teams[0]?.id || "";
         saveState();
         showToast("🗑️ Equipo eliminado");
       } else if (action === "edit-player") {
         if (!ui.isAdmin) return;
         const team = getTeam(target.dataset.teamId);
+        if (!team) return;
         const pl = team.players.find(p => p.id === target.dataset.playerId);
         if (!pl) return;
         openModal("✏️ Editar Jugador", `
@@ -3320,10 +3182,15 @@
       } else if (action === "delete-player") {
         if (!ui.isAdmin) return;
         const team = getTeam(target.dataset.teamId);
+        if (!team) return;
         team.players = team.players.filter(p => p.id !== target.dataset.playerId);
         saveState();
       } else if (action === "generate-round-robin") {
         if (!ui.isAdmin) return;
+        if (state.teams.length < 2) {
+          showToast("⚠️ Agregá al menos 2 equipos para generar cruces");
+          return;
+        }
         const list = [...state.teams];
         if (list.length % 2 !== 0) list.push({ id: "bye", name: "LIBRE" });
         const n = list.length;
@@ -3387,11 +3254,20 @@
       } else if (action === "trigger-import-json") {
         if (!ui.isAdmin) return;
         document.getElementById("importJsonInput")?.click();
-      } else if (action === "reset-demo") {
+      } else if (action === "reset-all-zero") {
         if (!ui.isAdmin) return;
-        state = createDefaultState();
+        const keepPin = state.tournament.adminPin;
+        const keepName = state.tournament.name;
+        const keepSub = state.tournament.subtitle;
+        state = createEmptyState();
+        state.tournament.adminPin = keepPin;
+        state.tournament.name = keepName;
+        state.tournament.subtitle = keepSub;
+        ui.adminTeamId = "";
+        ui.filterRound = "all";
+        ui.filterTeam = "all";
         saveState();
-        showToast("♻️ Datos de ejemplo restaurados");
+        showToast("🗑️ Torneo vaciado a cero");
       } else if (action === "close-modal") {
         closeModal();
       } else if (action === "close-modal-backdrop" && e.target.id === "modalBackdrop") {
@@ -3440,7 +3316,9 @@
       }
     });
 
-    /* ==================== PWA MANIFEST + ICONOS PNG (ANDROID + APPLE) ==================== */
+    /* =====================================================================
+       PWA MANIFEST & BOOTSTRAP
+       ===================================================================== */
     (function setupPwa() {
       function renderPngIcon(size, callback) {
         const svgStr = getDefaultLogoSvg(state.tournament.logoColor || "#10b981");
@@ -3509,7 +3387,6 @@
       });
     })();
 
-    /* ==================== INICIO ==================== */
     renderAll();
     initFirebaseSync();
   </script>
