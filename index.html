@@ -615,7 +615,7 @@
                 pushStateToFirebase(true);
                 return;
               }
-              if ((parsed.updatedAt || 0) > (state.updatedAt || 0)) {
+              if ((parsed.updatedAt || 0) > (state.updatedAt || 0) + 1500) {
                 isApplyingRemote = true;
                 state = parsed;
                 SafeStorage.set(STORAGE_KEY, JSON.stringify(state));
@@ -721,7 +721,7 @@
       const map = {};
       state.teams.forEach(t => { map[t.id] = { team: t, pts: 0, pj: 0, pg: 0, pe: 0, pp: 0, gf: 0, gc: 0, dg: 0 }; });
       state.matches.forEach(m => {
-        if (m.status !== "finalizado") return;
+        if (m.status !== "finalizado" && m.status !== "en_juego") return;
         const h = map[m.homeId], a = map[m.awayId];
         if (!h || !a) return;
         const hg = Number(m.homeGoals) || 0, ag = Number(m.awayGoals) || 0;
@@ -971,13 +971,14 @@
 
         const away = getTeamDisplay(m.awayId);
         const statusLabel = m.status === "finalizado" ? "Finalizado" : m.status === "en_juego" ? "En Juego" : "Programado";
+        const scheduleLabel = formatMatchSchedule(m) || "Horario a confirmar";
         const mvpInfo = m.mvpPlayerId ? findPlayer(m.mvpPlayerId) : null;
         const mvpText = mvpInfo ? `${formatJerseyDisplay(mvpInfo.player.num)} ${mvpInfo.player.name}` : (m.mvpCustom || "");
 
         html += `
           <div class="match-card">
             <div class="match-meta">
-              <span><strong>Fecha ${m.round}</strong> • ${esc(m.date || "Horario a confirmar")}</span>
+              <span><strong>Fecha ${m.round}</strong> • ${esc(scheduleLabel)}</span>
               <span class="status-pill status-${m.status}">${statusLabel}</span>
             </div>
             <div class="match-scoreboard">
@@ -987,9 +988,9 @@
                 <div class="team-hint">👥 Ver plantel (${home.players.length})</div>
               </div>
               <div class="score-box">
-                <span>${m.status === "programado" ? "-" : m.homeGoals}</span>
+                <span>${m.status === "programado" ? "-" : (Number(m.homeGoals) || 0)}</span>
                 <span style="color:var(--muted);font-size:0.9rem;">:</span>
-                <span>${m.status === "programado" ? "-" : m.awayGoals}</span>
+                <span>${m.status === "programado" ? "-" : (Number(m.awayGoals) || 0)}</span>
               </div>
               <div class="team-tap" data-action="open-roster" data-team-id="${away.id}">
                 ${renderTeamBadge(away, 44)}
@@ -2008,15 +2009,31 @@
             form.onsubmit = (e) => {
               e.preventDefault();
               const fd = new FormData(form);
-              state.disciplineConfig = {
-                title: fd.get("title"), message: fd.get("message"),
-                yellowWarnLimit: Math.max(1, Number(fd.get("yellowWarnLimit")) || 2),
-                yellowSuspendLimit: Math.max(1, Number(fd.get("yellowSuspendLimit")) || 3),
-                yellowSuspendMatches: Math.max(1, Number(fd.get("yellowSuspendMatches")) || 1),
-                redSuspendMatches: Math.max(1, Number(fd.get("redSuspendMatches")) || 1),
-                pulseAlarm: fd.get("pulseAlarm") === "true"
-              };
-              closeModal(); saveState(); showToast("✅ Reglas de disciplina actualizadas");
+              const parsedRound = Math.max(1, Number(fd.get("round")) || 1);
+              match.round = parsedRound;
+              match.matchday = parsedRound;
+              match.status = fd.get("status");
+              match.dayOfWeek = fd.get("dayOfWeek") || "";
+              match.calendarDate = fd.get("calendarDate") || "";
+              match.time = (fd.get("time") || "").trim();
+              match.venue = (fd.get("venue") || "").trim();
+              match.date = (fd.get("date") || "").trim();
+              match.homeId = fd.get("homeId");
+              match.awayId = fd.get("awayId");
+              match.homeGoals = Math.max(0, parseInt(fd.get("homeGoals"), 10) || 0);
+              match.awayGoals = Math.max(0, parseInt(fd.get("awayGoals"), 10) || 0);
+              match.mvpPlayerId = fd.get("mvpPlayerId");
+              if (match.awayId === "LIBRE") match.status = "libre";
+              if (isNew) {
+                state.matches.push(match);
+              } else {
+                const idx = state.matches.findIndex(m => m.id === match.id);
+                if (idx >= 0) state.matches[idx] = { ...match };
+                else state.matches.push({ ...match });
+              }
+              closeModal();
+              saveState();
+              showToast("✅ Resultado guardado y tabla actualizada");
             };
           }
         }, 30);
