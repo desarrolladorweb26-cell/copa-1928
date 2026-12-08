@@ -521,7 +521,8 @@
     let ui = {
       activeTab: "fixture", isAdmin: false, filterRound: "all", filterTeam: "all",
       adminTeamId: state.teams[0]?.id || "", deferredInstallPrompt: null, installBarDismissed: false,
-      cloudConnected: false, cloudError: "", excelPreviewRows: [], excelFilterTeam: "all", excelFilterQuery: ""
+      cloudConnected: false, cloudError: "", excelPreviewRows: [], excelFilterTeam: "all", excelFilterQuery: "",
+      hasLocalUnsyncedChanges: false
     };
 
     let db = null;
@@ -610,7 +611,7 @@
               const parsed = sanitizeState(remoteData.payload);
               const localHasData = state.teams.length > 0 || state.matches.length > 0 || state.manualCards.length > 0;
               const remoteHasData = parsed.teams.length > 0 || parsed.matches.length > 0 || parsed.manualCards.length > 0;
-              if (!remoteHasData && localHasData) {
+              if ((!remoteHasData && localHasData) || ui.hasLocalUnsyncedChanges) {
                 pushStateToFirebase(true);
                 return;
               }
@@ -656,7 +657,7 @@
         payload: state,
         updatedAt: state.updatedAt
       }).then(() => {
-        ui.cloudConnected = true; ui.cloudError = ""; updateSyncIndicator();
+        ui.cloudConnected = true; ui.cloudError = ""; ui.hasLocalUnsyncedChanges = false; updateSyncIndicator();
         if (!silent) showToast("☁️ Guardado en la nube");
       }).catch((err) => {
         ui.cloudError = err.code === "permission-denied"
@@ -670,6 +671,7 @@
     function saveState(skipCloud = false) {
       if (!ui.isAdmin) return;
       state.updatedAt = Date.now();
+      ui.hasLocalUnsyncedChanges = true;
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         window.__MEM_STORE__[STORAGE_KEY] = JSON.stringify(state);
@@ -1073,10 +1075,11 @@
           const home = m.homeId ? getTeamDisplay(m.homeId) : { id: "", name: "A definir", short: "TBD", color: "#334155", logoUrl: "", players: [] };
           const away = m.awayId ? getTeamDisplay(m.awayId) : { id: "", name: "A definir", short: "TBD", color: "#334155", logoUrl: "", players: [] };
           const statusLabel = m.status === "finalizado" ? "Finalizado" : m.status === "en_juego" ? "En Juego" : "Programado";
+          const scheduleText = formatMatchSchedule(m);
           html += `
             <div style="background:var(--bg-elev);border:1px solid var(--border);border-radius:12px;padding:12px;">
               <div class="match-meta">
-                <span><strong>${esc(m.label)}</strong> ${m.date ? "• " + esc(m.date) : ""}</span>
+                <span><strong>${esc(m.label)}</strong> ${scheduleText ? "• " + esc(scheduleText) : ""}</span>
                 <span class="status-pill status-${m.status}">${statusLabel}</span>
               </div>
               <div class="match-scoreboard">
@@ -1108,43 +1111,51 @@
       return html;
     }
 
-    function renderRoundMvp() {
-      const rounds = [...new Set(state.matches.map(m => Number(m.round) || 1))].sort((a, b) => a - b);
-      const rMvps = state.roundMvps || {};
-      const allPlayers = state.teams.flatMap(t => sortPlayersByJersey(t.players).map(p => ({ ...p, team: t })));
+    function formatMatchSchedule(m) {
+      if (!m) return "";
+      const parts = [m.dayOfWeek, m.calendarDate, m.time, m.venue].filter(v => String(v || "").trim());
+      if (parts.length) return parts.join(" • ");
+      return String(m.date || "").trim();
+    }
 
+    function renderScheduleFieldsHtml(item) {
+      const days = ["", "Sábado", "Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes"];
+      const hours = ["", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30", "21:00", "21:30", "22:00"];
+      const venues = ["", "Cancha 1", "Cancha 2", "Cancha 3", "Cancha 4", "Cancha Principal"];
+      const curDay = item.dayOfWeek || "";
+      const curCal = item.calendarDate || "";
+      const curTime = item.time || "";
+      const curVenue = item.venue || "";
       return `
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">🏅 Jugador de la Fecha</div>
-            <span class="muted">Destacado oficial de cada jornada del torneo</span>
+        <div class="grid-2" style="margin-bottom:4px;">
+          <div class="form-group">
+            <label>Día de la Semana</label>
+            <select class="select" name="dayOfWeek">
+              ${days.map(d => `<option value="${d}" ${curDay === d ? "selected" : ""}>${d || "-- Seleccionar día --"}</option>`).join("")}
+            </select>
           </div>
-          ${rounds.length ? rounds.map(r => {
-            const selId = rMvps[String(r)] || "";
-            const found = selId ? findPlayer(selId) : null;
-            return `
-              <div class="alarm-item" style="padding:12px;margin-bottom:10px;flex-wrap:wrap;">
-                <div style="display:flex;align-items:center;gap:12px;">
-                  <span class="status-pill status-finalizado" style="font-size:0.78rem;">FECHA ${r}</span>
-                  ${found ? `
-                    <div style="display:flex;align-items:center;gap:10px;">
-                      ${renderTeamBadge(found.team, 36)}
-                      <div>
-                        <strong style="font-size:0.95rem;">🏅 ${formatJerseyDisplay(found.player.num)} ${esc(found.player.name)}</strong>
-                        <div class="muted" style="font-size:0.75rem;">${esc(found.team.name)}</div>
-                      </div>
-                    </div>
-                  ` : `<span class="muted">Aún no designado para esta fecha</span>`}
-                </div>
-                ${ui.isAdmin ? `
-                  <select class="select" style="max-width:260px;" data-action="set-round-mvp" data-round="${r}">
-                    <option value="">-- Elegir Jugador de la Fecha ${r} --</option>
-                    ${allPlayers.map(p => `<option value="${p.id}" ${selId === p.id ? "selected" : ""}>[${esc(p.team.short)}] ${formatJerseyDisplay(p.num)} ${esc(p.name)}</option>`).join("")}
-                  </select>
-                ` : ""}
-              </div>
-            `;
-          }).join("") : `<p class="muted" style="text-align:center;padding:20px;">Generá o cargá fechas en el Fixture para asignar el Jugador de la Fecha.</p>`}
+          <div class="form-group">
+            <label>Fecha Calendario</label>
+            <input type="date" class="input" name="calendarDate" value="${esc(curCal)}" />
+          </div>
+          <div class="form-group">
+            <label>Horario</label>
+            <input type="text" list="schedule-hours-list" class="input" name="time" value="${esc(curTime)}" placeholder="Ej: 16:00 o elegí" />
+            <datalist id="schedule-hours-list">
+              ${hours.filter(Boolean).map(h => `<option value="${h}"></option>`).join("")}
+            </datalist>
+          </div>
+          <div class="form-group">
+            <label>Cancha</label>
+            <input type="text" list="schedule-venues-list" class="input" name="venue" value="${esc(curVenue)}" placeholder="Ej: Cancha 1 o elegí" />
+            <datalist id="schedule-venues-list">
+              ${venues.filter(Boolean).map(v => `<option value="${v}"></option>`).join("")}
+            </datalist>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Texto Libre / Referencia Adicional (opcional)</label>
+          <input class="input" name="date" value="${esc(item.date || "")}" placeholder="Ej: Jornada Inaugural / Suspendido por lluvia" />
         </div>
       `;
     }
@@ -1165,16 +1176,33 @@
       const allEvents = [];
       allStats.forEach(s => { s.history.forEach(h => allEvents.push({ ...h, player: s.player, team: s.team })); });
 
+      if (!ui.isAdmin) {
+        return `
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🗂️ Historial de Tarjetas</div>
+              <span class="muted">${allEvents.length} registro(s)</span>
+            </div>
+            ${allEvents.length ? allEvents.map(ev => `
+              <div class="alarm-item" style="margin-bottom:6px;">
+                <div>
+                  <span>${ev.type === "red" ? "🟥" : "🟨"} <strong>${formatJerseyDisplay(ev.player.num)} ${esc(ev.player.name)}</strong> (${esc(ev.team.short)})</span>
+                  <div class="muted" style="font-size:0.74rem;">${esc(ev.context)} ${ev.note ? "• " + esc(ev.note) : ""}</div>
+                </div>
+              </div>
+            `).join("") : `<p class="muted">Sin registros en el historial disciplinario.</p>`}
+          </div>
+        `;
+      }
+
       return `
         <div class="alarm-banner ${cfg.pulseAlarm && (suspendedList.length || warningList.length) ? "alarm-pulse" : ""}">
           <div class="card-header" style="margin-bottom:6px;">
             <div class="card-title">🚨 ${esc(cfg.title)}</div>
-            ${ui.isAdmin ? `
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-gold btn-sm" data-action="open-discipline-editor">✏️ Editar Disciplina y Alertas</button>
-                <button type="button" class="btn btn-primary btn-sm" data-action="open-add-manual-card">+ Tarjeta / Sanción</button>
-              </div>
-            ` : ""}
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-gold btn-sm" data-action="open-discipline-editor">✏️ Editar Disciplina y Alertas</button>
+              <button type="button" class="btn btn-primary btn-sm" data-action="open-add-manual-card">+ Tarjeta / Sanción</button>
+            </div>
           </div>
           <p class="muted">${esc(cfg.message)}</p>
 
@@ -1203,15 +1231,14 @@
 
         <div class="card">
           <div class="card-header">
-            <div class="card-title">📋 Control de Tarjetas</div>
+            <div class="card-title">📋 Control de Tarjetas (Solo Admin)</div>
             <span class="muted">Límite suspensión: ${cfg.yellowSuspendLimit} 🟨 o 1 🟥</span>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Jugador</th><th>Equipo</th><th class="num-col">🟨</th><th class="num-col">🟥</th><th>Estado</th>
-                  ${ui.isAdmin ? `<th>Edición Rápida Admin</th>` : ""}
+                  <th>Jugador</th><th>Equipo</th><th class="num-col">🟨</th><th class="num-col">🟥</th><th>Estado</th><th>Edición Rápida Admin</th>
                 </tr>
               </thead>
               <tbody>
@@ -1229,25 +1256,23 @@
                       <td class="num-col"><strong>${s.yellow}</strong></td>
                       <td class="num-col"><strong>${s.red}</strong></td>
                       <td>${statusBadge}</td>
-                      ${ui.isAdmin ? `
-                        <td>
-                          <div style="display:flex;gap:4px;align-items:center;">
-                            <button type="button" class="btn btn-ghost btn-sm" data-action="quick-card" data-player-id="${s.player.id}" data-team-id="${s.team.id}" data-type="yellow" data-delta="1">+🟨</button>
-                            <button type="button" class="btn btn-ghost btn-sm" data-action="quick-card" data-player-id="${s.player.id}" data-team-id="${s.team.id}" data-type="yellow" data-delta="-1">-🟨</button>
-                            <button type="button" class="btn btn-ghost btn-sm" data-action="quick-card" data-player-id="${s.player.id}" data-team-id="${s.team.id}" data-type="red" data-delta="1">+🟥</button>
-                            <button type="button" class="btn btn-ghost btn-sm" data-action="quick-card" data-player-id="${s.player.id}" data-team-id="${s.team.id}" data-type="red" data-delta="-1">-🟥</button>
-                            <select class="select" style="padding:4px 6px;font-size:0.75rem;width:auto;" data-action="set-player-override" data-player-id="${s.player.id}">
-                              <option value="auto" ${curOverride === "auto" ? "selected" : ""}>Auto</option>
-                              <option value="warning" ${curOverride === "warning" ? "selected" : ""}>⚠️ Alarma</option>
-                              <option value="suspended" ${curOverride === "suspended" ? "selected" : ""}>🚨 Suspendido</option>
-                              <option value="ok" ${curOverride === "ok" ? "selected" : ""}>✅ Habilitado</option>
-                            </select>
-                          </div>
-                        </td>
-                      ` : ""}
+                      <td>
+                        <div style="display:flex;gap:4px;align-items:center;">
+                          <button type="button" class="btn btn-ghost btn-sm" data-action="quick-card" data-player-id="${s.player.id}" data-team-id="${s.team.id}" data-type="yellow" data-delta="1">+🟨</button>
+                          <button type="button" class="btn btn-ghost btn-sm" data-action="quick-card" data-player-id="${s.player.id}" data-team-id="${s.team.id}" data-type="yellow" data-delta="-1">-🟨</button>
+                          <button type="button" class="btn btn-ghost btn-sm" data-action="quick-card" data-player-id="${s.player.id}" data-team-id="${s.team.id}" data-type="red" data-delta="1">+🟥</button>
+                          <button type="button" class="btn btn-ghost btn-sm" data-action="quick-card" data-player-id="${s.player.id}" data-team-id="${s.team.id}" data-type="red" data-delta="-1">-🟥</button>
+                          <select class="select" style="padding:4px 6px;font-size:0.75rem;width:auto;" data-action="set-player-override" data-player-id="${s.player.id}">
+                            <option value="auto" ${curOverride === "auto" ? "selected" : ""}>Auto</option>
+                            <option value="warning" ${curOverride === "warning" ? "selected" : ""}>⚠️ Alarma</option>
+                            <option value="suspended" ${curOverride === "suspended" ? "selected" : ""}>🚨 Suspendido</option>
+                            <option value="ok" ${curOverride === "ok" ? "selected" : ""}>✅ Habilitado</option>
+                          </select>
+                        </div>
+                      </td>
                     </tr>
                   `;
-                }).join("") : `<tr><td colspan="${ui.isAdmin ? 6 : 5}" style="text-align:center;" class="muted">No hay tarjetas registradas aún.</td></tr>`}
+                }).join("") : `<tr><td colspan="6" style="text-align:center;" class="muted">No hay tarjetas registradas aún.</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -1261,15 +1286,78 @@
                 <span>${ev.type === "red" ? "🟥" : "🟨"} <strong>${formatJerseyDisplay(ev.player.num)} ${esc(ev.player.name)}</strong> (${esc(ev.team.short)})</span>
                 <div class="muted" style="font-size:0.74rem;">${esc(ev.context)} ${ev.note ? "• " + esc(ev.note) : ""}</div>
               </div>
-              ${ui.isAdmin ? `<button type="button" class="btn btn-danger btn-sm" data-action="delete-card-event" data-source="${ev.source}" data-match-id="${ev.matchId || ""}" data-card-id="${ev.id}">🗑️</button>` : ""}
+              <button type="button" class="btn btn-danger btn-sm" data-action="delete-card-event" data-source="${ev.source}" data-match-id="${ev.matchId || ""}" data-card-id="${ev.id}">🗑️</button>
             </div>
           `).join("") : `<p class="muted">Sin registros en el historial disciplinario.</p>`}
         </div>
       `;
     }
 
+    function renderRoundMvp() {
+      const rounds = [...new Set(state.matches.map(m => Number(m.round) || 1))].sort((a, b) => a - b);
+      const allPlayers = [];
+      state.teams.forEach(t => {
+        sortPlayersByJersey(t.players).forEach(p => {
+          allPlayers.push({ player: p, team: t });
+        });
+      });
+
+      let html = `
+        <div class="card-header">
+          <div class="card-title">🏅 Jugador de la Fecha</div>
+          <span class="muted">Destacados por jornada</span>
+        </div>
+      `;
+
+      if (!rounds.length) {
+        html += `<div class="card" style="text-align:center;padding:28px;"><p class="muted">Aún no hay fechas cargadas en el fixture.</p></div>`;
+        return html;
+      }
+
+      html += `<div class="grid-2">`;
+      rounds.forEach(r => {
+        const selectedId = (state.roundMvps && state.roundMvps[String(r)]) || "";
+        const found = selectedId ? findPlayer(selectedId) : null;
+        html += `
+          <div class="card" style="margin-bottom:0;">
+            <div class="match-meta">
+              <span><strong>Fecha ${r}</strong></span>
+              <span class="status-pill status-finalizado">🏅 Destacado</span>
+            </div>
+            ${found ? `
+              <div style="display:flex;align-items:center;gap:12px;padding:6px 0;">
+                ${renderTeamBadge(found.team, 46)}
+                <div>
+                  <div style="font-size:1rem;font-weight:900;">${formatJerseyDisplay(found.player.num)} ${esc(found.player.name)}</div>
+                  <div class="muted">${esc(found.team.name)}</div>
+                </div>
+              </div>
+            ` : `<p class="muted" style="padding:10px 0;">Aún no se eligió el Jugador de la Fecha ${r}.</p>`}
+            ${ui.isAdmin ? `
+              <div class="form-group" style="margin-top:10px;margin-bottom:0;">
+                <label>Elegir Jugador de la Fecha ${r}</label>
+                <select class="select" data-action="set-round-mvp" data-round="${r}">
+                  <option value="">-- Sin asignar --</option>
+                  ${allPlayers.map(item => `
+                    <option value="${esc(item.player.id)}" ${selectedId === item.player.id ? "selected" : ""}>
+                      [${esc(item.team.short)}] ${formatJerseyDisplay(item.player.num)} ${esc(item.player.name)}
+                    </option>
+                  `).join("")}
+                </select>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      });
+      html += `</div>`;
+      return html;
+    }
+
     function renderMvp() {
-      const list = Object.values(computePlayerStats()).filter(s => s.mvp > 0).sort((a, b) => b.mvp - a.mvp || a.player.name.localeCompare(b.player.name));
+      const list = Object.values(computePlayerStats())
+        .filter(s => s.mvp > 0)
+        .sort((a, b) => b.mvp - a.mvp || a.player.name.localeCompare(b.player.name));
+
       return `
         <div class="card">
           <div class="card-header">
@@ -1278,10 +1366,17 @@
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th class="num-col">#</th><th>Jugador</th><th>Equipo</th><th class="num-col">Premios MVP</th></tr></thead>
+              <thead>
+                <tr>
+                  <th class="num-col">#</th>
+                  <th>Jugador</th>
+                  <th>Equipo</th>
+                  <th class="num-col">Premios MVP</th>
+                </tr>
+              </thead>
               <tbody>
                 ${list.length ? list.map((s, idx) => `
-                  <tr class="${idx === 0 ? "qualify-row" : ""}">
+                  <tr class="${idx < 8 ? "qualify-row" : ""}">
                     <td class="num-col"><strong>${idx === 0 ? "👑 1" : idx + 1}</strong></td>
                     <td><strong>${formatJerseyDisplay(s.player.num)}</strong> ${esc(s.player.name)}</td>
                     <td><div style="display:inline-flex;align-items:center;gap:6px;">${renderTeamMiniBadge(s.team)}<span>${esc(s.team.name)}</span></div></td>
@@ -1465,9 +1560,12 @@
           `}
         </div>
 
+        <!-- 5. GENERADOR DE FIXTURE, ALARMAS Y RESPALDOS -->
         <div class="card">
-          <div class="card-header"><div class="card-title">⚡ Herramientas de Fixture, Descarga y Respaldo</div></div>
+          <div class="card-header"><div class="card-title">⚡ Herramientas de Fixture, Alarmas y Respaldo</div></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-gold" data-action="open-discipline-editor">🚨 Configurar Alarmas y Disciplina</button>
+            <button type="button" class="btn btn-primary" data-action="open-add-manual-card">+ Cargar Tarjeta / Sanción</button>
             <button type="button" class="btn btn-gold" data-action="generate-round-robin">🔄 Generar Fixture Todos contra Todos</button>
             <button type="button" class="btn btn-primary" data-action="download-standalone-html">⬇️ Descargar index.html Autónomo</button>
             <button type="button" class="btn btn-ghost" data-action="export-json">📤 Exportar JSON</button>
@@ -1955,7 +2053,8 @@
       if (!state.teams.length) { showToast("⚠️ Primero creá al menos un equipo en Admin"); return; }
       const isNew = !matchId;
       const match = isNew ? {
-        id: "m_" + Date.now(), round: (Math.max(0, ...state.matches.map(m => m.round)) || 1), date: "Sáb 16:00 • Cancha 1",
+        id: "m_" + Date.now(), round: (Math.max(0, ...state.matches.map(m => m.round)) || 1),
+        dayOfWeek: "Sábado", calendarDate: "", time: "16:00", venue: "Cancha 1", date: "",
         status: "finalizado", homeId: state.teams[0]?.id || "", awayId: state.teams[1]?.id || state.teams[0]?.id || "",
         homeGoals: 0, awayGoals: 0, mvpPlayerId: "", mvpCustom: "", cards: []
       } : JSON.parse(JSON.stringify(state.matches.find(m => m.id === matchId)));
@@ -1965,11 +2064,11 @@
         const bothPlayers = [...home.players.map(p => ({ ...p, team: home })), ...(away.id !== home.id ? away.players.map(p => ({ ...p, team: away })) : [])];
         openModal(isNew ? "+ Nuevo Partido" : `✏️ Editar Partido (Fecha ${match.round})`, `
           <form id="matchEditorForm">
-            <div class="grid-3">
-              <div class="form-group"><label>Fecha N°</label><input type="number" class="input" name="round" min="1" value="${match.round}" required /></div>
+            <div class="grid-2">
+              <div class="form-group"><label>Jornada / Fecha N°</label><input type="number" class="input" name="round" min="1" value="${match.round}" required /></div>
               <div class="form-group"><label>Estado</label><select class="select" name="status"><option value="programado" ${match.status === "programado" ? "selected" : ""}>Programado</option><option value="en_juego" ${match.status === "en_juego" ? "selected" : ""}>En Juego</option><option value="finalizado" ${match.status === "finalizado" ? "selected" : ""}>Finalizado (Suma Pts)</option><option value="libre" ${match.status === "libre" ? "selected" : ""}>Fecha Libre</option></select></div>
-              <div class="form-group"><label>Día / Hora / Cancha</label><input class="input" name="date" value="${esc(match.date)}" /></div>
             </div>
+            ${renderScheduleFieldsHtml(match)}
             <div class="grid-2">
               <div class="form-group"><label>Equipo Local</label><select class="select" name="homeId" id="editMatchHome">${state.teams.map(t => `<option value="${t.id}" ${t.id === match.homeId ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></div>
               <div class="form-group"><label>Equipo Visitante</label><select class="select" name="awayId" id="editMatchAway"><option value="LIBRE" ${match.awayId === "LIBRE" ? "selected" : ""}>-- FECHA LIBRE --</option>${state.teams.map(t => `<option value="${t.id}" ${t.id === match.awayId ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></div>
@@ -2013,7 +2112,12 @@
             form.onsubmit = (e) => {
               e.preventDefault();
               const fd = new FormData(form);
-              match.round = Math.max(1, Number(fd.get("round")) || 1); match.status = fd.get("status"); match.date = fd.get("date");
+              match.round = Math.max(1, Number(fd.get("round")) || 1); match.status = fd.get("status");
+              match.dayOfWeek = fd.get("dayOfWeek") || "";
+              match.calendarDate = fd.get("calendarDate") || "";
+              match.time = (fd.get("time") || "").trim();
+              match.venue = (fd.get("venue") || "").trim();
+              match.date = (fd.get("date") || "").trim();
               match.homeId = fd.get("homeId"); match.awayId = fd.get("awayId");
               match.homeGoals = Math.max(0, Number(fd.get("homeGoals")) || 0); match.awayGoals = Math.max(0, Number(fd.get("awayGoals")) || 0);
               match.mvpPlayerId = fd.get("mvpPlayerId");
@@ -2461,20 +2565,15 @@
         if (!item) return;
         openModal(`✏️ Editar ${esc(item.label)}`, `
           <form id="playoffEditForm">
-            <div class="grid-2">
-              <div class="form-group">
-                <label>Estado</label>
-                <select class="select" name="status">
-                  <option value="programado" ${item.status === "programado" ? "selected" : ""}>Programado</option>
-                  <option value="en_juego" ${item.status === "en_juego" ? "selected" : ""}>En Juego</option>
-                  <option value="finalizado" ${item.status === "finalizado" ? "selected" : ""}>Finalizado</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label>Día / Hora / Cancha</label>
-                <input class="input" name="date" value="${esc(item.date)}" />
-              </div>
+            <div class="form-group">
+              <label>Estado</label>
+              <select class="select" name="status">
+                <option value="programado" ${item.status === "programado" ? "selected" : ""}>Programado</option>
+                <option value="en_juego" ${item.status === "en_juego" ? "selected" : ""}>En Juego</option>
+                <option value="finalizado" ${item.status === "finalizado" ? "selected" : ""}>Finalizado</option>
+              </select>
             </div>
+            ${renderScheduleFieldsHtml(item)}
             <div class="grid-2">
               <div class="form-group">
                 <label>Equipo 1</label>
@@ -2508,7 +2607,11 @@
               ev.preventDefault();
               const fd = new FormData(form);
               item.status = fd.get("status");
-              item.date = fd.get("date");
+              item.dayOfWeek = fd.get("dayOfWeek") || "";
+              item.calendarDate = fd.get("calendarDate") || "";
+              item.time = (fd.get("time") || "").trim();
+              item.venue = (fd.get("venue") || "").trim();
+              item.date = (fd.get("date") || "").trim();
               item.homeId = fd.get("homeId");
               item.awayId = fd.get("awayId");
               item.homeGoals = Math.max(0, Number(fd.get("homeGoals")) || 0);
@@ -2670,13 +2773,3 @@
   </script>
 </body>
 </html>
-```
-
-He agregado el soporte completo para **escudos/fotos personalizados por equipo** y **descarga de planilla de equipo lista para imprimir**:
-
-1. **Subida de foto / escudo por equipo**:
-   - Desde **⚙️ Admin → Equipos, Escudos y Planteles**, puedes subir una imagen (`📷 Subir Foto / Escudo`) al crear un equipo nuevo, desde la barra rápida del equipo seleccionado o en **🖼️ Escudo / Editar Equipo**, con compresión automática (`160x160px`) para sincronizarse sin problemas con **Firebase (`copa-1928`)** y quedar incrustado al descargar **`index.html`**.
-2. **Visualización en todo el torneo**:
-   - El escudo del equipo aparece automáticamente en los cruces del **Fixture**, en la **Tabla de Posiciones**, en las **Eliminatorias (Top 8)**, en **Jugador de la Fecha**, en **Disciplina / MVP** y en la ventana emergente de **Plantel**.
-3. **Descarga de Planilla de Equipo (`📄 Descargar Planilla Equipo`)**:
-   - Disponible tanto en el modal de plantel como en Admin; genera un archivo `.html` imprimible/PDF con el escudo del equipo, el logo del torneo, la lista ordenada por dorsal (`N°` o `S/N`), estado disciplinario y espacio para firmas de delegado y mesa de control.
