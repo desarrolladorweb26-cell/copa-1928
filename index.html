@@ -253,6 +253,8 @@
     <nav class="nav-bar" id="navBar">
       <button type="button" class="nav-tab active" data-action="switch-tab" data-tab="fixture">📅 Fixture</button>
       <button type="button" class="nav-tab" data-action="switch-tab" data-tab="standings">🏆 Posiciones</button>
+      <button type="button" class="nav-tab" data-action="switch-tab" data-tab="playoffs">⚔️ Eliminatorias</button>
+      <button type="button" class="nav-tab" data-action="switch-tab" data-tab="roundmvp">🏅 Jug. Fecha</button>
       <button type="button" class="nav-tab" data-action="switch-tab" data-tab="discipline">
         🟨 Disciplina <span id="navAlarmBadge" class="badge-count" style="display:none">0</span>
       </button>
@@ -419,13 +421,31 @@
           message: "Al llegar a 2 amarillas el jugador entra en Alarma (en capilla). Con 3 amarillas acumuladas o 1 tarjeta roja directa queda suspendido automáticamente para la siguiente fecha.",
           yellowWarnLimit: 2, yellowSuspendLimit: 3, yellowSuspendMatches: 1, redSuspendMatches: 1, pulseAlarm: true
         },
-        manualCards: [], playerStatusOverrides: {}, teams: [], matches: [], updatedAt: Date.now()
+        manualCards: [], playerStatusOverrides: {}, teams: [], matches: [],
+        roundMvps: {},
+        playoffs: {
+          qf: [
+            { id: "qf1", label: "Cuartos 1 (1° vs 8°)", homeId: "", awayId: "", homeGoals: 0, awayGoals: 0, status: "programado", date: "" },
+            { id: "qf2", label: "Cuartos 2 (4° vs 5°)", homeId: "", awayId: "", homeGoals: 0, awayGoals: 0, status: "programado", date: "" },
+            { id: "qf3", label: "Cuartos 3 (2° vs 7°)", homeId: "", awayId: "", homeGoals: 0, awayGoals: 0, status: "programado", date: "" },
+            { id: "qf4", label: "Cuartos 4 (3° vs 6°)", homeId: "", awayId: "", homeGoals: 0, awayGoals: 0, status: "programado", date: "" }
+          ],
+          sf: [
+            { id: "sf1", label: "Semifinal 1", homeId: "", awayId: "", homeGoals: 0, awayGoals: 0, status: "programado", date: "" },
+            { id: "sf2", label: "Semifinal 2", homeId: "", awayId: "", homeGoals: 0, awayGoals: 0, status: "programado", date: "" }
+          ],
+          final: [
+            { id: "fin1", label: "GRAN FINAL", homeId: "", awayId: "", homeGoals: 0, awayGoals: 0, status: "programado", date: "" }
+          ]
+        },
+        updatedAt: Date.now()
       };
     }
 
     function sanitizeState(raw) {
       const def = createEmptyState();
       if (!raw || typeof raw !== "object") return def;
+      const rawPlayoffs = raw.playoffs && typeof raw.playoffs === "object" ? raw.playoffs : {};
       return {
         tournament: { ...def.tournament, ...(raw.tournament || {}) },
         cover: { ...def.cover, ...(raw.cover || {}) },
@@ -433,6 +453,12 @@
         disciplineConfig: { ...def.disciplineConfig, ...(raw.disciplineConfig || {}) },
         manualCards: Array.isArray(raw.manualCards) ? raw.manualCards : [],
         playerStatusOverrides: (raw.playerStatusOverrides && typeof raw.playerStatusOverrides === "object") ? raw.playerStatusOverrides : {},
+        roundMvps: (raw.roundMvps && typeof raw.roundMvps === "object") ? raw.roundMvps : {},
+        playoffs: {
+          qf: Array.isArray(rawPlayoffs.qf) && rawPlayoffs.qf.length === 4 ? rawPlayoffs.qf : def.playoffs.qf,
+          sf: Array.isArray(rawPlayoffs.sf) && rawPlayoffs.sf.length === 2 ? rawPlayoffs.sf : def.playoffs.sf,
+          final: Array.isArray(rawPlayoffs.final) && rawPlayoffs.final.length === 1 ? rawPlayoffs.final : def.playoffs.final
+        },
         teams: Array.isArray(raw.teams) ? raw.teams.map(t => ({
           id: t.id || ("t_" + Math.random().toString(36).slice(2, 7)),
           name: t.name || "Equipo", short: t.short || "EQP", color: t.color || "#10b981",
@@ -441,7 +467,7 @@
         matches: Array.isArray(raw.matches) ? raw.matches.map(m => ({
           id: m.id || ("m_" + Math.random().toString(36).slice(2, 7)),
           round: Number(m.round) || 1, date: m.date || "",
-          status: ["programado", "en_juego", "finalizado"].includes(m.status) ? m.status : "programado",
+          status: ["programado", "en_juego", "finalizado", "libre"].includes(m.status) ? m.status : "programado",
           homeId: m.homeId || "", awayId: m.awayId || "",
           homeGoals: Number(m.homeGoals) || 0, awayGoals: Number(m.awayGoals) || 0,
           mvpPlayerId: m.mvpPlayerId || "", mvpCustom: m.mvpCustom || "",
@@ -627,6 +653,7 @@
         showToast("⚠️ Memoria local llena (usá imágenes más livianas)");
       }
       if (!skipCloud) pushStateToFirebase(true);
+      updatePwaIconsFromCover();
       renderAll();
     }
 
@@ -867,7 +894,7 @@
       let html = `
         <div class="card-header">
           <div class="card-title">📅 Fixture de Partidos</div>
-          ${ui.isAdmin ? `<div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-primary btn-sm" data-action="open-new-match">+ Nuevo Partido</button></div>` : `<span class="muted">Tocá un equipo para ver su plantel</span>`}
+          ${ui.isAdmin ? `<div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-primary btn-sm" data-action="open-new-match">+ Nuevo Partido / Libre</button></div>` : `<span class="muted">Tocá un equipo para ver su plantel</span>`}
         </div>
         <div class="filters-row">
           <select class="select" data-action="filter-round">
@@ -887,7 +914,31 @@
       }
 
       filtered.forEach(m => {
-        const home = getTeamDisplay(m.homeId), away = getTeamDisplay(m.awayId);
+        const home = getTeamDisplay(m.homeId);
+        const isBye = m.status === "libre" || m.awayId === "LIBRE";
+        if (isBye) {
+          html += `
+            <div class="match-card" style="border-color:rgba(245,158,11,0.45);background:linear-gradient(135deg, rgba(245,158,11,0.08), var(--card));">
+              <div class="match-meta">
+                <span><strong>Fecha ${m.round}</strong> • ${esc(m.date || "Jornada regular")}</span>
+                <span class="status-pill" style="background:rgba(245,158,11,0.18);color:#fcd34d;border:1px solid rgba(245,158,11,0.4);">⏸️ FECHA LIBRE</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:10px;cursor:pointer;" data-action="open-roster" data-team-id="${home.id}">
+                  <div class="team-shield" style="background:${esc(home.color)}">${esc(home.short)}</div>
+                  <div>
+                    <div class="team-name">${esc(home.name)}</div>
+                    <div class="team-hint">Queda LIBRE esta fecha • Ver plantel (${home.players.length})</div>
+                  </div>
+                </div>
+                ${ui.isAdmin ? `<button type="button" class="btn btn-gold btn-sm" data-action="edit-match" data-match-id="${m.id}">✏️ Editar</button>` : ""}
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const away = getTeamDisplay(m.awayId);
         const statusLabel = m.status === "finalizado" ? "Finalizado" : m.status === "en_juego" ? "En Juego" : "Programado";
         const mvpInfo = m.mvpPlayerId ? findPlayer(m.mvpPlayerId) : null;
         const mvpText = mvpInfo ? `${formatJerseyDisplay(mvpInfo.player.num)} ${mvpInfo.player.name}` : (m.mvpCustom || "");
@@ -938,7 +989,7 @@
         <div class="card">
           <div class="card-header">
             <div class="card-title">🏆 Tabla de Posiciones</div>
-            <span class="muted">Actualizada en vivo con partidos finalizados</span>
+            <span class="muted">Clasifican los primeros 8 a Cuartos de Final</span>
           </div>
           <div class="table-wrap">
             <table>
@@ -951,7 +1002,7 @@
               </thead>
               <tbody>
                 ${rows.length ? rows.map((r, i) => `
-                  <tr class="${i < 4 ? "qualify-row" : ""}">
+                  <tr class="${i < 8 ? "qualify-row" : ""}">
                     <td class="num-col"><strong>${i + 1}</strong></td>
                     <td>
                       <button type="button" data-action="open-roster" data-team-id="${r.team.id}" style="display:inline-flex;align-items:center;gap:8px;font-weight:700;text-align:left;">
@@ -967,7 +1018,104 @@
               </tbody>
             </table>
           </div>
-          ${rows.length ? `<p class="muted" style="margin-top:10px;">🟢 Barra verde izquierda: Zona de clasificación (Top 4).</p>` : ""}
+          ${rows.length ? `<p class="muted" style="margin-top:10px;">🟢 Barra verde izquierda: Clasificados a Cuartos de Final (Top 8).</p>` : ""}
+        </div>
+      `;
+    }
+
+    function renderPlayoffs() {
+      const p = state.playoffs || createEmptyState().playoffs;
+      const stages = [
+        { key: "qf", title: "⚔️ Cuartos de Final (Clasificados Top 8)", list: p.qf },
+        { key: "sf", title: "🔥 Semifinales", list: p.sf },
+        { key: "final", title: "🏆 Gran Final", list: p.final }
+      ];
+
+      let html = `
+        <div class="card-header">
+          <div class="card-title">⚔️ Fase Eliminatoria (Top 8)</div>
+          ${ui.isAdmin ? `<button type="button" class="btn btn-gold btn-sm" data-action="seed-playoffs-top8">⚡ Cargar Cruces desde Top 8</button>` : `<span class="muted">1° vs 8° • 4° vs 5° • 2° vs 7° • 3° vs 6°</span>`}
+        </div>
+      `;
+
+      stages.forEach(st => {
+        html += `<div class="card"><div class="card-header"><div class="card-title">${st.title}</div></div><div class="grid-2">`;
+        st.list.forEach((m, idx) => {
+          const home = m.homeId ? getTeamDisplay(m.homeId) : { id: "", name: "A definir", short: "TBD", color: "#334155", players: [] };
+          const away = m.awayId ? getTeamDisplay(m.awayId) : { id: "", name: "A definir", short: "TBD", color: "#334155", players: [] };
+          const statusLabel = m.status === "finalizado" ? "Finalizado" : m.status === "en_juego" ? "En Juego" : "Programado";
+          html += `
+            <div style="background:var(--bg-elev);border:1px solid var(--border);border-radius:12px;padding:12px;">
+              <div class="match-meta">
+                <span><strong>${esc(m.label)}</strong> ${m.date ? "• " + esc(m.date) : ""}</span>
+                <span class="status-pill status-${m.status}">${statusLabel}</span>
+              </div>
+              <div class="match-scoreboard">
+                <div class="team-tap" ${home.id ? `data-action="open-roster" data-team-id="${home.id}"` : ""}>
+                  <div class="team-shield" style="background:${esc(home.color)}">${esc(home.short)}</div>
+                  <div class="team-name">${esc(home.name)}</div>
+                </div>
+                <div class="score-box">
+                  <span>${m.status === "programado" ? "-" : m.homeGoals}</span>
+                  <span style="color:var(--muted);font-size:0.9rem;">:</span>
+                  <span>${m.status === "programado" ? "-" : m.awayGoals}</span>
+                </div>
+                <div class="team-tap" ${away.id ? `data-action="open-roster" data-team-id="${away.id}"` : ""}>
+                  <div class="team-shield" style="background:${esc(away.color)}">${esc(away.short)}</div>
+                  <div class="team-name">${esc(away.name)}</div>
+                </div>
+              </div>
+              ${ui.isAdmin ? `
+                <div style="margin-top:10px;text-align:right;">
+                  <button type="button" class="btn btn-gold btn-sm" data-action="edit-playoff-match" data-stage="${st.key}" data-idx="${idx}">✏️ Editar Cruce</button>
+                </div>
+              ` : ""}
+            </div>
+          `;
+        });
+        html += `</div></div>`;
+      });
+
+      return html;
+    }
+
+    function renderRoundMvp() {
+      const rounds = [...new Set(state.matches.map(m => Number(m.round) || 1))].sort((a, b) => a - b);
+      const rMvps = state.roundMvps || {};
+      const allPlayers = state.teams.flatMap(t => sortPlayersByJersey(t.players).map(p => ({ ...p, team: t })));
+
+      return `
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🏅 Jugador de la Fecha</div>
+            <span class="muted">Destacado oficial de cada jornada del torneo</span>
+          </div>
+          ${rounds.length ? rounds.map(r => {
+            const selId = rMvps[String(r)] || "";
+            const found = selId ? findPlayer(selId) : null;
+            return `
+              <div class="alarm-item" style="padding:12px;margin-bottom:10px;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span class="status-pill status-finalizado" style="font-size:0.78rem;">FECHA ${r}</span>
+                  ${found ? `
+                    <div style="display:flex;align-items:center;gap:10px;">
+                      <div class="team-shield" style="background:${esc(found.team.color)};width:34px;height:34px;font-size:0.78rem;">${esc(found.team.short)}</div>
+                      <div>
+                        <strong style="font-size:0.95rem;">🏅 ${formatJerseyDisplay(found.player.num)} ${esc(found.player.name)}</strong>
+                        <div class="muted" style="font-size:0.75rem;">${esc(found.team.name)}</div>
+                      </div>
+                    </div>
+                  ` : `<span class="muted">Aún no designado para esta fecha</span>`}
+                </div>
+                ${ui.isAdmin ? `
+                  <select class="select" style="max-width:260px;" data-action="set-round-mvp" data-round="${r}">
+                    <option value="">-- Elegir Jugador de la Fecha ${r} --</option>
+                    ${allPlayers.map(p => `<option value="${p.id}" ${selId === p.id ? "selected" : ""}>[${esc(p.team.short)}] ${formatJerseyDisplay(p.num)} ${esc(p.name)}</option>`).join("")}
+                  </select>
+                ` : ""}
+              </div>
+            `;
+          }).join("") : `<p class="muted" style="text-align:center;padding:20px;">Generá o cargá fechas en el Fixture para asignar el Jugador de la Fecha.</p>`}
         </div>
       `;
     }
@@ -1771,6 +1919,8 @@
       let content = "";
       if (ui.activeTab === "fixture") content = renderFixture();
       else if (ui.activeTab === "standings") content = renderStandings();
+      else if (ui.activeTab === "playoffs") content = renderPlayoffs();
+      else if (ui.activeTab === "roundmvp") content = renderRoundMvp();
       else if (ui.activeTab === "discipline") content = renderDiscipline();
       else if (ui.activeTab === "mvp") content = renderMvp();
       else if (ui.activeTab === "admin" && ui.isAdmin) content = renderAdmin();
@@ -2047,26 +2197,124 @@
         if (!ui.isAdmin) return;
         if (state.teams.length < 2) { showToast("⚠️ Agregá al menos 2 equipos para generar cruces"); return; }
         const list = [...state.teams];
-        if (list.length % 2 !== 0) list.push({ id: "bye", name: "LIBRE" });
+        if (list.length % 2 !== 0) list.push({ id: "LIBRE", name: "LIBRE" });
         const n = list.length, generated = [];
         for (let r = 0; r < n - 1; r++) {
           for (let i = 0; i < n / 2; i++) {
             const t1 = list[i], t2 = list[n - 1 - i];
-            if (t1.id !== "bye" && t2.id !== "bye") {
-              generated.push({ id: `m_rr_${r}_${i}_${Date.now()}`, round: r + 1, date: `Fecha ${r + 1} • Horario a confirmar`, status: "programado", homeId: t1.id, awayId: t2.id, homeGoals: 0, awayGoals: 0, mvpPlayerId: "", mvpCustom: "", cards: [] });
+            if (t1.id === "LIBRE" || t2.id === "LIBRE") {
+              const freeTeam = t1.id === "LIBRE" ? t2 : t1;
+              generated.push({
+                id: `m_bye_${r}_${Date.now()}_${i}`,
+                round: r + 1,
+                date: `Fecha ${r + 1} • Descanso`,
+                status: "libre",
+                homeId: freeTeam.id,
+                awayId: "LIBRE",
+                homeGoals: 0,
+                awayGoals: 0,
+                mvpPlayerId: "",
+                mvpCustom: "",
+                cards: []
+              });
+            } else {
+              generated.push({
+                id: `m_rr_${r}_${i}_${Date.now()}`,
+                round: r + 1,
+                date: `Fecha ${r + 1} • Horario a confirmar`,
+                status: "programado",
+                homeId: t1.id,
+                awayId: t2.id,
+                homeGoals: 0,
+                awayGoals: 0,
+                mvpPlayerId: "",
+                mvpCustom: "",
+                cards: []
+              });
             }
           }
           list.splice(1, 0, list.pop());
         }
-        state.matches = generated; saveState(); showToast(`✅ Fixture generado (${generated.length} partidos)`);
-      } else if (action === "copy-firestore-rules") {
+        state.matches = generated; saveState(); showToast(`✅ Fixture generado (${n - 1} fechas con fecha libre)`);
+      } else if (action === "seed-playoffs-top8") {
         if (!ui.isAdmin) return;
-        const rulesText = "rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /torneos/{docId} {\n      allow read, write: if true;\n    }\n  }\n}";
-        const ta = document.createElement("textarea");
-        ta.value = rulesText; document.body.appendChild(ta); ta.select();
-        try { document.execCommand("copy"); } catch (err) {}
-        ta.remove();
-        showToast("📋 Reglas copiadas. Pegalas en Firebase -> Firestore -> Reglas");
+        const top = computeStandings().slice(0, 8);
+        if (top.length < 2) { showToast("⚠️ Necesitás equipos en la tabla para armar cruces"); return; }
+        const idAt = (idx) => top[idx] ? top[idx].team.id : "";
+        state.playoffs.qf = [
+          { id: "qf1", label: "Cuartos 1 (1° vs 8°)", homeId: idAt(0), awayId: idAt(7), homeGoals: 0, awayGoals: 0, status: "programado", date: "" },
+          { id: "qf2", label: "Cuartos 2 (4° vs 5°)", homeId: idAt(3), awayId: idAt(4), homeGoals: 0, awayGoals: 0, status: "programado", date: "" },
+          { id: "qf3", label: "Cuartos 3 (2° vs 7°)", homeId: idAt(1), awayId: idAt(6), homeGoals: 0, awayGoals: 0, status: "programado", date: "" },
+          { id: "qf4", label: "Cuartos 4 (3° vs 6°)", homeId: idAt(2), awayId: idAt(5), homeGoals: 0, awayGoals: 0, status: "programado", date: "" }
+        ];
+        saveState();
+        showToast("⚡ Cruces de Cuartos cargados con los primeros 8");
+      } else if (action === "edit-playoff-match") {
+        if (!ui.isAdmin) return;
+        const stage = target.dataset.stage;
+        const idx = Number(target.dataset.idx);
+        const item = state.playoffs && state.playoffs[stage] && state.playoffs[stage][idx];
+        if (!item) return;
+        openModal(`✏️ Editar ${esc(item.label)}`, `
+          <form id="playoffEditForm">
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Estado</label>
+                <select class="select" name="status">
+                  <option value="programado" ${item.status === "programado" ? "selected" : ""}>Programado</option>
+                  <option value="en_juego" ${item.status === "en_juego" ? "selected" : ""}>En Juego</option>
+                  <option value="finalizado" ${item.status === "finalizado" ? "selected" : ""}>Finalizado</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Día / Hora / Cancha</label>
+                <input class="input" name="date" value="${esc(item.date)}" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Equipo 1</label>
+                <select class="select" name="homeId">
+                  <option value="">-- A definir --</option>
+                  ${state.teams.map(t => `<option value="${t.id}" ${t.id === item.homeId ? "selected" : ""}>${esc(t.name)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Equipo 2</label>
+                <select class="select" name="awayId">
+                  <option value="">-- A definir --</option>
+                  ${state.teams.map(t => `<option value="${t.id}" ${t.id === item.awayId ? "selected" : ""}>${esc(t.name)}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group"><label>Goles Equipo 1</label><input type="number" class="input" name="homeGoals" min="0" value="${item.homeGoals}" /></div>
+              <div class="form-group"><label>Goles Equipo 2</label><input type="number" class="input" name="awayGoals" min="0" value="${item.awayGoals}" /></div>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+              <button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button>
+              <button type="submit" class="btn btn-primary">Guardar Cruce</button>
+            </div>
+          </form>
+        `);
+        setTimeout(() => {
+          const form = document.getElementById("playoffEditForm");
+          if (form) {
+            form.onsubmit = (ev) => {
+              ev.preventDefault();
+              const fd = new FormData(form);
+              item.status = fd.get("status");
+              item.date = fd.get("date");
+              item.homeId = fd.get("homeId");
+              item.awayId = fd.get("awayId");
+              item.homeGoals = Math.max(0, Number(fd.get("homeGoals")) || 0);
+              item.awayGoals = Math.max(0, Number(fd.get("awayGoals")) || 0);
+              closeModal();
+              saveState();
+              showToast("✅ Cruce eliminatorio actualizado");
+            };
+          }
+        }, 30);
       } else if (action === "push-cloud-now") {
         if (!ui.isAdmin) return;
         pushStateToFirebase(false); showToast("⬆️ Sincronizando con Firebase...");
@@ -2139,6 +2387,14 @@
 
       if (action === "filter-round") { ui.filterRound = target.value; renderAll(); }
       else if (action === "filter-team") { ui.filterTeam = target.value; renderAll(); }
+      else if (action === "set-round-mvp") {
+        if (!ui.isAdmin) return;
+        const r = String(target.dataset.round);
+        if (!state.roundMvps) state.roundMvps = {};
+        state.roundMvps[r] = target.value;
+        saveState();
+        showToast(`🏅 Jugador de la Fecha ${r} actualizado`);
+      }
       else if (action === "select-admin-team") { if (ui.isAdmin) { ui.adminTeamId = target.value; renderAll(); } }
       else if (action === "set-player-override") { if (ui.isAdmin) { state.playerStatusOverrides[target.dataset.playerId] = target.value; saveState(); } }
       else if (action === "inline-player-num") {
@@ -2149,24 +2405,30 @@
         if (!pl) return;
         const rawVal = String(target.value || "").trim();
         pl.num = (rawVal !== "" && Number(rawVal) > 0) ? Math.min(99, Math.max(1, Math.floor(Number(rawVal)))) : "";
-        saveState(); showToast("✅ Número de camiseta actualizado");
+        saveState();
+        showToast("Dorsal actualizado");
       }
     });
 
-    (function setupPwa() {
+    function updatePwaIconsFromCover() {
+      const coverSrc = (state.cover && state.cover.imageUrl) ? state.cover.imageUrl : getDefaultCoverSvg();
       function renderPngIcon(size, callback) {
-        const svgStr = getDefaultLogoSvg(state.tournament.logoColor || "#10b981");
         const img = new Image();
+        img.crossOrigin = "anonymous";
         img.onload = () => {
           try {
             const canvas = document.createElement("canvas");
             canvas.width = size; canvas.height = size;
-            canvas.getContext("2d").drawImage(img, 0, 0, size, size);
+            const ctx = canvas.getContext("2d");
+            const minSide = Math.min(img.width || size, img.height || size);
+            const sx = ((img.width || size) - minSide) / 2;
+            const sy = ((img.height || size) - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
             callback(canvas.toDataURL("image/png"));
-          } catch (e) { callback("data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svgStr)); }
+          } catch (e) { callback(coverSrc); }
         };
-        img.onerror = () => callback("data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svgStr));
-        img.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svgStr);
+        img.onerror = () => callback(coverSrc);
+        img.src = coverSrc;
       }
 
       renderPngIcon(192, (icon192) => {
@@ -2191,7 +2453,10 @@
           }
         });
       });
+    }
 
+    (function setupPwa() {
+      updatePwaIconsFromCover();
       window.addEventListener("beforeinstallprompt", (ev) => { ev.preventDefault(); ui.deferredInstallPrompt = ev; updateInstallButtonsVisibility(); });
       window.addEventListener("appinstalled", () => { ui.deferredInstallPrompt = null; ui.installBarDismissed = true; updateInstallButtonsVisibility(); showToast("✅ App Copa 1928 instalada"); });
     })();
