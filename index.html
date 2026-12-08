@@ -164,7 +164,10 @@
     .match-scoreboard { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
     .team-tap { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 8px 6px; border-radius: 12px; background: rgba(25,37,64,0.55); border: 1px solid transparent; cursor: pointer; transition: 0.18s; }
     .team-tap:hover { border-color: var(--accent); background: var(--card-2); }
-    .team-shield { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.85rem; color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.35); flex-shrink: 0; }
+    .team-shield { width: 42px; height: 42px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.85rem; color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.35); flex-shrink: 0; overflow: hidden; }
+    .team-shield img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .team-shield-mini { width: 22px; height: 22px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.62rem; color: #fff; overflow: hidden; flex-shrink: 0; }
+    .team-shield-mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .team-name { font-weight: 800; font-size: 0.88rem; line-height: 1.2; }
     .team-hint { font-size: 0.66rem; color: var(--accent); font-weight: 700; }
     .score-box { display: flex; align-items: center; gap: 8px; background: var(--bg-elev); border: 1px solid var(--border); padding: 8px 14px; border-radius: 12px; font-size: 1.35rem; font-weight: 900; }
@@ -411,6 +414,24 @@
       </svg>`;
     }
 
+    function renderTeamBadge(team, size = 42) {
+      const t = team || { name: "TBD", short: "TBD", color: "#475569", logoUrl: "" };
+      const radius = Math.max(6, Math.round(size * 0.25));
+      const fontSize = Math.max(10, Math.round(size * 0.32));
+      if (t.logoUrl) {
+        return `<div class="team-shield" style="width:${size}px;height:${size}px;border-radius:${radius}px;background:${esc(t.color || "#0f172a")};border:1px solid rgba(255,255,255,0.2);"><img src="${esc(t.logoUrl)}" alt="${esc(t.name)}" /></div>`;
+      }
+      return `<div class="team-shield" style="width:${size}px;height:${size}px;border-radius:${radius}px;font-size:${fontSize}px;background:${esc(t.color || "#475569")};">${esc(t.short || "EQP")}</div>`;
+    }
+
+    function renderTeamMiniBadge(team) {
+      const t = team || { name: "TBD", short: "TBD", color: "#475569", logoUrl: "" };
+      if (t.logoUrl) {
+        return `<span class="team-shield-mini" style="background:${esc(t.color || "#0f172a")};"><img src="${esc(t.logoUrl)}" alt="${esc(t.name)}" /></span>`;
+      }
+      return `<span class="team-shield-mini" style="background:${esc(t.color || "#475569")};">${esc((t.short || "EQ").slice(0, 3))}</span>`;
+    }
+
     function createEmptyState() {
       return {
         tournament: { name: "Copa 1928", subtitle: "Temporada 2026 • Fútbol Amateur", adminPin: "1234", logoUrl: "", logoColor: "#10b981" },
@@ -462,13 +483,17 @@
         teams: Array.isArray(raw.teams) ? raw.teams.map(t => ({
           id: t.id || ("t_" + Math.random().toString(36).slice(2, 7)),
           name: t.name || "Equipo", short: t.short || "EQP", color: t.color || "#10b981",
+          logoUrl: typeof t.logoUrl === "string" ? t.logoUrl : "",
           players: Array.isArray(t.players) ? t.players : []
         })) : [],
         matches: Array.isArray(raw.matches) ? raw.matches.map(m => ({
           id: m.id || ("m_" + Math.random().toString(36).slice(2, 7)),
-          round: Number(m.round) || 1, date: m.date || "",
+          matchday: Number(m.matchday) || Number(m.round) || 1,
+          round: Number(m.round) || Number(m.matchday) || 1,
+          date: m.date || m.datetime || "",
           status: ["programado", "en_juego", "finalizado", "libre"].includes(m.status) ? m.status : "programado",
-          homeId: m.homeId || "", awayId: m.awayId || "",
+          homeId: m.homeId || m.homeTeamId || "",
+          awayId: m.awayId || m.awayTeamId || "",
           homeGoals: Number(m.homeGoals) || 0, awayGoals: Number(m.awayGoals) || 0,
           mvpPlayerId: m.mvpPlayerId || "", mvpCustom: m.mvpCustom || "",
           cards: Array.isArray(m.cards) ? m.cards : []
@@ -622,7 +647,7 @@
       const docId = (cfg.tournamentDocId || "copa-1928").trim();
       const serialized = JSON.stringify(state);
       if (serialized.length > 940000) {
-        ui.cloudError = "El tamaño de las imágenes supera el límite de 1 MB de Firestore. Usá imágenes más livianas o URL.";
+        ui.cloudError = "El tamaño de las imágenes supera el límite de 1 MB de Firestore. Usá escudos o imágenes más livianas.";
         updateSyncIndicator();
         showToast("⚠️ Imágenes muy pesadas para la nube");
         return;
@@ -680,7 +705,7 @@
     }
 
     function getTeam(id) { return state.teams.find(t => t.id === id) || null; }
-    function getTeamDisplay(id) { return getTeam(id) || { id, name: "Por definir", short: "TBD", color: "#475569", players: [] }; }
+    function getTeamDisplay(id) { return getTeam(id) || { id, name: "Por definir", short: "TBD", color: "#475569", logoUrl: "", players: [] }; }
 
     function findPlayer(playerId) {
       for (const team of state.teams) {
@@ -777,6 +802,10 @@
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
+    }
+
+    function compressTeamLogoFile(file) {
+      return compressImageFile(file, 160, 0.78);
     }
 
     function requireAdmin(callback) {
@@ -925,7 +954,7 @@
               </div>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
                 <div style="display:flex;align-items:center;gap:10px;cursor:pointer;" data-action="open-roster" data-team-id="${home.id}">
-                  <div class="team-shield" style="background:${esc(home.color)}">${esc(home.short)}</div>
+                  ${renderTeamBadge(home, 42)}
                   <div>
                     <div class="team-name">${esc(home.name)}</div>
                     <div class="team-hint">Queda LIBRE esta fecha • Ver plantel (${home.players.length})</div>
@@ -951,7 +980,7 @@
             </div>
             <div class="match-scoreboard">
               <div class="team-tap" data-action="open-roster" data-team-id="${home.id}">
-                <div class="team-shield" style="background:${esc(home.color)}">${esc(home.short)}</div>
+                ${renderTeamBadge(home, 44)}
                 <div class="team-name">${esc(home.name)}</div>
                 <div class="team-hint">👥 Ver plantel (${home.players.length})</div>
               </div>
@@ -961,7 +990,7 @@
                 <span>${m.status === "programado" ? "-" : m.awayGoals}</span>
               </div>
               <div class="team-tap" data-action="open-roster" data-team-id="${away.id}">
-                <div class="team-shield" style="background:${esc(away.color)}">${esc(away.short)}</div>
+                ${renderTeamBadge(away, 44)}
                 <div class="team-name">${esc(away.name)}</div>
                 <div class="team-hint">👥 Ver plantel (${away.players.length})</div>
               </div>
@@ -1006,8 +1035,8 @@
                     <td class="num-col"><strong>${i + 1}</strong></td>
                     <td>
                       <button type="button" data-action="open-roster" data-team-id="${r.team.id}" style="display:inline-flex;align-items:center;gap:8px;font-weight:700;text-align:left;">
-                        <span style="width:12px;height:12px;border-radius:4px;background:${esc(r.team.color)};display:inline-block;"></span>
-                        ${esc(r.team.name)}
+                        ${renderTeamMiniBadge(r.team)}
+                        <span>${esc(r.team.name)}</span>
                       </button>
                     </td>
                     <td class="pts-col">${r.pts}</td><td class="num-col">${r.pj}</td><td class="num-col">${r.pg}</td>
@@ -1041,8 +1070,8 @@
       stages.forEach(st => {
         html += `<div class="card"><div class="card-header"><div class="card-title">${st.title}</div></div><div class="grid-2">`;
         st.list.forEach((m, idx) => {
-          const home = m.homeId ? getTeamDisplay(m.homeId) : { id: "", name: "A definir", short: "TBD", color: "#334155", players: [] };
-          const away = m.awayId ? getTeamDisplay(m.awayId) : { id: "", name: "A definir", short: "TBD", color: "#334155", players: [] };
+          const home = m.homeId ? getTeamDisplay(m.homeId) : { id: "", name: "A definir", short: "TBD", color: "#334155", logoUrl: "", players: [] };
+          const away = m.awayId ? getTeamDisplay(m.awayId) : { id: "", name: "A definir", short: "TBD", color: "#334155", logoUrl: "", players: [] };
           const statusLabel = m.status === "finalizado" ? "Finalizado" : m.status === "en_juego" ? "En Juego" : "Programado";
           html += `
             <div style="background:var(--bg-elev);border:1px solid var(--border);border-radius:12px;padding:12px;">
@@ -1052,7 +1081,7 @@
               </div>
               <div class="match-scoreboard">
                 <div class="team-tap" ${home.id ? `data-action="open-roster" data-team-id="${home.id}"` : ""}>
-                  <div class="team-shield" style="background:${esc(home.color)}">${esc(home.short)}</div>
+                  ${renderTeamBadge(home, 40)}
                   <div class="team-name">${esc(home.name)}</div>
                 </div>
                 <div class="score-box">
@@ -1061,7 +1090,7 @@
                   <span>${m.status === "programado" ? "-" : m.awayGoals}</span>
                 </div>
                 <div class="team-tap" ${away.id ? `data-action="open-roster" data-team-id="${away.id}"` : ""}>
-                  <div class="team-shield" style="background:${esc(away.color)}">${esc(away.short)}</div>
+                  ${renderTeamBadge(away, 40)}
                   <div class="team-name">${esc(away.name)}</div>
                 </div>
               </div>
@@ -1099,7 +1128,7 @@
                   <span class="status-pill status-finalizado" style="font-size:0.78rem;">FECHA ${r}</span>
                   ${found ? `
                     <div style="display:flex;align-items:center;gap:10px;">
-                      <div class="team-shield" style="background:${esc(found.team.color)};width:34px;height:34px;font-size:0.78rem;">${esc(found.team.short)}</div>
+                      ${renderTeamBadge(found.team, 36)}
                       <div>
                         <strong style="font-size:0.95rem;">🏅 ${formatJerseyDisplay(found.player.num)} ${esc(found.player.name)}</strong>
                         <div class="muted" style="font-size:0.75rem;">${esc(found.team.name)}</div>
@@ -1196,7 +1225,7 @@
                   return `
                     <tr>
                       <td><strong>${formatJerseyDisplay(s.player.num)}</strong> ${esc(s.player.name)}</td>
-                      <td>${esc(s.team.name)}</td>
+                      <td><div style="display:inline-flex;align-items:center;gap:6px;">${renderTeamMiniBadge(s.team)}<span>${esc(s.team.name)}</span></div></td>
                       <td class="num-col"><strong>${s.yellow}</strong></td>
                       <td class="num-col"><strong>${s.red}</strong></td>
                       <td>${statusBadge}</td>
@@ -1255,7 +1284,7 @@
                   <tr class="${idx === 0 ? "qualify-row" : ""}">
                     <td class="num-col"><strong>${idx === 0 ? "👑 1" : idx + 1}</strong></td>
                     <td><strong>${formatJerseyDisplay(s.player.num)}</strong> ${esc(s.player.name)}</td>
-                    <td>${esc(s.team.name)}</td>
+                    <td><div style="display:inline-flex;align-items:center;gap:6px;">${renderTeamMiniBadge(s.team)}<span>${esc(s.team.name)}</span></div></td>
                     <td class="pts-col">⭐ ${s.mvp}</td>
                   </tr>
                 `).join("") : `<tr><td colspan="4" style="text-align:center;" class="muted">Aún no se asignaron Jugadores del Partido.</td></tr>`}
@@ -1366,7 +1395,7 @@
 
         <div class="card">
           <div class="card-header">
-            <div class="card-title">👥 Equipos y Planteles (${state.teams.length} equipos)</div>
+            <div class="card-title">👥 Equipos, Escudos y Planteles (${state.teams.length} equipos)</div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button type="button" class="btn btn-ghost btn-sm" data-action="download-excel-template">⬇️ Descargar Plantilla Excel</button>
               <button type="button" class="btn btn-gold btn-sm" data-action="trigger-excel-import">📊 Importar desde Excel (.xlsx / .xls / .csv)</button>
@@ -1379,17 +1408,33 @@
           ${state.teams.length === 0 ? `
             <p class="muted" style="text-align:center;padding:16px 0;">Aún no hay equipos creados. Tocá <strong>"+ Nuevo Equipo"</strong> o usá <strong>"📊 Importar desde Excel"</strong> para cargar equipos y jugadores masivamente.</p>
           ` : `
-            <div class="filters-row">
+            <div class="filters-row" style="align-items:center;">
               <select class="select" data-action="select-admin-team">
                 ${state.teams.map(t => `<option value="${t.id}" ${selectedTeam && selectedTeam.id === t.id ? "selected" : ""}>${esc(t.name)} (${t.players.length} jug.)</option>`).join("")}
               </select>
               ${selectedTeam ? `
-                <button type="button" class="btn btn-ghost btn-sm" data-action="edit-team" data-team-id="${selectedTeam.id}">✏️ Editar Equipo</button>
+                <button type="button" class="btn btn-gold btn-sm" data-action="edit-team" data-team-id="${selectedTeam.id}">🖼️ Escudo / Editar Equipo</button>
                 <button type="button" class="btn btn-danger btn-sm" data-action="delete-team" data-team-id="${selectedTeam.id}">🗑️ Eliminar Equipo</button>
               ` : ""}
             </div>
 
             ${selectedTeam ? `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--bg-elev);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:12px;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  ${renderTeamBadge(selectedTeam, 46)}
+                  <div>
+                    <strong>${esc(selectedTeam.name)} (${esc(selectedTeam.short)})</strong>
+                    <div class="muted" style="font-size:0.75rem;">${selectedTeam.logoUrl ? "Escudo personalizado activo" : "Usando sigla y color del equipo"}</div>
+                  </div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary btn-sm" data-action="trigger-quick-team-logo" data-team-id="${selectedTeam.id}">📷 Subir Foto / Escudo</button>
+                  ${selectedTeam.logoUrl ? `<button type="button" class="btn btn-ghost btn-sm" data-action="clear-team-logo" data-team-id="${selectedTeam.id}">Quitar Foto</button>` : ""}
+                  <button type="button" class="btn btn-ghost btn-sm" data-action="download-team-sheet" data-team-id="${selectedTeam.id}">📄 Descargar Planilla Equipo</button>
+                </div>
+                <input type="file" id="quickTeamLogoInput" accept="image/*" style="display:none;" />
+              </div>
+
               <form id="addPlayerForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
                 <input type="number" name="num" class="input" style="width:105px;" placeholder="N° (opc.)" min="1" max="99" />
                 <input type="text" name="name" class="input" style="flex:1 1 200px;" placeholder="Nombre y Apellido del jugador" required />
@@ -1440,12 +1485,15 @@
       const sorted = sortPlayersByJersey(team.players);
 
       openModal(`🛡️ Plantel: ${esc(team.name)}`, `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
           <div style="display:flex;align-items:center;gap:10px;">
-            <div class="team-shield" style="background:${esc(team.color)}">${esc(team.short)}</div>
+            ${renderTeamBadge(team, 44)}
             <div><strong>${esc(team.name)}</strong><div class="muted">${sorted.length} jugadores inscriptos</div></div>
           </div>
-          ${ui.isAdmin && getTeam(team.id) ? `<button type="button" class="btn btn-gold btn-sm" data-action="jump-edit-roster" data-team-id="${team.id}">✏️ Editar plantel en Admin</button>` : ""}
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${getTeam(team.id) ? `<button type="button" class="btn btn-ghost btn-sm" data-action="download-team-sheet" data-team-id="${team.id}">📄 Descargar Planilla</button>` : ""}
+            ${ui.isAdmin && getTeam(team.id) ? `<button type="button" class="btn btn-gold btn-sm" data-action="jump-edit-roster" data-team-id="${team.id}">✏️ Editar en Admin</button>` : ""}
+          </div>
         </div>
         <div class="table-wrap">
           <table>
@@ -1465,6 +1513,95 @@
           </table>
         </div>
       `);
+    }
+
+    function downloadTeamSheetHtml(teamId) {
+      const team = getTeam(teamId);
+      if (!team) return;
+      const pStats = computePlayerStats();
+      const sorted = sortPlayersByJersey(team.players);
+      const tLogo = state.tournament.logoUrl || state.cover.imageUrl || "";
+      const teamLogoHtml = team.logoUrl
+        ? `<img src="${team.logoUrl}" alt="${esc(team.name)}" style="width:72px;height:72px;border-radius:14px;object-fit:cover;border:2px solid #0f172a;" />`
+        : `<div style="width:72px;height:72px;border-radius:14px;background:${esc(team.color)};color:#fff;font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center;">${esc(team.short)}</div>`;
+
+      const rowsHtml = sorted.length ? sorted.map((p, idx) => {
+        const st = pStats[p.id] || { yellow: 0, red: 0, status: "ok" };
+        const estado = st.status === "suspended" ? "SUSPENDIDO" : st.status === "warning" ? "EN CAPILLA" : "HABILITADO";
+        return `
+          <tr>
+            <td style="text-align:center;font-weight:700;">${idx + 1}</td>
+            <td style="text-align:center;font-weight:900;">${formatJerseyDisplay(p.num)}</td>
+            <td style="font-weight:700;">${esc(p.name)}</td>
+            <td style="text-align:center;">${st.yellow || 0} / ${st.red || 0}</td>
+            <td style="text-align:center;font-weight:700;color:${st.status === "suspended" ? "#b91c1c" : "#065f46"};">${estado}</td>
+            <td></td>
+          </tr>
+        `;
+      }).join("") : `<tr><td colspan="6" style="text-align:center;padding:18px;color:#64748b;">Sin jugadores cargados en este plantel.</td></tr>`;
+
+      const docHtml = `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Planilla - ${esc(team.name)} (${esc(state.tournament.name)})</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 24px; }
+    .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #0f172a; padding-bottom: 14px; margin-bottom: 16px; gap: 16px; }
+    .team-info { display: flex; align-items: center; gap: 14px; }
+    h1 { margin: 0 0 4px; font-size: 22px; }
+    .sub { color: #475569; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border: 1px solid #94a3b8; padding: 8px 10px; }
+    th { background: #e2e8f0; text-transform: uppercase; font-size: 11px; }
+    tr:nth-child(even) { background: #f8fafc; }
+    .footer-sign { margin-top: 34px; display: flex; justify-content: space-between; gap: 24px; font-size: 12px; color: #334155; }
+    .sign-box { flex: 1; border-top: 1px solid #475569; padding-top: 6px; text-align: center; }
+    @media print { .no-print { display: none; } body { margin: 10mm; } }
+  </style>
+</head>
+<body>
+  <div class="no-print" style="margin-bottom:14px;text-align:right;">
+    <button onclick="window.print()" style="background:#10b981;color:#04130d;border:none;padding:9px 16px;border-radius:8px;font-weight:800;cursor:pointer;">🖨️ Imprimir / Guardar PDF</button>
+  </div>
+  <div class="header">
+    <div class="team-info">
+      ${teamLogoHtml}
+      <div>
+        <h1>${esc(team.name)} (${esc(team.short)})</h1>
+        <div class="sub"><strong>${esc(state.tournament.name)}</strong> • ${esc(state.tournament.subtitle)}</div>
+        <div class="sub">Total jugadores inscriptos: <strong>${sorted.length}</strong></div>
+      </div>
+    </div>
+    ${tLogo ? `<img src="${tLogo}" alt="Torneo" style="width:58px;height:58px;border-radius:12px;object-fit:cover;" />` : ""}
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:42px;">Ord</th>
+        <th style="width:74px;">Camiseta</th>
+        <th>Nombre y Apellido</th>
+        <th style="width:82px;">🟨 / 🟥</th>
+        <th style="width:115px;">Estado</th>
+        <th style="width:150px;">Firma / Control</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+  <div class="footer-sign">
+    <div class="sign-box">Firma Delegado / Capitán (${esc(team.short)})</div>
+    <div class="sign-box">Firma Árbitro / Mesa de Control</div>
+  </div>
+</body>
+</html>`;
+
+      const blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      const slug = team.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "equipo";
+      a.download = `planilla-${slug}.html`;
+      a.click();
+      showToast(`📄 Descargando planilla de ${team.name}`);
     }
 
     const TEAM_COLOR_PALETTE = ["#ef4444", "#3b82f6", "#10b981", "#f59e0b", "#8b5cf6", "#06b6d4", "#ec4899", "#84cc16", "#f97316", "#14b8a6", "#6366f1", "#e11d48"];
@@ -1680,7 +1817,7 @@
           let shortCode = words.length >= 2 ? words.slice(0, 3).map(w => w[0]).join("").toUpperCase() : cleanTeamName.slice(0, 3).toUpperCase();
           if (shortCode.length < 2) shortCode = (cleanTeamName + "EQ").slice(0, 3).toUpperCase();
           const color = TEAM_COLOR_PALETTE[state.teams.length % TEAM_COLOR_PALETTE.length];
-          team = { id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), name: cleanTeamName, short: shortCode, color, players: [] };
+          team = { id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), name: cleanTeamName, short: shortCode, color, logoUrl: "", players: [] };
           state.teams.push(team);
           createdTeams++;
         }
@@ -1830,12 +1967,12 @@
           <form id="matchEditorForm">
             <div class="grid-3">
               <div class="form-group"><label>Fecha N°</label><input type="number" class="input" name="round" min="1" value="${match.round}" required /></div>
-              <div class="form-group"><label>Estado</label><select class="select" name="status"><option value="programado" ${match.status === "programado" ? "selected" : ""}>Programado</option><option value="en_juego" ${match.status === "en_juego" ? "selected" : ""}>En Juego</option><option value="finalizado" ${match.status === "finalizado" ? "selected" : ""}>Finalizado (Suma Pts)</option></select></div>
+              <div class="form-group"><label>Estado</label><select class="select" name="status"><option value="programado" ${match.status === "programado" ? "selected" : ""}>Programado</option><option value="en_juego" ${match.status === "en_juego" ? "selected" : ""}>En Juego</option><option value="finalizado" ${match.status === "finalizado" ? "selected" : ""}>Finalizado (Suma Pts)</option><option value="libre" ${match.status === "libre" ? "selected" : ""}>Fecha Libre</option></select></div>
               <div class="form-group"><label>Día / Hora / Cancha</label><input class="input" name="date" value="${esc(match.date)}" /></div>
             </div>
             <div class="grid-2">
               <div class="form-group"><label>Equipo Local</label><select class="select" name="homeId" id="editMatchHome">${state.teams.map(t => `<option value="${t.id}" ${t.id === match.homeId ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></div>
-              <div class="form-group"><label>Equipo Visitante</label><select class="select" name="awayId" id="editMatchAway">${state.teams.map(t => `<option value="${t.id}" ${t.id === match.awayId ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></div>
+              <div class="form-group"><label>Equipo Visitante</label><select class="select" name="awayId" id="editMatchAway"><option value="LIBRE" ${match.awayId === "LIBRE" ? "selected" : ""}>-- FECHA LIBRE --</option>${state.teams.map(t => `<option value="${t.id}" ${t.id === match.awayId ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></div>
             </div>
             <div class="grid-2">
               <div class="form-group"><label>Goles Local (${esc(home.short)})</label><input type="number" class="input" name="homeGoals" min="0" value="${match.homeGoals}" /></div>
@@ -1880,6 +2017,7 @@
               match.homeId = fd.get("homeId"); match.awayId = fd.get("awayId");
               match.homeGoals = Math.max(0, Number(fd.get("homeGoals")) || 0); match.awayGoals = Math.max(0, Number(fd.get("awayGoals")) || 0);
               match.mvpPlayerId = fd.get("mvpPlayerId");
+              if (match.awayId === "LIBRE") match.status = "libre";
               if (isNew) state.matches.push(match);
               else { const idx = state.matches.findIndex(m => m.id === match.id); if (idx >= 0) state.matches[idx] = match; }
               closeModal(); saveState(); showToast("✅ Partido y tabla actualizados");
@@ -1985,6 +2123,21 @@
         };
       }
 
+      const quickTeamLogoInput = document.getElementById("quickTeamLogoInput");
+      if (quickTeamLogoInput) {
+        quickTeamLogoInput.onchange = async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const team = getTeam(ui.adminTeamId);
+          if (!team) return;
+          showToast("⏳ Procesando escudo...");
+          team.logoUrl = await compressTeamLogoFile(file);
+          quickTeamLogoInput.value = "";
+          saveState();
+          showToast(`✅ Escudo de ${team.name} actualizado`);
+        };
+      }
+
       const addPlayerForm = document.getElementById("addPlayerForm");
       if (addPlayerForm) {
         addPlayerForm.onsubmit = (e) => {
@@ -2074,6 +2227,16 @@
         else { requireAdmin(() => { ui.activeTab = "admin"; renderAll(); }); }
       } else if (action === "open-roster") {
         openRosterModal(target.dataset.teamId);
+      } else if (action === "download-team-sheet") {
+        downloadTeamSheetHtml(target.dataset.teamId);
+      } else if (action === "trigger-quick-team-logo") {
+        if (!ui.isAdmin) return;
+        ui.adminTeamId = target.dataset.teamId;
+        document.getElementById("quickTeamLogoInput")?.click();
+      } else if (action === "clear-team-logo") {
+        if (!ui.isAdmin) return;
+        const team = getTeam(target.dataset.teamId);
+        if (team) { team.logoUrl = ""; saveState(); showToast("Escudo personalizado quitado"); }
       } else if (action === "jump-edit-roster") {
         if (!ui.isAdmin) return;
         closeModal(); ui.adminTeamId = target.dataset.teamId; ui.activeTab = "admin"; renderAll();
@@ -2122,14 +2285,23 @@
               <div class="form-group"><label>Sigla (3 letras)</label><input class="input" name="short" maxlength="4" required /></div>
               <div class="form-group"><label>Color</label><input type="color" class="input" name="color" value="#10b981" style="height:42px;padding:4px;" /></div>
             </div>
+            <div class="form-group"><label>📷 Foto / Escudo del Equipo (opcional)</label><input type="file" id="newTeamLogoFile" class="input" accept="image/*" /></div>
             <button type="submit" class="btn btn-primary" style="width:100%;">Crear Equipo</button>
           </form>
         `);
         setTimeout(() => {
+          let newTeamLogo = "";
+          const fileEl = document.getElementById("newTeamLogoFile");
+          if (fileEl) {
+            fileEl.onchange = async (ev) => {
+              const f = ev.target.files?.[0];
+              if (f) { newTeamLogo = await compressTeamLogoFile(f); showToast("✅ Escudo listo"); }
+            };
+          }
           document.getElementById("teamForm").onsubmit = (ev) => {
             ev.preventDefault();
             const fd = new FormData(ev.target), id = "t_" + Date.now();
-            state.teams.push({ id, name: fd.get("name"), short: (fd.get("short") || "EQP").toUpperCase(), color: fd.get("color"), players: [] });
+            state.teams.push({ id, name: fd.get("name"), short: (fd.get("short") || "EQP").toUpperCase(), color: fd.get("color"), logoUrl: newTeamLogo, players: [] });
             ui.adminTeamId = id; closeModal(); saveState(); showToast("✅ Equipo creado");
           };
         }, 30);
@@ -2137,22 +2309,54 @@
         if (!ui.isAdmin) return;
         const team = getTeam(target.dataset.teamId);
         if (!team) return;
-        openModal("✏️ Editar Equipo", `
+        openModal("✏️ Editar Equipo y Escudo", `
           <form id="editTeamForm">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+              <div id="editTeamLogoPreview">${renderTeamBadge(team, 54)}</div>
+              <div style="flex:1;">
+                <label class="muted" style="display:block;margin-bottom:4px;">Subir Foto / Escudo del Equipo</label>
+                <input type="file" id="editTeamLogoFile" class="input" accept="image/*" />
+              </div>
+            </div>
             <div class="form-group"><label>Nombre</label><input class="input" name="name" value="${esc(team.name)}" required /></div>
             <div class="grid-2">
               <div class="form-group"><label>Sigla</label><input class="input" name="short" maxlength="4" value="${esc(team.short)}" required /></div>
               <div class="form-group"><label>Color</label><input type="color" class="input" name="color" value="${esc(team.color)}" style="height:42px;padding:4px;" /></div>
             </div>
-            <button type="submit" class="btn btn-primary" style="width:100%;">Guardar Cambios</button>
+            <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;">
+              ${team.logoUrl ? `<button type="button" class="btn btn-ghost btn-sm" id="removeEditTeamLogoBtn">Quitar Foto Escudo</button>` : `<span></span>`}
+              <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+            </div>
           </form>
         `);
         setTimeout(() => {
+          let editedLogo = team.logoUrl || "";
+          const fileEl = document.getElementById("editTeamLogoFile");
+          if (fileEl) {
+            fileEl.onchange = async (ev) => {
+              const f = ev.target.files?.[0];
+              if (f) {
+                editedLogo = await compressTeamLogoFile(f);
+                const prev = document.getElementById("editTeamLogoPreview");
+                if (prev) prev.innerHTML = renderTeamBadge({ ...team, logoUrl: editedLogo }, 54);
+                showToast("✅ Escudo listo para guardar");
+              }
+            };
+          }
+          const remBtn = document.getElementById("removeEditTeamLogoBtn");
+          if (remBtn) {
+            remBtn.onclick = () => {
+              editedLogo = "";
+              const prev = document.getElementById("editTeamLogoPreview");
+              if (prev) prev.innerHTML = renderTeamBadge({ ...team, logoUrl: "" }, 54);
+            };
+          }
           document.getElementById("editTeamForm").onsubmit = (ev) => {
             ev.preventDefault();
             const fd = new FormData(ev.target);
-            team.name = fd.get("name"); team.short = (fd.get("short") || "EQP").toUpperCase(); team.color = fd.get("color");
-            closeModal(); saveState();
+            team.name = fd.get("name"); team.short = (fd.get("short") || "EQP").toUpperCase();
+            team.color = fd.get("color"); team.logoUrl = editedLogo;
+            closeModal(); saveState(); showToast("✅ Equipo actualizado");
           };
         }, 30);
       } else if (action === "delete-team") {
@@ -2466,3 +2670,13 @@
   </script>
 </body>
 </html>
+```
+
+He agregado el soporte completo para **escudos/fotos personalizados por equipo** y **descarga de planilla de equipo lista para imprimir**:
+
+1. **Subida de foto / escudo por equipo**:
+   - Desde **⚙️ Admin → Equipos, Escudos y Planteles**, puedes subir una imagen (`📷 Subir Foto / Escudo`) al crear un equipo nuevo, desde la barra rápida del equipo seleccionado o en **🖼️ Escudo / Editar Equipo**, con compresión automática (`160x160px`) para sincronizarse sin problemas con **Firebase (`copa-1928`)** y quedar incrustado al descargar **`index.html`**.
+2. **Visualización en todo el torneo**:
+   - El escudo del equipo aparece automáticamente en los cruces del **Fixture**, en la **Tabla de Posiciones**, en las **Eliminatorias (Top 8)**, en **Jugador de la Fecha**, en **Disciplina / MVP** y en la ventana emergente de **Plantel**.
+3. **Descarga de Planilla de Equipo (`📄 Descargar Planilla Equipo`)**:
+   - Disponible tanto en el modal de plantel como en Admin; genera un archivo `.html` imprimible/PDF con el escudo del equipo, el logo del torneo, la lista ordenada por dorsal (`N°` o `S/N`), estado disciplinario y espacio para firmas de delegado y mesa de control.
