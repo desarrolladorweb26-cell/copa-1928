@@ -526,12 +526,20 @@
       activeTab: "fixture", isAdmin: false, filterRound: "all", filterTeam: "all",
       adminTeamId: state.teams[0]?.id || "", deferredInstallPrompt: null, installBarDismissed: false,
       cloudConnected: false, cloudError: "", excelPreviewRows: [], excelFilterTeam: "all", excelFilterQuery: "",
-      hasLocalUnsyncedChanges: false
+      hasLocalUnsyncedChanges: false, lastCloudSyncTime: ""
     };
 
     let db = null;
     let firestoreUnsub = null;
     let isApplyingRemote = false;
+
+    function getPayloadSizeKb() {
+      try {
+        return Math.round(JSON.stringify(state).length / 1024);
+      } catch (e) {
+        return 0;
+      }
+    }
 
     function isAppInstalledStandalone() {
       try { return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; }
@@ -583,6 +591,35 @@
       return base;
     }
 
+    async function fetchServerSnapshot(docRef, forceOverwriteLocal = false) {
+      if (!docRef) return false;
+      try {
+        const snap = await docRef.get({ source: "server" });
+        ui.cloudConnected = true;
+        ui.cloudError = "";
+        updateSyncIndicator();
+        if (snap.exists) {
+          const remoteData = snap.data();
+          if (remoteData && remoteData.payload) {
+            const parsed = sanitizeState(remoteData.payload);
+            const remoteHasData = parsed.teams.length > 0 || parsed.matches.length > 0 || parsed.manualCards.length > 0;
+            if (forceOverwriteLocal || (!ui.hasLocalUnsyncedChanges && (remoteHasData || (parsed.updatedAt || 0) >= (state.updatedAt || 0)))) {
+              isApplyingRemote = true;
+              state = parsed;
+              SafeStorage.set(STORAGE_KEY, JSON.stringify(state));
+              isApplyingRemote = false;
+              ui.lastCloudSyncTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+              renderAll();
+              return true;
+            }
+          }
+        }
+      } catch (e) {
+        // Fallback al listener estándar si está sin conexión momentánea
+      }
+      return false;
+    }
+
     async function initFirebaseSync() {
       const cfg = getFirebaseConfig();
       if (!cfg.apiKey || !cfg.projectId || typeof firebase === "undefined") {
@@ -606,6 +643,9 @@
         const docId = (cfg.tournamentDocId || "copa-1928").trim();
         const docRef = db.collection("torneos").doc(docId);
 
+        // Descarga directa desde el servidor de Firestore al abrir (evita caché vieja en celulares visitantes)
+        await fetchServerSnapshot(docRef, false);
+
         firestoreUnsub = docRef.onSnapshot((snap) => {
           ui.cloudConnected = true; ui.cloudError = ""; updateSyncIndicator();
           if (snap.metadata && snap.metadata.hasPendingWrites) return;
@@ -619,11 +659,12 @@
                 pushStateToFirebase(true);
                 return;
               }
-              if ((parsed.updatedAt || 0) > (state.updatedAt || 0) + 1500) {
+              if ((parsed.updatedAt || 0) > (state.updatedAt || 0)) {
                 isApplyingRemote = true;
                 state = parsed;
                 SafeStorage.set(STORAGE_KEY, JSON.stringify(state));
                 isApplyingRemote = false;
+                ui.lastCloudSyncTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
                 renderAll();
               }
             }
@@ -651,23 +692,31 @@
       if (!cfg.projectId) return;
       const docId = (cfg.tournamentDocId || "copa-1928").trim();
       const serialized = JSON.stringify(state);
+      const sizeKb = Math.round(serialized.length / 1024);
       if (serialized.length > 940000) {
-        ui.cloudError = "El tamaño de las imágenes supera el límite de 1 MB de Firestore. Usá escudos o imágenes más livianas.";
+        ui.cloudError = `El paquete pesa ${sizeKb} KB y supera el límite de 1.000 KB (1 MB) de Firestore. Reducí el tamaño de la portada o escudos.`;
         updateSyncIndicator();
-        showToast("⚠️ Imágenes muy pesadas para la nube");
+        if (ui.isAdmin) renderAll();
+        showToast("⚠️ Imágenes muy pesadas (" + sizeKb + " KB) para la nube");
         return;
       }
       db.collection("torneos").doc(docId).set({
         payload: state,
         updatedAt: state.updatedAt
       }).then(() => {
-        ui.cloudConnected = true; ui.cloudError = ""; ui.hasLocalUnsyncedChanges = false; updateSyncIndicator();
-        if (!silent) showToast("☁️ Guardado en la nube");
+        ui.cloudConnected = true;
+        ui.cloudError = "";
+        ui.hasLocalUnsyncedChanges = false;
+        ui.lastCloudSyncTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        updateSyncIndicator();
+        if (ui.isAdmin && !silent) renderAll();
+        if (!silent) showToast(`☁️ Publicado en la nube (${sizeKb} KB)`);
       }).catch((err) => {
         ui.cloudError = err.code === "permission-denied"
           ? "Permiso denegado en Firestore. Abrí las Reglas en Firebase Console (allow read, write: if true;)."
           : (err.message || "Error al guardar en nube");
         updateSyncIndicator();
+        if (ui.isAdmin) renderAll();
         showToast("⚠️ Error nube: " + ui.cloudError);
       });
     }
@@ -1421,17 +1470,22 @@
       const selectedTeam = getTeam(ui.adminTeamId);
       const fbCfg = getFirebaseConfig();
       const soc = state.socials || {};
+      const payloadKb = getPayloadSizeKb();
+      const nearLimit = payloadKb > 850;
 
       return `
         <div class="card" style="border-color:rgba(16,185,129,0.5);">
           <div class="card-header">
             <div class="card-title">☁️ Firebase Nube en Tiempo Real (${esc(fbCfg.projectId || "copa-1928")})</div>
-            <span class="sync-pill ${ui.cloudConnected ? "cloud" : ui.cloudError ? "err" : ""}">
-              ${ui.cloudConnected ? "● Conectado en Vivo" : ui.cloudError ? "● Error de Conexión" : "○ Sin conectar (Local)"}
-            </span>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <span class="sync-pill" style="${nearLimit ? "background:rgba(239,68,68,0.2);color:#fca5a5;border:1px solid rgba(239,68,68,0.4);" : ""}">📦 ${payloadKb} / 1000 KB</span>
+              <span class="sync-pill ${ui.cloudConnected ? "cloud" : ui.cloudError ? "err" : ""}">
+                ${ui.cloudConnected ? "● Conectado en Vivo" : ui.cloudError ? "● Error de Conexión" : "○ Sin conectar (Local)"}
+              </span>
+            </div>
           </div>
           <p class="muted" style="margin-bottom:10px;">
-            Conectado al proyecto <strong>${esc(fbCfg.projectId || "copa-1928")}</strong>. Todos los cambios que guardes se sincronizan automáticamente con los visitantes.
+            Conectado al proyecto <strong>${esc(fbCfg.projectId || "copa-1928")}</strong> (documento: <code>torneos/${esc(fbCfg.tournamentDocId || "copa-1928")}</code>)${ui.lastCloudSyncTime ? ` • Última sinc. nube: <strong>${esc(ui.lastCloudSyncTime)}</strong>` : ""}.
           </p>
           ${ui.cloudError ? `
             <div style="background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.45);border-radius:10px;padding:10px;margin-bottom:10px;font-size:0.8rem;color:#fca5a5;">
@@ -1451,7 +1505,8 @@
             <div class="form-group"><label>ID del Torneo en Firestore (colección: torneos)</label><input class="input" name="tournamentDocId" value="${esc(fbCfg.tournamentDocId || "copa-1928")}" /></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="submit" class="btn btn-primary">💾 Guardar y Reconectar Firebase</button>
-              <button type="button" class="btn btn-ghost" data-action="push-cloud-now">⬆️ Forzar Subida a la Nube</button>
+              <button type="button" class="btn btn-ghost" data-action="push-cloud-now">⬆️ Publicar en la Nube Ahora</button>
+              <button type="button" class="btn btn-ghost" data-action="pull-cloud-now">⬇️ Descargar desde la Nube</button>
               <button type="button" class="btn btn-gold" data-action="download-standalone-html">⬇️ Descargar index.html Listo</button>
             </div>
           </form>
@@ -2713,6 +2768,20 @@
       } else if (action === "push-cloud-now") {
         if (!ui.isAdmin) return;
         pushStateToFirebase(false); showToast("⬆️ Sincronizando con Firebase...");
+      } else if (action === "pull-cloud-now") {
+        if (!ui.isAdmin) return;
+        if (!db) { showToast("⚠️ Firebase no está conectado"); return; }
+        const cfg = getFirebaseConfig();
+        const docRef = db.collection("torneos").doc((cfg.tournamentDocId || "copa-1928").trim());
+        fetchServerSnapshot(docRef, true).then((ok) => {
+          if (ok) showToast("⬇️ Datos actualizados desde la nube");
+          else showToast("ℹ️ No hay datos más recientes en la nube");
+        });
+      } else if (action === "copy-firestore-rules") {
+        const rulesText = `rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /torneos/{docId} {\n      allow read, write: if true;\n    }\n  }\n}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(rulesText).then(() => showToast("📋 Reglas copiadas al portapapeles")).catch(() => showToast("⚠️ No se pudo copiar automáticamente"));
+        }
       } else if (action === "download-standalone-html") {
         if (!ui.isAdmin) return;
         const clone = document.documentElement.cloneNode(true);
@@ -2861,3 +2930,12 @@
   </script>
 </body>
 </html>
+```
+
+He actualizado **`index.html`** para que cada vez que un visitante abra el enlace (desde cualquier celular o PC) obtenga siempre los últimos datos directo del servidor de Firebase sin caché vieja:
+
+1. **Lectura directa desde el servidor (`get({ source: 'server' })`)**: Al abrir la aplicación, consulta primero al servidor real de Firestore (`torneos/copa-1928`) antes de usar caché local, y mantiene la escucha en tiempo real activa.
+2. **Indicador de peso (`📦 KB / 1000 KB`) y hora de última sincronización en Admin**: Te muestra cuánto pesa todo el torneo antes del límite de 1 MB de Firebase y confirma el horario exacto en que subió a la nube.
+3. **Botones `⬆️ Publicar en la Nube Ahora` y `⬇️ Descargar desde la Nube`**: Para forzar sincronización manual en ambos sentidos si alguna vez lo necesitás.
+
+*(Recordá subir este `index.html` actualizado a tu repositorio en GitHub para que Vercel lo publique y todos los celulares reciban esta mejora).*
