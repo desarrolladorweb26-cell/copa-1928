@@ -490,6 +490,10 @@
           id: m.id || ("m_" + Math.random().toString(36).slice(2, 7)),
           matchday: Number(m.matchday) || Number(m.round) || 1,
           round: Number(m.round) || Number(m.matchday) || 1,
+          dayOfWeek: m.dayOfWeek || "",
+          calendarDate: m.calendarDate || "",
+          time: m.time || "",
+          venue: m.venue || "",
           date: m.date || m.datetime || "",
           status: ["programado", "en_juego", "finalizado", "libre"].includes(m.status) ? m.status : "programado",
           homeId: m.homeId || m.homeTeamId || "",
@@ -951,7 +955,7 @@
           html += `
             <div class="match-card" style="border-color:rgba(245,158,11,0.45);background:linear-gradient(135deg, rgba(245,158,11,0.08), var(--card));">
               <div class="match-meta">
-                <span><strong>Fecha ${m.round}</strong> • ${esc(m.date || "Jornada regular")}</span>
+                <span><strong>Fecha ${m.round}</strong> • ${esc(formatMatchSchedule(m) || "Jornada regular")}</span>
                 <span class="status-pill" style="background:rgba(245,158,11,0.18);color:#fcd34d;border:1px solid rgba(245,158,11,0.4);">⏸️ FECHA LIBRE</span>
               </div>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
@@ -970,6 +974,9 @@
         }
 
         const away = getTeamDisplay(m.awayId);
+        const hg = Number(m.homeGoals) || 0;
+        const ag = Number(m.awayGoals) || 0;
+        const hasScore = m.status === "finalizado" || m.status === "en_juego" || hg > 0 || ag > 0;
         const statusLabel = m.status === "finalizado" ? "Finalizado" : m.status === "en_juego" ? "En Juego" : "Programado";
         const scheduleLabel = formatMatchSchedule(m) || "Horario a confirmar";
         const mvpInfo = m.mvpPlayerId ? findPlayer(m.mvpPlayerId) : null;
@@ -988,9 +995,9 @@
                 <div class="team-hint">👥 Ver plantel (${home.players.length})</div>
               </div>
               <div class="score-box">
-                <span>${m.status === "programado" ? "-" : (Number(m.homeGoals) || 0)}</span>
+                <span>${hasScore ? hg : "-"}</span>
                 <span style="color:var(--muted);font-size:0.9rem;">:</span>
-                <span>${m.status === "programado" ? "-" : (Number(m.awayGoals) || 0)}</span>
+                <span>${hasScore ? ag : "-"}</span>
               </div>
               <div class="team-tap" data-action="open-roster" data-team-id="${away.id}">
                 ${renderTeamBadge(away, 44)}
@@ -1075,6 +1082,9 @@
         st.list.forEach((m, idx) => {
           const home = m.homeId ? getTeamDisplay(m.homeId) : { id: "", name: "A definir", short: "TBD", color: "#334155", logoUrl: "", players: [] };
           const away = m.awayId ? getTeamDisplay(m.awayId) : { id: "", name: "A definir", short: "TBD", color: "#334155", logoUrl: "", players: [] };
+          const hg = Number(m.homeGoals) || 0;
+          const ag = Number(m.awayGoals) || 0;
+          const hasScore = m.status === "finalizado" || m.status === "en_juego" || hg > 0 || ag > 0;
           const statusLabel = m.status === "finalizado" ? "Finalizado" : m.status === "en_juego" ? "En Juego" : "Programado";
           const scheduleText = formatMatchSchedule(m);
           html += `
@@ -1089,9 +1099,9 @@
                   <div class="team-name">${esc(home.name)}</div>
                 </div>
                 <div class="score-box">
-                  <span>${m.status === "programado" ? "-" : m.homeGoals}</span>
+                  <span>${hasScore ? hg : "-"}</span>
                   <span style="color:var(--muted);font-size:0.9rem;">:</span>
-                  <span>${m.status === "programado" ? "-" : m.awayGoals}</span>
+                  <span>${hasScore ? ag : "-"}</span>
                 </div>
                 <div class="team-tap" ${away.id ? `data-action="open-roster" data-team-id="${away.id}"` : ""}>
                   ${renderTeamBadge(away, 40)}
@@ -1114,9 +1124,8 @@
 
     function formatMatchSchedule(m) {
       if (!m) return "";
-      const parts = [m.dayOfWeek, m.calendarDate, m.time, m.venue].filter(v => String(v || "").trim());
-      if (parts.length) return parts.join(" • ");
-      return String(m.date || "").trim();
+      const parts = [m.dayOfWeek, m.calendarDate, m.time, m.venue, m.date].filter(v => String(v || "").trim());
+      return [...new Set(parts)].join(" • ");
     }
 
     function renderScheduleFieldsHtml(item) {
@@ -1280,14 +1289,17 @@
         </div>
 
         <div class="card">
-          <div class="card-header"><div class="card-title">🗂️ Historial de Tarjetas</div></div>
+          <div class="card-header"><div class="card-title">🗂️ Historial de Tarjetas (Editar / Eliminar)</div></div>
           ${allEvents.length ? allEvents.map(ev => `
             <div class="alarm-item" style="margin-bottom:6px;">
               <div>
                 <span>${ev.type === "red" ? "🟥" : "🟨"} <strong>${formatJerseyDisplay(ev.player.num)} ${esc(ev.player.name)}</strong> (${esc(ev.team.short)})</span>
                 <div class="muted" style="font-size:0.74rem;">${esc(ev.context)} ${ev.note ? "• " + esc(ev.note) : ""}</div>
               </div>
-              <button type="button" class="btn btn-danger btn-sm" data-action="delete-card-event" data-source="${ev.source}" data-match-id="${ev.matchId || ""}" data-card-id="${ev.id}">🗑️</button>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <button type="button" class="btn btn-gold btn-sm" data-action="edit-card-event" data-source="${ev.source}" data-match-id="${ev.matchId || ""}" data-card-id="${ev.id}">✏️</button>
+                <button type="button" class="btn btn-danger btn-sm" data-action="delete-card-event" data-source="${ev.source}" data-match-id="${ev.matchId || ""}" data-card-id="${ev.id}">🗑️</button>
+              </div>
             </div>
           `).join("") : `<p class="muted">Sin registros en el historial disciplinario.</p>`}
         </div>
@@ -1561,7 +1573,6 @@
           `}
         </div>
 
-        <!-- 5. GENERADOR DE FIXTURE, ALARMAS Y RESPALDOS -->
         <div class="card">
           <div class="card-header"><div class="card-title">⚡ Herramientas de Fixture, Alarmas y Respaldo</div></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -2009,31 +2020,18 @@
             form.onsubmit = (e) => {
               e.preventDefault();
               const fd = new FormData(form);
-              const parsedRound = Math.max(1, Number(fd.get("round")) || 1);
-              match.round = parsedRound;
-              match.matchday = parsedRound;
-              match.status = fd.get("status");
-              match.dayOfWeek = fd.get("dayOfWeek") || "";
-              match.calendarDate = fd.get("calendarDate") || "";
-              match.time = (fd.get("time") || "").trim();
-              match.venue = (fd.get("venue") || "").trim();
-              match.date = (fd.get("date") || "").trim();
-              match.homeId = fd.get("homeId");
-              match.awayId = fd.get("awayId");
-              match.homeGoals = Math.max(0, parseInt(fd.get("homeGoals"), 10) || 0);
-              match.awayGoals = Math.max(0, parseInt(fd.get("awayGoals"), 10) || 0);
-              match.mvpPlayerId = fd.get("mvpPlayerId");
-              if (match.awayId === "LIBRE") match.status = "libre";
-              if (isNew) {
-                state.matches.push(match);
-              } else {
-                const idx = state.matches.findIndex(m => m.id === match.id);
-                if (idx >= 0) state.matches[idx] = { ...match };
-                else state.matches.push({ ...match });
-              }
+              state.disciplineConfig = {
+                title: (fd.get("title") || "Tribunal de Disciplina y Alertas").trim(),
+                message: (fd.get("message") || "").trim(),
+                yellowWarnLimit: Math.max(1, Number(fd.get("yellowWarnLimit")) || 2),
+                yellowSuspendLimit: Math.max(1, Number(fd.get("yellowSuspendLimit")) || 3),
+                yellowSuspendMatches: Math.max(1, Number(fd.get("yellowSuspendMatches")) || 1),
+                redSuspendMatches: Math.max(1, Number(fd.get("redSuspendMatches")) || 1),
+                pulseAlarm: fd.get("pulseAlarm") === "true"
+              };
               closeModal();
               saveState();
-              showToast("✅ Resultado guardado y tabla actualizada");
+              showToast("✅ Reglas de disciplina actualizadas");
             };
           }
         }, 30);
@@ -2060,6 +2058,56 @@
             const fd = new FormData(form), [teamId, playerId] = String(fd.get("teamPlayer")).split("::");
             state.manualCards.push({ id: "mc_" + Date.now(), teamId, playerId, type: fd.get("type"), note: fd.get("note") || "" });
             closeModal(); saveState(); showToast("✅ Tarjeta registrada en disciplina");
+          };
+        }
+      }, 30);
+    }
+
+    function openEditCardEventModal(source, matchId, cardId) {
+      if (!ui.isAdmin) return;
+      let targetCard = null;
+      if (source === "manual") {
+        targetCard = state.manualCards.find(c => c.id === cardId);
+      } else {
+        const m = state.matches.find(x => x.id === matchId);
+        if (m) targetCard = (m.cards || []).find(c => c.id === cardId);
+      }
+      if (!targetCard) return;
+      const fp = findPlayer(targetCard.playerId);
+      const playerLabel = fp ? `${formatJerseyDisplay(fp.player.num)} ${fp.player.name} (${fp.team.name})` : "Jugador";
+
+      openModal("✏️ Editar Registro Disciplinario", `
+        <form id="editCardEventForm">
+          <p class="muted" style="margin-bottom:10px;">Jugador: <strong>${esc(playerLabel)}</strong></p>
+          <div class="form-group">
+            <label>Tipo de Tarjeta</label>
+            <select class="select" name="type">
+              <option value="yellow" ${targetCard.type === "yellow" ? "selected" : ""}>🟨 Tarjeta Amarilla</option>
+              <option value="red" ${targetCard.type === "red" ? "selected" : ""}>🟥 Tarjeta Roja</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Observación / Minuto / Motivo</label>
+            <input class="input" name="note" value="${esc(targetCard.note || "")}" placeholder="Ej: Min 34' / Informe arbitral" />
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+            <button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+          </div>
+        </form>
+      `);
+
+      setTimeout(() => {
+        const form = document.getElementById("editCardEventForm");
+        if (form) {
+          form.onsubmit = (e) => {
+            e.preventDefault();
+            const fd = new FormData(form);
+            targetCard.type = fd.get("type") === "red" ? "red" : "yellow";
+            targetCard.note = (fd.get("note") || "").trim();
+            closeModal();
+            saveState();
+            showToast("✅ Registro disciplinario actualizado");
           };
         }
       }, 30);
@@ -2129,19 +2177,35 @@
             form.onsubmit = (e) => {
               e.preventDefault();
               const fd = new FormData(form);
-              match.round = Math.max(1, Number(fd.get("round")) || 1); match.status = fd.get("status");
+              const parsedRound = Math.max(1, Number(fd.get("round")) || 1);
+              match.round = parsedRound;
+              match.matchday = parsedRound;
+              match.status = fd.get("status");
               match.dayOfWeek = fd.get("dayOfWeek") || "";
               match.calendarDate = fd.get("calendarDate") || "";
               match.time = (fd.get("time") || "").trim();
               match.venue = (fd.get("venue") || "").trim();
               match.date = (fd.get("date") || "").trim();
-              match.homeId = fd.get("homeId"); match.awayId = fd.get("awayId");
-              match.homeGoals = Math.max(0, Number(fd.get("homeGoals")) || 0); match.awayGoals = Math.max(0, Number(fd.get("awayGoals")) || 0);
+              match.homeId = fd.get("homeId");
+              match.awayId = fd.get("awayId");
+              match.homeGoals = Math.max(0, parseInt(fd.get("homeGoals"), 10) || 0);
+              match.awayGoals = Math.max(0, parseInt(fd.get("awayGoals"), 10) || 0);
               match.mvpPlayerId = fd.get("mvpPlayerId");
-              if (match.awayId === "LIBRE") match.status = "libre";
-              if (isNew) state.matches.push(match);
-              else { const idx = state.matches.findIndex(m => m.id === match.id); if (idx >= 0) state.matches[idx] = match; }
-              closeModal(); saveState(); showToast("✅ Partido y tabla actualizados");
+              if (match.awayId === "LIBRE") {
+                match.status = "libre";
+              } else if (match.status === "programado" && (match.homeGoals > 0 || match.awayGoals > 0)) {
+                match.status = "finalizado";
+              }
+              if (isNew) {
+                state.matches.push(match);
+              } else {
+                const idx = state.matches.findIndex(m => m.id === match.id);
+                if (idx >= 0) state.matches[idx] = { ...match };
+                else state.matches.push({ ...match });
+              }
+              closeModal();
+              saveState();
+              showToast("✅ Resultado guardado y tabla actualizada");
             };
           }
         }, 30);
@@ -2369,6 +2433,8 @@
         openDisciplineEditorModal();
       } else if (action === "open-add-manual-card") {
         openAddManualCardModal();
+      } else if (action === "edit-card-event") {
+        openEditCardEventModal(target.dataset.source, target.dataset.matchId, target.dataset.cardId);
       } else if (action === "quick-card") {
         if (!ui.isAdmin) return;
         const { playerId, teamId, type } = target.dataset, delta = Number(target.dataset.delta);
@@ -2532,6 +2598,7 @@
               generated.push({
                 id: `m_bye_${r}_${Date.now()}_${i}`,
                 round: r + 1,
+                matchday: r + 1,
                 date: `Fecha ${r + 1} • Descanso`,
                 status: "libre",
                 homeId: freeTeam.id,
@@ -2546,6 +2613,7 @@
               generated.push({
                 id: `m_rr_${r}_${i}_${Date.now()}`,
                 round: r + 1,
+                matchday: r + 1,
                 date: `Fecha ${r + 1} • Horario a confirmar`,
                 status: "programado",
                 homeId: t1.id,
@@ -2633,6 +2701,9 @@
               item.awayId = fd.get("awayId");
               item.homeGoals = Math.max(0, Number(fd.get("homeGoals")) || 0);
               item.awayGoals = Math.max(0, Number(fd.get("awayGoals")) || 0);
+              if (item.status === "programado" && (item.homeGoals > 0 || item.awayGoals > 0)) {
+                item.status = "finalizado";
+              }
               closeModal();
               saveState();
               showToast("✅ Cruce eliminatorio actualizado");
