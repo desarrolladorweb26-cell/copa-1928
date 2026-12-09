@@ -1012,26 +1012,29 @@
     function openQrScannerModal() {
       requireAdmin(() => {
         const todayKey = getTodayDateKey();
-        openModal(`📷 Escáner QR de Ingreso (${todayKey})`, `
+        openModal(`📷 Lector QR en Vivo — Ingreso (${todayKey})`, `
           <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="sync-pill cloud" id="qrLiveBadge">🟢 Cámara Activa</span>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-ghost btn-sm" id="switchQrCameraBtn" style="display:none;">🔄 Cambiar Cámara</button>
+                <button type="button" class="btn btn-primary btn-sm" id="restartQrCameraBtn">📷 Activar Cámara</button>
+              </div>
+            </div>
+
             <div style="position:relative;width:100%;background:#050811;border:2px solid var(--accent);border-radius:14px;overflow:hidden;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;">
-              <video id="qrScannerVideo" playsinline muted style="width:100%;height:100%;object-fit:cover;"></video>
-              <div style="position:absolute;inset:18%;border:2px dashed rgba(16,185,129,0.85);border-radius:16px;pointer-events:none;box-shadow:0 0 0 9999px rgba(5,8,17,0.35);"></div>
-              <div id="qrCameraStatusMsg" style="position:absolute;bottom:10px;left:10px;right:10px;text-align:center;font-size:0.76rem;background:rgba(9,14,26,0.85);padding:5px 10px;border-radius:999px;color:#6ee7b7;">
-                Apuntá la cámara al QR del jugador...
+              <video id="qrScannerVideo" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;"></video>
+              <div style="position:absolute;inset:18%;border:2px dashed rgba(16,185,129,0.9);border-radius:16px;pointer-events:none;box-shadow:0 0 0 9999px rgba(5,8,17,0.38);"></div>
+              <div id="qrCameraStatusMsg" style="position:absolute;bottom:10px;left:10px;right:10px;text-align:center;font-size:0.76rem;background:rgba(9,14,26,0.88);padding:6px 10px;border-radius:999px;color:#6ee7b7;font-weight:700;">
+                Iniciando cámara... apuntá al QR del jugador
               </div>
             </div>
 
             <div id="qrScanResultBox">
               <div style="background:var(--bg-elev);border:1px solid var(--border);border-radius:12px;padding:10px;font-size:0.82rem;color:var(--muted);text-align:center;">
-                Cada QR habilita <strong>1 solo ingreso gratuito por día</strong>. Si vuelve a escanearse hoy, será rechazado.
+                Escaneo automático directo en pantalla • Válido para <strong>1 solo ingreso por día</strong>.
               </div>
             </div>
-
-            <form id="manualQrCodeForm" style="display:flex;gap:6px;">
-              <input type="text" id="manualQrCodeInput" class="input" placeholder="O pegá código / ID manual (ej: COPA1928|...)" />
-              <button type="submit" class="btn btn-gold btn-sm">Validar</button>
-            </form>
 
             <div>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
@@ -1046,17 +1049,6 @@
         setTimeout(async () => {
           renderQrTodayLog();
 
-          const manualForm = document.getElementById("manualQrCodeForm");
-          if (manualForm) {
-            manualForm.onsubmit = (e) => {
-              e.preventDefault();
-              const inp = document.getElementById("manualQrCodeInput");
-              if (!inp || !inp.value.trim()) return;
-              processQrCheckinScan(inp.value.trim());
-              inp.value = "";
-            };
-          }
-
           const clearBtn = document.getElementById("clearTodayQrBtn");
           if (clearBtn) {
             clearBtn.onclick = () => {
@@ -1068,63 +1060,98 @@
             };
           }
 
+          let useFrontCamera = false;
           const video = document.getElementById("qrScannerVideo");
           const statusMsg = document.getElementById("qrCameraStatusMsg");
-          if (!video || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            if (statusMsg) statusMsg.textContent = "⚠️ Cámara no disponible en este navegador. Usá el ingreso manual abajo.";
-            return;
-          }
+          const liveBadge = document.getElementById("qrLiveBadge");
+          const switchBtn = document.getElementById("switchQrCameraBtn");
+          const restartBtn = document.getElementById("restartQrCameraBtn");
 
-          try {
-            stopQrScanner();
-            qrScannerStream = await navigator.mediaDevices.getUserMedia({
-              video: { facingMode: { ideal: "environment" } },
-              audio: false
-            });
-            video.srcObject = qrScannerStream;
-            await video.play();
+          const startLiveCamera = async () => {
+            if (!video || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+              if (statusMsg) statusMsg.textContent = "⚠️ Este navegador no permite activar la cámara.";
+              if (liveBadge) { liveBadge.className = "sync-pill err"; liveBadge.textContent = "🔴 Sin Cámara"; }
+              return;
+            }
 
-            const detector = ("BarcodeDetector" in window)
-              ? new window.BarcodeDetector({ formats: ["qr_code"] })
-              : null;
-            const offCanvas = document.createElement("canvas");
-            const offCtx = offCanvas.getContext("2d", { willReadFrequently: true });
+            try {
+              stopQrScanner();
+              if (statusMsg) statusMsg.textContent = "Activando cámara...";
+              qrScannerStream = await navigator.mediaDevices.getUserMedia({
+                video: {
+                  facingMode: useFrontCamera ? "user" : { ideal: "environment" },
+                  width: { ideal: 1280 },
+                  height: { ideal: 720 }
+                },
+                audio: false
+              });
+              video.srcObject = qrScannerStream;
+              await video.play();
 
-            const handleDetectedText = (rawVal) => {
-              const now = Date.now();
-              if (rawVal === qrLastScannedToken && now - qrLastScanTimestamp < 3200) return;
-              qrLastScannedToken = rawVal;
-              qrLastScanTimestamp = now;
-              processQrCheckinScan(rawVal);
-            };
+              if (liveBadge) { liveBadge.className = "sync-pill cloud"; liveBadge.textContent = "🟢 Cámara Activa"; }
+              if (statusMsg) statusMsg.textContent = "Apuntá la cámara al código QR para validar ingreso";
 
-            const scanFrame = async () => {
-              if (!qrScannerStream) return;
-              if (video.readyState === video.HAVE_ENOUGH_DATA) {
-                try {
-                  if (detector) {
-                    const codes = await detector.detect(video);
-                    if (codes && codes.length > 0 && codes[0].rawValue) {
-                      handleDetectedText(codes[0].rawValue);
+              try {
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const videoInputs = devices.filter(d => d.kind === "videoinput");
+                if (switchBtn && videoInputs.length > 1) switchBtn.style.display = "inline-flex";
+              } catch (e) {}
+
+              const detector = ("BarcodeDetector" in window)
+                ? new window.BarcodeDetector({ formats: ["qr_code"] })
+                : null;
+              const offCanvas = document.createElement("canvas");
+              const offCtx = offCanvas.getContext("2d", { willReadFrequently: true });
+
+              const handleDetectedText = (rawVal) => {
+                const now = Date.now();
+                if (rawVal === qrLastScannedToken && now - qrLastScanTimestamp < 3200) return;
+                qrLastScannedToken = rawVal;
+                qrLastScanTimestamp = now;
+                processQrCheckinScan(rawVal);
+              };
+
+              const scanFrame = async () => {
+                if (!qrScannerStream) return;
+                if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                  try {
+                    if (detector) {
+                      const codes = await detector.detect(video);
+                      if (codes && codes.length > 0 && codes[0].rawValue) {
+                        handleDetectedText(codes[0].rawValue);
+                      }
+                    } else if (typeof jsQR !== "undefined") {
+                      offCanvas.width = video.videoWidth;
+                      offCanvas.height = video.videoHeight;
+                      offCtx.drawImage(video, 0, 0, offCanvas.width, offCanvas.height);
+                      const imgData = offCtx.getImageData(0, 0, offCanvas.width, offCanvas.height);
+                      const qr = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: "dontInvert" });
+                      if (qr && qr.data) {
+                        handleDetectedText(qr.data);
+                      }
                     }
-                  } else if (typeof jsQR !== "undefined") {
-                    offCanvas.width = video.videoWidth;
-                    offCanvas.height = video.videoHeight;
-                    offCtx.drawImage(video, 0, 0, offCanvas.width, offCanvas.height);
-                    const imgData = offCtx.getImageData(0, 0, offCanvas.width, offCanvas.height);
-                    const qr = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: "dontInvert" });
-                    if (qr && qr.data) {
-                      handleDetectedText(qr.data);
-                    }
-                  }
-                } catch (err) {}
-              }
+                  } catch (err) {}
+                }
+                qrScannerRaf = requestAnimationFrame(scanFrame);
+              };
               qrScannerRaf = requestAnimationFrame(scanFrame);
+            } catch (camErr) {
+              if (liveBadge) { liveBadge.className = "sync-pill err"; liveBadge.textContent = "🔴 Permiso Requerido"; }
+              if (statusMsg) statusMsg.textContent = "⚠️ Habilitá el permiso de cámara en tu navegador y tocá 'Activar Cámara'.";
+            }
+          };
+
+          if (switchBtn) {
+            switchBtn.onclick = () => {
+              useFrontCamera = !useFrontCamera;
+              startLiveCamera();
             };
-            qrScannerRaf = requestAnimationFrame(scanFrame);
-          } catch (camErr) {
-            if (statusMsg) statusMsg.textContent = "⚠️ Permiso de cámara denegado o sin cámara. Usá el campo manual abajo.";
           }
+          if (restartBtn) {
+            restartBtn.onclick = () => startLiveCamera();
+          }
+
+          await startLiveCamera();
         }, 40);
       });
     }
@@ -2335,16 +2362,16 @@
         </div>
         <div class="table-wrap" style="margin-bottom:${staffList.length ? "14px" : "0"};">
           <table>
-            <thead><tr><th class="num-col" style="width:65px;">N°</th><th>Nombre y Apellido</th><th>Estado / Stats</th><th style="width:70px;">Pase</th></tr></thead>
+            <thead><tr><th class="num-col" style="width:65px;">N°</th><th>Nombre y Apellido</th><th>Estado / Stats</th>${ui.isAdmin ? `<th style="width:70px;">Pase</th>` : ""}</tr></thead>
             <tbody>
               ${sorted.length ? sorted.map(p => `
                 <tr>
                   <td class="num-col"><strong>${formatJerseyDisplay(p.num)}</strong></td>
                   <td>${esc(p.name)}</td>
                   <td style="font-size:0.78rem;">${renderStatusBadges(p.id, true)}</td>
-                  <td><button type="button" class="btn btn-primary btn-sm" data-action="open-person-qr" data-team-id="${team.id}" data-person-id="${p.id}">🎟️ QR</button></td>
+                  ${ui.isAdmin ? `<td><button type="button" class="btn btn-primary btn-sm" data-action="open-person-qr" data-team-id="${team.id}" data-person-id="${p.id}">🎟️ QR</button></td>` : ""}
                 </tr>
-              `).join("") : `<tr><td colspan="4" style="text-align:center;" class="muted">Sin jugadores cargados.</td></tr>`}
+              `).join("") : `<tr><td colspan="${ui.isAdmin ? 4 : 3}" style="text-align:center;" class="muted">Sin jugadores cargados.</td></tr>`}
             </tbody>
           </table>
         </div>
@@ -2353,14 +2380,14 @@
             <strong style="display:block;font-size:0.84rem;color:#7dd3fc;margin-bottom:6px;">🩺 Cuerpo Técnico / Ayudantes / Médicos</strong>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Cargo</th><th>Nombre y Apellido</th><th>Disciplina</th><th style="width:70px;">Pase</th></tr></thead>
+                <thead><tr><th>Cargo</th><th>Nombre y Apellido</th><th>Disciplina</th>${ui.isAdmin ? `<th style="width:70px;">Pase</th>` : ""}</tr></thead>
                 <tbody>
                   ${staffList.map(st => `
                     <tr>
                       <td><span class="staff-role-pill">${esc(st.role)}</span></td>
                       <td><strong>${esc(st.name)}</strong></td>
                       <td style="font-size:0.78rem;">${renderStatusBadges(st.id, false)}</td>
-                      <td><button type="button" class="btn btn-primary btn-sm" data-action="open-person-qr" data-team-id="${team.id}" data-person-id="${st.id}">🎟️ QR</button></td>
+                      ${ui.isAdmin ? `<td><button type="button" class="btn btn-primary btn-sm" data-action="open-person-qr" data-team-id="${team.id}" data-person-id="${st.id}">🎟️ QR</button></td>` : ""}
                     </tr>
                   `).join("")}
                 </tbody>
@@ -3254,6 +3281,7 @@
       } else if (action === "open-roster") {
         openRosterModal(target.dataset.teamId);
       } else if (action === "open-person-qr") {
+        if (!ui.isAdmin) return;
         openPersonQrModal(target.dataset.teamId, target.dataset.personId);
       } else if (action === "open-qr-scanner") {
         openQrScannerModal();
