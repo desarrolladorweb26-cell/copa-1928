@@ -1044,6 +1044,28 @@
         const mvpInfo = m.mvpPlayerId ? findPlayer(m.mvpPlayerId) : null;
         const mvpText = mvpInfo ? `${formatJerseyDisplay(mvpInfo.player.num)} ${mvpInfo.player.name}` : (m.mvpCustom || "");
 
+        const aggregateTeamGoals = (teamId) => {
+          const map = new Map();
+          (m.goals || []).forEach(g => {
+            const found = findPlayer(g.playerId);
+            const gTeamId = g.teamId || (found ? found.team.id : "");
+            if (gTeamId !== teamId) return;
+            const qty = Math.max(1, Number(g.count) || 1);
+            const key = g.playerId || (found ? found.player.id : Math.random().toString(36));
+            if (!map.has(key)) {
+              map.set(key, {
+                name: found ? found.player.name : "Jugador",
+                count: 0
+              });
+            }
+            map.get(key).count += qty;
+          });
+          return Array.from(map.values());
+        };
+
+        const homeScorers = aggregateTeamGoals(home.id);
+        const awayScorers = aggregateTeamGoals(away.id);
+
         html += `
           <div class="match-card">
             <div class="match-meta">
@@ -1055,6 +1077,15 @@
                 ${renderTeamBadge(home, 44)}
                 <div class="team-name">${esc(home.name)}</div>
                 <div class="team-hint">👥 Ver plantel (${home.players.length})</div>
+                ${homeScorers.length ? `
+                  <div style="margin-top:4px;display:flex;flex-direction:column;gap:2px;width:100%;">
+                    ${homeScorers.map(sc => `
+                      <div style="font-size:0.74rem;font-weight:700;color:#6ee7b7;line-height:1.25;">
+                        ⚽ ${esc(sc.name)}${sc.count > 1 ? ` <strong>x${sc.count}</strong>` : ""}
+                      </div>
+                    `).join("")}
+                  </div>
+                ` : ""}
               </div>
               <div class="score-box">
                 <span>${hasScore ? hg : "-"}</span>
@@ -1065,16 +1096,19 @@
                 ${renderTeamBadge(away, 44)}
                 <div class="team-name">${esc(away.name)}</div>
                 <div class="team-hint">👥 Ver plantel (${away.players.length})</div>
+                ${awayScorers.length ? `
+                  <div style="margin-top:4px;display:flex;flex-direction:column;gap:2px;width:100%;">
+                    ${awayScorers.map(sc => `
+                      <div style="font-size:0.74rem;font-weight:700;color:#6ee7b7;line-height:1.25;">
+                        ⚽ ${esc(sc.name)}${sc.count > 1 ? ` <strong>x${sc.count}</strong>` : ""}
+                      </div>
+                    `).join("")}
+                  </div>
+                ` : ""}
               </div>
             </div>
             <div class="match-events">
               ${mvpText ? `<span class="event-chip mvp">⭐ MVP: ${esc(mvpText)}</span>` : ""}
-              ${(m.goals || []).map(g => {
-                const found = findPlayer(g.playerId);
-                const pLabel = found ? `${formatJerseyDisplay(found.player.num)} ${found.player.name}` : "Jugador";
-                const qty = Math.max(1, Number(g.count) || 1);
-                return `<span class="event-chip">⚽ ${esc(pLabel)}${qty > 1 ? ` (x${qty})` : ""}</span>`;
-              }).join("")}
               ${(m.cards || []).map(c => {
                 const found = findPlayer(c.playerId);
                 const pLabel = found ? `${formatJerseyDisplay(found.player.num)} ${found.player.name}` : "Jugador";
@@ -1491,7 +1525,7 @@
 
       let html = `
         <div class="card-header">
-          <div class="card-title">🏅 Jugador de la Fecha</div>
+          <div class="card-title">🏅 Jugadores de la Fecha (1 a 5 por jornada)</div>
           <span class="muted">Destacados por jornada</span>
         </div>
       `;
@@ -1503,34 +1537,49 @@
 
       html += `<div class="grid-2">`;
       rounds.forEach(r => {
-        const selectedId = (state.roundMvps && state.roundMvps[String(r)]) || "";
-        const found = selectedId ? findPlayer(selectedId) : null;
+        const rawVal = state.roundMvps ? state.roundMvps[String(r)] : null;
+        const selectedIds = Array.isArray(rawVal)
+          ? rawVal.filter(Boolean).slice(0, 5)
+          : (typeof rawVal === "string" && rawVal ? [rawVal] : []);
+        const validPlayers = selectedIds.map(id => findPlayer(id)).filter(Boolean);
+
         html += `
           <div class="card" style="margin-bottom:0;">
             <div class="match-meta">
               <span><strong>Fecha ${r}</strong></span>
-              <span class="status-pill status-finalizado">🏅 Destacado</span>
+              <span class="status-pill status-finalizado">🏅 ${validPlayers.length} / 5 Destacados</span>
             </div>
-            ${found ? `
-              <div style="display:flex;align-items:center;gap:12px;padding:6px 0;">
-                ${renderTeamBadge(found.team, 46)}
-                <div>
-                  <div style="font-size:1rem;font-weight:900;">${formatJerseyDisplay(found.player.num)} ${esc(found.player.name)}</div>
-                  <div class="muted">${esc(found.team.name)}</div>
-                </div>
+            ${validPlayers.length ? `
+              <div style="display:flex;flex-direction:column;gap:8px;padding:6px 0;">
+                ${validPlayers.map((found, idx) => `
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg-elev);border:1px solid var(--border);border-radius:10px;padding:8px 10px;">
+                    <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                      <strong style="color:var(--gold);font-size:0.85rem;">#${idx + 1}</strong>
+                      ${renderTeamBadge(found.team, 38)}
+                      <div style="min-width:0;">
+                        <div style="font-size:0.92rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${formatJerseyDisplay(found.player.num)} ${esc(found.player.name)}</div>
+                        <div class="muted" style="font-size:0.75rem;">${esc(found.team.name)}</div>
+                      </div>
+                    </div>
+                    ${ui.isAdmin ? `<button type="button" class="btn btn-danger btn-sm" data-action="remove-round-mvp" data-round="${r}" data-idx="${idx}" title="Quitar">✕</button>` : ""}
+                  </div>
+                `).join("")}
               </div>
-            ` : `<p class="muted" style="padding:10px 0;">Aún no se eligió el Jugador de la Fecha ${r}.</p>`}
-            ${ui.isAdmin ? `
+            ` : `<p class="muted" style="padding:10px 0;">Aún no se eligieron jugadores destacados para la Fecha ${r}.</p>`}
+            ${ui.isAdmin && selectedIds.length < 5 ? `
               <div class="form-group" style="margin-top:10px;margin-bottom:0;">
-                <label>Elegir Jugador de la Fecha ${r}</label>
-                <select class="select" data-action="set-round-mvp" data-round="${r}">
-                  <option value="">-- Sin asignar --</option>
-                  ${allPlayers.map(item => `
-                    <option value="${esc(item.player.id)}" ${selectedId === item.player.id ? "selected" : ""}>
-                      [${esc(item.team.short)}] ${formatJerseyDisplay(item.player.num)} ${esc(item.player.name)}
-                    </option>
-                  `).join("")}
-                </select>
+                <label>Agregar Destacado (${selectedIds.length + 1} de 5) — Fecha ${r}</label>
+                <div style="display:flex;gap:6px;">
+                  <select class="select" id="roundMvpSelect_${r}">
+                    <option value="">-- Seleccionar jugador --</option>
+                    ${allPlayers.map(item => `
+                      <option value="${esc(item.player.id)}">
+                        [${esc(item.team.short)}] ${formatJerseyDisplay(item.player.num)} ${esc(item.player.name)}
+                      </option>
+                    `).join("")}
+                  </select>
+                  <button type="button" class="btn btn-primary btn-sm" data-action="add-round-mvp" data-round="${r}">+ Agregar</button>
+                </div>
               </div>
             ` : ""}
           </div>
@@ -1648,13 +1697,15 @@
               <div class="form-group"><label>Subtítulo / Temporada</label><input class="input" name="subtitle" value="${esc(state.tournament.subtitle)}" /></div>
               <div class="form-group"><label>PIN de Administrador</label><input class="input" name="adminPin" value="${esc(state.tournament.adminPin)}" required /></div>
             </div>
-            <div class="grid-2">
+            <div class="grid-3">
               <div class="form-group"><label>Subir Logotipo (PNG / JPG / SVG)</label><input type="file" id="logoFileInput" class="input" accept="image/*" /></div>
+              <div class="form-group"><label>Marca de Agua Placa (opcional, usa Logo si está vacío)</label><input type="file" id="watermarkFileInput" class="input" accept="image/*" /></div>
               <div class="form-group"><label>Color del Escudo SVG</label><input type="color" name="logoColor" class="input" style="height:42px;padding:4px;" value="${esc(state.tournament.logoColor || "#10b981")}" /></div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="submit" class="btn btn-primary">Guardar Identidad</button>
               ${state.tournament.logoUrl ? `<button type="button" class="btn btn-ghost" data-action="clear-logo">Usar Escudo SVG</button>` : ""}
+              ${state.tournament.watermarkUrl ? `<button type="button" class="btn btn-ghost" data-action="clear-watermark">Quitar Marca de Agua Custom</button>` : ""}
             </div>
           </form>
         </div>
@@ -2478,7 +2529,9 @@
       const tourForm = document.getElementById("tournamentSettingsForm");
       if (tourForm) {
         const logoInput = document.getElementById("logoFileInput");
+        const watermarkInput = document.getElementById("watermarkFileInput");
         let newLogoData = "";
+        let newWatermarkData = "";
         if (logoInput) {
           logoInput.onchange = async (e) => {
             const file = e.target.files?.[0];
@@ -2487,12 +2540,21 @@
             showToast("✅ Logotipo cargado");
           };
         }
+        if (watermarkInput) {
+          watermarkInput.onchange = async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            newWatermarkData = await compressImageFile(file, 420, 0.82);
+            showToast("✅ Marca de agua cargada");
+          };
+        }
         tourForm.onsubmit = (e) => {
           e.preventDefault();
           const fd = new FormData(tourForm);
           state.tournament.name = fd.get("name"); state.tournament.subtitle = fd.get("subtitle");
           state.tournament.adminPin = fd.get("adminPin") || "1234"; state.tournament.logoColor = fd.get("logoColor");
           if (newLogoData) state.tournament.logoUrl = newLogoData;
+          if (newWatermarkData) state.tournament.watermarkUrl = newWatermarkData;
           saveState(); showToast("✅ Identidad del torneo guardada");
         };
       }
@@ -2667,6 +2729,9 @@
       } else if (action === "clear-logo") {
         if (!ui.isAdmin) return;
         state.tournament.logoUrl = ""; saveState();
+      } else if (action === "clear-watermark") {
+        if (!ui.isAdmin) return;
+        state.tournament.watermarkUrl = ""; saveState(); showToast("Marca de agua personalizada quitada");
       } else if (action === "open-new-team") {
         if (!ui.isAdmin) return;
         openModal("+ Nuevo Equipo", `
@@ -2953,8 +3018,8 @@
                 <textarea class="textarea" name="urgentNotice" rows="2" placeholder="Ej: Fecha suspendida por lluvia. Se reprograma para el próximo sábado.">${esc(r.urgentNotice || "")}</textarea>
               </div>
               <div class="form-group">
-                <label>Texto Completo del Reglamento</label>
-                <textarea class="textarea" name="text" rows="8">${esc(r.text || "")}</textarea>
+                <label>📜 Texto del Reglamento Oficial</label>
+                <textarea class="textarea" name="text" rows="7" required>${esc(r.text || "")}</textarea>
               </div>
               <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
                 <button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button>
@@ -2974,11 +3039,37 @@
                 };
                 closeModal();
                 saveState();
-                showToast("✅ Reglamento y comunicados guardados");
+                showToast("✅ Reglamento y comunicados actualizados");
               };
             }
           }, 30);
         });
+      } else if (action === "add-round-mvp") {
+        if (!ui.isAdmin) return;
+        const r = String(target.dataset.round);
+        const sel = document.getElementById(`roundMvpSelect_${r}`);
+        const pid = sel ? sel.value : "";
+        if (!pid) { showToast("⚠️ Seleccioná un jugador primero"); return; }
+        if (!state.roundMvps) state.roundMvps = {};
+        const prev = state.roundMvps[r];
+        const arr = Array.isArray(prev) ? [...prev] : (typeof prev === "string" && prev ? [prev] : []);
+        if (arr.includes(pid)) { showToast("⚠️ Ese jugador ya está agregado en esta fecha"); return; }
+        if (arr.length >= 5) { showToast("⚠️ Máximo 5 jugadores por fecha"); return; }
+        arr.push(pid);
+        state.roundMvps[r] = arr;
+        saveState();
+        showToast(`🏅 Jugador agregado a la Fecha ${r} (${arr.length}/5)`);
+      } else if (action === "remove-round-mvp") {
+        if (!ui.isAdmin) return;
+        const r = String(target.dataset.round);
+        const idx = Number(target.dataset.idx);
+        if (!state.roundMvps) state.roundMvps = {};
+        const prev = state.roundMvps[r];
+        const arr = Array.isArray(prev) ? [...prev] : (typeof prev === "string" && prev ? [prev] : []);
+        arr.splice(idx, 1);
+        state.roundMvps[r] = arr;
+        saveState();
+        showToast(`🗑️ Jugador quitado de la Fecha ${r}`);
       } else if (action === "share-fixture-wa") {
         const lines = [`⚽ *${state.tournament.name}* - Fixture`, ""];
         state.matches.forEach(m => {
@@ -3008,28 +3099,129 @@
         const canvas = document.createElement("canvas");
         canvas.width = 1080; canvas.height = 1080;
         const ctx = canvas.getContext("2d");
-        const grad = ctx.createLinearGradient(0, 0, 0, 1080);
-        grad.addColorStop(0, "#0f172a"); grad.addColorStop(0.5, "#070b14"); grad.addColorStop(1, "#022c22");
-        ctx.fillStyle = grad; ctx.fillRect(0, 0, 1080, 1080);
-        ctx.fillStyle = "#10b981"; ctx.font = "900 36px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText((state.tournament.name || "COPA 1928").toUpperCase(), 540, 130);
-        ctx.fillStyle = "#94a3b8"; ctx.font = "700 26px sans-serif";
-        ctx.fillText(`FECHA ${m.round}${formatMatchSchedule(m) ? " • " + formatMatchSchedule(m) : ""}`, 540, 185);
-        ctx.fillStyle = "#ffffff"; ctx.font = "900 42px sans-serif";
-        ctx.fillText(h.name, 270, 500);
-        ctx.fillText(a.name, 810, 500);
-        ctx.fillStyle = "#10b981"; ctx.font = "900 135px sans-serif";
-        ctx.fillText(`${m.homeGoals}  -  ${m.awayGoals}`, 540, 520);
-        const mvpInfo = m.mvpPlayerId ? findPlayer(m.mvpPlayerId) : null;
-        if (mvpInfo) {
-          ctx.fillStyle = "#fbbf24"; ctx.font = "800 32px sans-serif";
-          ctx.fillText(`⭐ MVP: ${mvpInfo.player.name}`, 540, 760);
-        }
-        const link = document.createElement("a");
-        link.download = `placa-${h.short}-vs-${a.short}.png`;
-        link.href = canvas.toDataURL("image/png");
-        link.click();
-        showToast("📸 Placa descargada lista para compartir");
+
+        const renderFlyerWithWatermark = (wmImg) => {
+          // Fondo degradado
+          const grad = ctx.createLinearGradient(0, 0, 0, 1080);
+          grad.addColorStop(0, "#0f172a"); grad.addColorStop(0.5, "#070b14"); grad.addColorStop(1, "#022c22");
+          ctx.fillStyle = grad; ctx.fillRect(0, 0, 1080, 1080);
+
+          // Marca de agua sutil superpuesta detrás de los resultados
+          if (wmImg) {
+            ctx.save();
+            ctx.globalAlpha = 0.14;
+            const maxWm = 540;
+            const ratio = Math.min(maxWm / (wmImg.width || maxWm), maxWm / (wmImg.height || maxWm));
+            const wmW = (wmImg.width || maxWm) * ratio;
+            const wmH = (wmImg.height || maxWm) * ratio;
+            ctx.drawImage(wmImg, 540 - wmW / 2, 480 - wmH / 2, wmW, wmH);
+            ctx.restore();
+          }
+
+          // Marco decorativo
+          ctx.strokeStyle = "rgba(16, 185, 129, 0.35)";
+          ctx.lineWidth = 6;
+          ctx.strokeRect(36, 36, 1008, 1008);
+
+          // Encabezado del torneo y fecha
+          ctx.fillStyle = "#10b981"; ctx.font = "900 42px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText((state.tournament.name || "COPA 1928").toUpperCase(), 540, 130);
+          ctx.fillStyle = "#94a3b8"; ctx.font = "700 26px sans-serif";
+          const sched = formatMatchSchedule(m);
+          ctx.fillText(`FECHA ${m.round}${sched ? " • " + sched : ""}`, 540, 185);
+
+          // Helper para dibujar caja redondeada
+          const drawRoundRect = (x, y, w, h, r, fill, stroke) => {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+            if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+            if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 4; ctx.stroke(); }
+          };
+
+          // Helper para ajustar texto del nombre de equipo al ancho de su columna
+          const drawTeamName = (text, cx, y, maxW) => {
+            let fontSize = 38;
+            ctx.font = `900 ${fontSize}px sans-serif`;
+            while (ctx.measureText(text).width > maxW && fontSize > 22) {
+              fontSize -= 2;
+              ctx.font = `900 ${fontSize}px sans-serif`;
+            }
+            ctx.fillStyle = "#ffffff";
+            ctx.fillText(text, cx, y);
+          };
+
+          // Tarjetas semitransparentes por columna (dejan lucir la marca de agua detrás)
+          drawRoundRect(75, 260, 415, 430, 24, "rgba(19, 29, 51, 0.72)", "rgba(37, 52, 86, 0.88)");
+          drawRoundRect(590, 260, 415, 430, 24, "rgba(19, 29, 51, 0.72)", "rgba(37, 52, 86, 0.88)");
+
+          // VS en el centro
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "900 32px sans-serif";
+          ctx.fillText("VS", 540, 485);
+
+          // Nombres de equipos arriba en cada columna
+          drawTeamName(h.name.toUpperCase(), 282, 345, 375);
+          drawTeamName(a.name.toUpperCase(), 797, 345, 375);
+
+          // Recuadro del marcador debajo de cada equipo
+          drawRoundRect(162, 390, 240, 175, 20, "rgba(9, 14, 26, 0.78)", "#10b981");
+          drawRoundRect(677, 390, 240, 175, 20, "rgba(9, 14, 26, 0.78)", "#10b981");
+
+          ctx.fillStyle = "#10b981";
+          ctx.font = "900 115px sans-serif";
+          ctx.fillText(String(m.homeGoals ?? 0), 282, 518);
+          ctx.fillText(String(m.awayGoals ?? 0), 797, 518);
+
+          // Goleadores debajo del recuadro de cada equipo
+          const getTeamScorerLines = (tid) => {
+            const map = new Map();
+            (m.goals || []).forEach(g => {
+              const fp = findPlayer(g.playerId);
+              const gTid = g.teamId || (fp ? fp.team.id : "");
+              if (gTid !== tid) return;
+              const name = fp ? fp.player.name : "Gol";
+              map.set(name, (map.get(name) || 0) + Math.max(1, Number(g.count) || 1));
+            });
+            return Array.from(map.entries()).map(([n, c]) => `⚽ ${n}${c > 1 ? ` x${c}` : ""}`);
+          };
+
+          const hGoalsLines = getTeamScorerLines(h.id);
+          const aGoalsLines = getTeamScorerLines(a.id);
+          ctx.fillStyle = "#6ee7b7";
+          ctx.font = "700 20px sans-serif";
+          hGoalsLines.slice(0, 3).forEach((line, idx) => ctx.fillText(line, 282, 608 + idx * 26));
+          aGoalsLines.slice(0, 3).forEach((line, idx) => ctx.fillText(line, 797, 608 + idx * 26));
+
+          // MVP abajo
+          const mvpInfo = m.mvpPlayerId ? findPlayer(m.mvpPlayerId) : null;
+          if (mvpInfo) {
+            drawRoundRect(180, 745, 720, 76, 18, "rgba(245, 158, 11, 0.18)", "rgba(245, 158, 11, 0.65)");
+            ctx.fillStyle = "#fbbf24"; ctx.font = "800 30px sans-serif";
+            ctx.fillText(`⭐ MVP: ${mvpInfo.player.name}`, 540, 794);
+          }
+
+          const link = document.createElement("a");
+          link.download = `placa-${h.short}-vs-${a.short}.png`;
+          link.href = canvas.toDataURL("image/png");
+          link.click();
+          showToast("📸 Placa con marca de agua descargada");
+        };
+
+        const wmSrc = state.tournament.watermarkUrl || state.tournament.logoUrl || ("data:image/svg+xml;charset=UTF-8," + encodeURIComponent(getDefaultLogoSvg(state.tournament.logoColor || "#10b981")));
+        const wmImg = new Image();
+        wmImg.crossOrigin = "anonymous";
+        wmImg.onload = () => renderFlyerWithWatermark(wmImg);
+        wmImg.onerror = () => renderFlyerWithWatermark(null);
+        wmImg.src = wmSrc;
       } else if (action === "push-cloud-now") {
         if (!ui.isAdmin) return;
         pushStateToFirebase(false); showToast("⬆️ Sincronizando con Firebase...");
