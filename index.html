@@ -164,6 +164,7 @@
     .match-scoreboard { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
     .team-tap { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 8px 6px; border-radius: 12px; background: rgba(25,37,64,0.55); border: 1px solid transparent; cursor: pointer; transition: 0.18s; }
     .team-tap:hover { border-color: var(--accent); background: var(--card-2); }
+    .team-tap.winner-highlight { border-color: rgba(16,185,129,0.65); background: rgba(16,185,129,0.1); }
     .team-shield { width: 42px; height: 42px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.85rem; color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.35); flex-shrink: 0; overflow: hidden; }
     .team-shield img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .team-shield-mini { width: 22px; height: 22px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.62rem; color: #fff; overflow: hidden; flex-shrink: 0; }
@@ -171,6 +172,7 @@
     .team-name { font-weight: 800; font-size: 0.88rem; line-height: 1.2; }
     .team-hint { font-size: 0.66rem; color: var(--accent); font-weight: 700; }
     .score-box { display: flex; align-items: center; gap: 8px; background: var(--bg-elev); border: 1px solid var(--border); padding: 8px 14px; border-radius: 12px; font-size: 1.35rem; font-weight: 900; }
+    .penalty-pill { display: inline-flex; align-items: center; gap: 5px; background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.55); color: #fcd34d; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
     .match-events { margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(37,52,86,0.8); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.76rem; }
     .event-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 8px; background: var(--bg-elev); border: 1px solid var(--border); }
     .event-chip.mvp { border-color: rgba(245,158,11,0.5); background: rgba(245,158,11,0.14); color: #fcd34d; font-weight: 700; }
@@ -183,6 +185,7 @@
     tr.qualify-row td:first-child { border-left: 3px solid var(--accent); }
     .num-col { text-align: center; }
     .pts-col { font-weight: 900; color: var(--accent); text-align: center; font-size: 0.94rem; }
+    .staff-role-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
 
     /* DISCIPLINE & MODALS */
     .alarm-banner { border-radius: var(--radius); padding: 14px; margin-bottom: 14px; border: 1px solid var(--border); background: linear-gradient(135deg, rgba(239,68,68,0.12), rgba(250,204,21,0.08)); }
@@ -311,6 +314,14 @@
       appId: "1:563650414655:web:680fb78329e63381d7908a",
       tournamentDocId: "copa-1928"
     };
+
+    const STAFF_ROLES = [
+      "Director Técnico (DT)",
+      "Ayudante de Campo",
+      "Médico / Kinesiólogo",
+      "Preparador Físico",
+      "Delegado"
+    ];
 
     window.__MEM_STORE__ = {};
     const SafeStorage = {
@@ -445,7 +456,7 @@
         },
         disciplineConfig: {
           title: "Tribunal de Disciplina y Alertas",
-          message: "Al llegar a 2 amarillas el jugador entra en Alarma (en capilla). Con 3 amarillas acumuladas o 1 tarjeta roja directa queda suspendido automáticamente para la siguiente fecha.",
+          message: "Al llegar a 2 amarillas el jugador o integrante del cuerpo técnico entra en Alarma (en capilla). Con 3 amarillas acumuladas o 1 tarjeta roja directa / expulsión queda suspendido automáticamente para la siguiente fecha.",
           yellowWarnLimit: 2, yellowSuspendLimit: 3, yellowSuspendMatches: 1, redSuspendMatches: 1, pulseAlarm: true
         },
         manualCards: [], playerStatusOverrides: {}, teams: [], matches: [],
@@ -491,7 +502,12 @@
           id: t.id || ("t_" + Math.random().toString(36).slice(2, 7)),
           name: t.name || "Equipo", short: t.short || "EQP", color: t.color || "#10b981",
           logoUrl: typeof t.logoUrl === "string" ? t.logoUrl : "",
-          players: Array.isArray(t.players) ? t.players : []
+          players: Array.isArray(t.players) ? t.players : [],
+          staff: Array.isArray(t.staff) ? t.staff.map(s => ({
+            id: s.id || ("st_" + Math.random().toString(36).slice(2, 7)),
+            role: s.role || "Director Técnico (DT)",
+            name: s.name || "Integrante"
+          })) : []
         })) : [],
         matches: Array.isArray(raw.matches) ? raw.matches.map(m => ({
           id: m.id || ("m_" + Math.random().toString(36).slice(2, 7)),
@@ -765,14 +781,24 @@
     }
 
     function getTeam(id) { return state.teams.find(t => t.id === id) || null; }
-    function getTeamDisplay(id) { return getTeam(id) || { id, name: "Por definir", short: "TBD", color: "#475569", logoUrl: "", players: [] }; }
+    function getTeamDisplay(id) { return getTeam(id) || { id, name: "Por definir", short: "TBD", color: "#475569", logoUrl: "", players: [], staff: [] }; }
 
-    function findPlayer(playerId) {
+    function findPlayer(personId) {
       for (const team of state.teams) {
-        const p = team.players.find(pl => pl.id === playerId);
-        if (p) return { player: p, team };
+        const p = (team.players || []).find(pl => pl.id === personId);
+        if (p) return { player: p, team, isStaff: false };
+        const st = (team.staff || []).find(s => s.id === personId);
+        if (st) return { player: { id: st.id, num: "", name: st.name, role: st.role, isStaff: true }, team, isStaff: true };
       }
       return null;
+    }
+
+    function formatPersonLabel(person) {
+      if (!person) return "Integrante";
+      if (person.isStaff || person.role) {
+        return `[${person.role || "CT"}] ${person.name}`;
+      }
+      return `${formatJerseyDisplay(person.num)} ${person.name}`;
     }
 
     function computeStandings() {
@@ -797,7 +823,12 @@
     function computePlayerStats() {
       const stats = {};
       state.teams.forEach(t => {
-        t.players.forEach(p => { stats[p.id] = { player: p, team: t, goals: 0, yellow: 0, red: 0, mvp: 0, history: [] }; });
+        (t.players || []).forEach(p => {
+          stats[p.id] = { player: { ...p, isStaff: false }, team: t, isStaff: false, goals: 0, yellow: 0, red: 0, mvp: 0, history: [] };
+        });
+        (t.staff || []).forEach(st => {
+          stats[st.id] = { player: { id: st.id, num: "", name: st.name, role: st.role, isStaff: true }, team: t, isStaff: true, goals: 0, yellow: 0, red: 0, mvp: 0, history: [] };
+        });
       });
       state.matches.forEach(m => {
         const home = getTeamDisplay(m.homeId), away = getTeamDisplay(m.awayId);
@@ -990,7 +1021,7 @@
           <div class="card-title">📅 Fixture de Partidos</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <button type="button" class="btn btn-ghost btn-sm" data-action="share-fixture-wa">📲 Compartir WhatsApp</button>
-            ${ui.isAdmin ? `<button type="button" class="btn btn-primary btn-sm" data-action="open-new-match">+ Nuevo Partido / Libre</button>` : `<span class="muted">Tocá un equipo para ver su plantel</span>`}
+            ${ui.isAdmin ? `<button type="button" class="btn btn-primary btn-sm" data-action="open-new-match">+ Nuevo Partido / Libre</button>` : `<span class="muted">Tocá un equipo para ver su plantel y CT</span>`}
           </div>
         </div>
         <div class="filters-row">
@@ -1042,7 +1073,7 @@
         const statusLabel = m.status === "finalizado" ? "Finalizado" : m.status === "en_juego" ? "En Juego" : "Programado";
         const scheduleLabel = formatMatchSchedule(m) || "Horario a confirmar";
         const mvpInfo = m.mvpPlayerId ? findPlayer(m.mvpPlayerId) : null;
-        const mvpText = mvpInfo ? `${formatJerseyDisplay(mvpInfo.player.num)} ${mvpInfo.player.name}` : (m.mvpCustom || "");
+        const mvpText = mvpInfo ? formatPersonLabel(mvpInfo.player) : (m.mvpCustom || "");
 
         const aggregateTeamGoals = (teamId) => {
           const map = new Map();
@@ -1111,7 +1142,7 @@
               ${mvpText ? `<span class="event-chip mvp">⭐ MVP: ${esc(mvpText)}</span>` : ""}
               ${(m.cards || []).map(c => {
                 const found = findPlayer(c.playerId);
-                const pLabel = found ? `${formatJerseyDisplay(found.player.num)} ${found.player.name}` : "Jugador";
+                const pLabel = found ? formatPersonLabel(found.player) : "Integrante";
                 return `<span class="event-chip">${c.type === "red" ? "🟥" : "🟨"} ${esc(pLabel)}</span>`;
               }).join("")}
               <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
@@ -1168,6 +1199,20 @@
       `;
     }
 
+    function getPlayoffWinnerId(m) {
+      if (!m || m.status !== "finalizado" || !m.homeId || !m.awayId) return "";
+      const hg = Number(m.homeGoals) || 0;
+      const ag = Number(m.awayGoals) || 0;
+      if (hg > ag) return m.homeId;
+      if (ag > hg) return m.awayId;
+      const hasPen = m.homePen !== "" && m.awayPen !== "" && m.homePen !== undefined && m.awayPen !== undefined && m.homePen !== null && m.awayPen !== null;
+      if (hasPen) {
+        if (Number(m.homePen) > Number(m.awayPen)) return m.homeId;
+        if (Number(m.awayPen) > Number(m.homePen)) return m.awayId;
+      }
+      return "";
+    }
+
     function renderPlayoffs() {
       const p = state.playoffs || createEmptyState().playoffs;
       const stages = [
@@ -1184,19 +1229,21 @@
               <button type="button" class="btn btn-gold btn-sm" data-action="seed-playoffs-top8">⚡ Cargar Cruces desde Top 8</button>
               <button type="button" class="btn btn-primary btn-sm" data-action="advance-playoff-winners">⏭️ Avanzar Ganadores</button>
             </div>
-          ` : `<span class="muted">1° vs 8° • 4° vs 5° • 2° vs 7° • 3° vs 6°</span>`}
+          ` : `<span class="muted">1° vs 8° • 4° vs 5° • 2° vs 7° • 3° vs 6° (Empate define por penales)</span>`}
         </div>
       `;
 
       stages.forEach(st => {
         html += `<div class="card"><div class="card-header"><div class="card-title">${st.title}</div></div><div class="grid-2">`;
         st.list.forEach((m, idx) => {
-          const home = m.homeId ? getTeamDisplay(m.homeId) : { id: "", name: "A definir", short: "TBD", color: "#334155", logoUrl: "", players: [] };
-          const away = m.awayId ? getTeamDisplay(m.awayId) : { id: "", name: "A definir", short: "TBD", color: "#334155", logoUrl: "", players: [] };
+          const home = m.homeId ? getTeamDisplay(m.homeId) : { id: "", name: "A definir", short: "TBD", color: "#334155", logoUrl: "", players: [], staff: [] };
+          const away = m.awayId ? getTeamDisplay(m.awayId) : { id: "", name: "A definir", short: "TBD", color: "#334155", logoUrl: "", players: [], staff: [] };
           const hg = Number(m.homeGoals) || 0;
           const ag = Number(m.awayGoals) || 0;
           const hasPen = m.homePen !== "" && m.awayPen !== "" && m.homePen !== undefined && m.awayPen !== undefined && m.homePen !== null && m.awayPen !== null;
           const hasScore = m.status === "finalizado" || m.status === "en_juego" || hg > 0 || ag > 0 || hasPen;
+          const isTied = hasScore && hg === ag;
+          const winnerId = getPlayoffWinnerId(m);
           const statusLabel = m.status === "finalizado" ? "Finalizado" : m.status === "en_juego" ? "En Juego" : "Programado";
           const scheduleText = formatMatchSchedule(m);
           html += `
@@ -1206,26 +1253,28 @@
                 <span class="status-pill status-${m.status}">${statusLabel}</span>
               </div>
               <div class="match-scoreboard">
-                <div class="team-tap" ${home.id ? `data-action="open-roster" data-team-id="${home.id}"` : ""}>
+                <div class="team-tap ${winnerId && winnerId === home.id ? "winner-highlight" : ""}" ${home.id ? `data-action="open-roster" data-team-id="${home.id}"` : ""}>
                   ${renderTeamBadge(home, 40)}
                   <div class="team-name">${esc(home.name)}</div>
+                  ${winnerId && winnerId === home.id ? `<span class="team-hint">✅ Clasificado</span>` : ""}
                 </div>
-                <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:5px;">
                   <div class="score-box">
                     <span>${hasScore ? hg : "-"}</span>
                     <span style="color:var(--muted);font-size:0.9rem;">:</span>
                     <span>${hasScore ? ag : "-"}</span>
                   </div>
-                  ${hasPen ? `<span style="font-size:0.72rem;font-weight:800;color:#fcd34d;">🎯 Pen: (${esc(m.homePen)} - ${esc(m.awayPen)})</span>` : ""}
+                  ${hasPen ? `<span class="penalty-pill">🎯 Penales: ${esc(m.homePen)} - ${esc(m.awayPen)}</span>` : (isTied ? `<span class="muted" style="font-size:0.7rem;">Empate • Falta penales</span>` : "")}
                 </div>
-                <div class="team-tap" ${away.id ? `data-action="open-roster" data-team-id="${away.id}"` : ""}>
+                <div class="team-tap ${winnerId && winnerId === away.id ? "winner-highlight" : ""}" ${away.id ? `data-action="open-roster" data-team-id="${away.id}"` : ""}>
                   ${renderTeamBadge(away, 40)}
                   <div class="team-name">${esc(away.name)}</div>
+                  ${winnerId && winnerId === away.id ? `<span class="team-hint">✅ Clasificado</span>` : ""}
                 </div>
               </div>
               ${ui.isAdmin ? `
                 <div style="margin-top:10px;text-align:right;">
-                  <button type="button" class="btn btn-gold btn-sm" data-action="edit-playoff-match" data-stage="${st.key}" data-idx="${idx}">✏️ Editar Cruce</button>
+                  <button type="button" class="btn btn-gold btn-sm" data-action="edit-playoff-match" data-stage="${st.key}" data-idx="${idx}">✏️ Editar Cruce / Penales</button>
                 </div>
               ` : ""}
             </div>
@@ -1239,7 +1288,7 @@
 
     function renderScorers() {
       const scorersList = Object.values(computePlayerStats())
-        .filter(s => s.goals > 0)
+        .filter(s => !s.isStaff && s.goals > 0)
         .sort((a, b) => b.goals - a.goals || a.player.name.localeCompare(b.player.name));
 
       const cleanSheetList = computeStandings()
@@ -1398,13 +1447,13 @@
         return `
           <div class="card">
             <div class="card-header">
-              <div class="card-title">🗂️ Historial de Tarjetas</div>
+              <div class="card-title">🗂️ Historial de Tarjetas y Expulsiones</div>
               <span class="muted">${allEvents.length} registro(s)</span>
             </div>
             ${allEvents.length ? allEvents.map(ev => `
               <div class="alarm-item" style="margin-bottom:6px;">
                 <div>
-                  <span>${ev.type === "red" ? "🟥" : "🟨"} <strong>${formatJerseyDisplay(ev.player.num)} ${esc(ev.player.name)}</strong> (${esc(ev.team.short)})</span>
+                  <span>${ev.type === "red" ? "🟥" : "🟨"} <strong>${esc(formatPersonLabel(ev.player))}</strong> (${esc(ev.team.short)})</span>
                   <div class="muted" style="font-size:0.74rem;">${esc(ev.context)} ${ev.note ? "• " + esc(ev.note) : ""}</div>
                 </div>
               </div>
@@ -1419,44 +1468,44 @@
             <div class="card-title">🚨 ${esc(cfg.title)}</div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button type="button" class="btn btn-gold btn-sm" data-action="open-discipline-editor">✏️ Editar Disciplina y Alertas</button>
-              <button type="button" class="btn btn-primary btn-sm" data-action="open-add-manual-card">+ Tarjeta / Sanción</button>
+              <button type="button" class="btn btn-primary btn-sm" data-action="open-add-manual-card">+ Tarjeta / Expulsión</button>
             </div>
           </div>
           <p class="muted">${esc(cfg.message)}</p>
 
           <div class="alarm-grid">
             <div class="alarm-box red-alarm">
-              <strong style="color:#fca5a5;font-size:0.86rem;">🚨 ALARMA ROJA — SUSPENDIDOS (${suspendedList.length})</strong>
+              <strong style="color:#fca5a5;font-size:0.86rem;">🚨 ALARMA ROJA — SUSPENDIDOS / EXPULSADOS (${suspendedList.length})</strong>
               ${suspendedList.length ? suspendedList.map(s => `
                 <div class="alarm-item">
-                  <span><strong>${formatJerseyDisplay(s.player.num)} ${esc(s.player.name)}</strong> <span class="muted">(${esc(s.team.short)})</span></span>
+                  <span><strong>${esc(formatPersonLabel(s.player))}</strong> <span class="muted">(${esc(s.team.short)})</span></span>
                   <span>🟨${s.yellow} 🟥${s.red}</span>
                 </div>
-              `).join("") : `<p class="muted" style="margin-top:6px;">Sin jugadores suspendidos actualmente.</p>`}
+              `).join("") : `<p class="muted" style="margin-top:6px;">Sin suspendidos actualmente.</p>`}
             </div>
 
             <div class="alarm-box yellow-alarm">
               <strong style="color:#fde047;font-size:0.86rem;">⚠️ ALARMA AMARILLA — EN CAPILLA (${warningList.length})</strong>
               ${warningList.length ? warningList.map(s => `
                 <div class="alarm-item">
-                  <span><strong>${formatJerseyDisplay(s.player.num)} ${esc(s.player.name)}</strong> <span class="muted">(${esc(s.team.short)})</span></span>
+                  <span><strong>${esc(formatPersonLabel(s.player))}</strong> <span class="muted">(${esc(s.team.short)})</span></span>
                   <span>🟨${s.yellow}/${cfg.yellowSuspendLimit}</span>
                 </div>
-              `).join("") : `<p class="muted" style="margin-top:6px;">Sin jugadores en capilla.</p>`}
+              `).join("") : `<p class="muted" style="margin-top:6px;">Sin amonestados en capilla.</p>`}
             </div>
           </div>
         </div>
 
         <div class="card">
           <div class="card-header">
-            <div class="card-title">📋 Control de Tarjetas (Solo Admin)</div>
+            <div class="card-title">📋 Control de Tarjetas (Jugadores y Cuerpo Técnico)</div>
             <span class="muted">Límite suspensión: ${cfg.yellowSuspendLimit} 🟨 o 1 🟥</span>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Jugador</th><th>Equipo</th><th class="num-col">🟨</th><th class="num-col">🟥</th><th>Estado</th><th>Edición Rápida Admin</th>
+                  <th>Jugador / Cuerpo Técnico</th><th>Equipo</th><th class="num-col">🟨</th><th class="num-col">🟥</th><th>Estado</th><th>Edición Rápida Admin</th>
                 </tr>
               </thead>
               <tbody>
@@ -1467,9 +1516,12 @@
                     ? `<span class="pill-status pill-warning">⚠️ EN CAPILLA</span>`
                     : `<span class="pill-status pill-ok">✅ HABILITADO</span>`;
                   const curOverride = state.playerStatusOverrides[s.player.id] || "auto";
+                  const personDisplay = s.isStaff
+                    ? `<span class="staff-role-pill">${esc(s.player.role || "CT")}</span> <strong>${esc(s.player.name)}</strong>`
+                    : `<strong>${formatJerseyDisplay(s.player.num)}</strong> ${esc(s.player.name)}`;
                   return `
                     <tr>
-                      <td><strong>${formatJerseyDisplay(s.player.num)}</strong> ${esc(s.player.name)}</td>
+                      <td>${personDisplay}</td>
                       <td><div style="display:inline-flex;align-items:center;gap:6px;">${renderTeamMiniBadge(s.team)}<span>${esc(s.team.name)}</span></div></td>
                       <td class="num-col"><strong>${s.yellow}</strong></td>
                       <td class="num-col"><strong>${s.red}</strong></td>
@@ -1497,11 +1549,11 @@
         </div>
 
         <div class="card">
-          <div class="card-header"><div class="card-title">🗂️ Historial de Tarjetas (Editar / Eliminar)</div></div>
+          <div class="card-header"><div class="card-title">🗂️ Historial de Tarjetas y Expulsiones (Editar / Eliminar)</div></div>
           ${allEvents.length ? allEvents.map(ev => `
             <div class="alarm-item" style="margin-bottom:6px;">
               <div>
-                <span>${ev.type === "red" ? "🟥" : "🟨"} <strong>${formatJerseyDisplay(ev.player.num)} ${esc(ev.player.name)}</strong> (${esc(ev.team.short)})</span>
+                <span>${ev.type === "red" ? "🟥" : "🟨"} <strong>${esc(formatPersonLabel(ev.player))}</strong> (${esc(ev.team.short)})</span>
                 <div class="muted" style="font-size:0.74rem;">${esc(ev.context)} ${ev.note ? "• " + esc(ev.note) : ""}</div>
               </div>
               <div style="display:flex;gap:6px;align-items:center;">
@@ -1734,7 +1786,7 @@
 
         <div class="card">
           <div class="card-header">
-            <div class="card-title">👥 Equipos, Escudos y Planteles (${state.teams.length} equipos)</div>
+            <div class="card-title">👥 Equipos, Escudos, Planteles y Cuerpo Técnico (${state.teams.length} equipos)</div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button type="button" class="btn btn-ghost btn-sm" data-action="download-excel-template">⬇️ Descargar Plantilla Excel</button>
               <button type="button" class="btn btn-gold btn-sm" data-action="trigger-excel-import">📊 Importar desde Excel (.xlsx / .xls / .csv)</button>
@@ -1749,7 +1801,7 @@
           ` : `
             <div class="filters-row" style="align-items:center;">
               <select class="select" data-action="select-admin-team">
-                ${state.teams.map(t => `<option value="${t.id}" ${selectedTeam && selectedTeam.id === t.id ? "selected" : ""}>${esc(t.name)} (${t.players.length} jug.)</option>`).join("")}
+                ${state.teams.map(t => `<option value="${t.id}" ${selectedTeam && selectedTeam.id === t.id ? "selected" : ""}>${esc(t.name)} (${t.players.length} jug. • ${(t.staff || []).length} CT)</option>`).join("")}
               </select>
               ${selectedTeam ? `
                 <button type="button" class="btn btn-gold btn-sm" data-action="edit-team" data-team-id="${selectedTeam.id}">🖼️ Escudo / Editar Equipo</button>
@@ -1780,9 +1832,9 @@
                 <button type="submit" class="btn btn-primary">+ Agregar Jugador</button>
               </form>
 
-              <div class="table-wrap">
+              <div class="table-wrap" style="margin-bottom:16px;">
                 <table>
-                  <thead><tr><th class="num-col" style="width:92px;">N° Camiseta</th><th>Nombre y Apellido</th><th style="width:120px;">Acciones</th></tr></thead>
+                  <thead><tr><th class="num-col" style="width:92px;">N° Camiseta</th><th>Nombre y Apellido (Jugadores)</th><th style="width:120px;">Acciones</th></tr></thead>
                   <tbody>
                     ${selectedTeam.players.length ? sortPlayersByJersey(selectedTeam.players).map(p => {
                       const hasNum = p.num !== null && p.num !== undefined && p.num !== "" && Number(p.num) > 0;
@@ -1800,6 +1852,44 @@
                   </tbody>
                 </table>
               </div>
+
+              <!-- CUERPO TÉCNICO, AYUDANTES DE CAMPO Y MÉDICOS -->
+              <div style="background:var(--bg-elev);border:1px solid rgba(56,189,248,0.35);border-radius:12px;padding:12px;">
+                <div class="card-header" style="margin-bottom:10px;">
+                  <div class="card-title" style="font-size:0.95rem;color:#7dd3fc;">🩺 Cuerpo Técnico, Ayudantes y Médicos (${(selectedTeam.staff || []).length})</div>
+                  <span class="muted" style="font-size:0.75rem;">Aparecen al final de la lista del plantel y en Disciplina</span>
+                </div>
+
+                <form id="addStaffForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                  <select name="role" class="select" style="flex:1 1 200px;">
+                    ${STAFF_ROLES.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join("")}
+                  </select>
+                  <input type="text" name="name" class="input" style="flex:2 1 220px;" placeholder="Nombre y Apellido (DT, Ayudante, Médico...)" required />
+                  <button type="submit" class="btn btn-gold">+ Agregar Cuerpo Técnico</button>
+                </form>
+
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th style="width:210px;">Cargo / Función</th><th>Nombre y Apellido</th><th style="width:120px;">Acciones</th></tr></thead>
+                    <tbody>
+                      ${(selectedTeam.staff || []).length ? (selectedTeam.staff || []).map(st => `
+                        <tr>
+                          <td>
+                            <select class="select" style="padding:4px 8px;font-size:0.8rem;" data-action="inline-staff-role" data-team-id="${selectedTeam.id}" data-staff-id="${st.id}">
+                              ${STAFF_ROLES.map(r => `<option value="${esc(r)}" ${st.role === r ? "selected" : ""}>${esc(r)}</option>`).join("")}
+                            </select>
+                          </td>
+                          <td><strong>${esc(st.name)}</strong></td>
+                          <td>
+                            <button type="button" class="btn btn-ghost btn-sm" data-action="edit-staff" data-team-id="${selectedTeam.id}" data-staff-id="${st.id}">✏️</button>
+                            <button type="button" class="btn btn-danger btn-sm" data-action="delete-staff" data-team-id="${selectedTeam.id}" data-staff-id="${st.id}">🗑️</button>
+                          </td>
+                        </tr>
+                      `).join("") : `<tr><td colspan="3" style="text-align:center;" class="muted">Sin integrantes de cuerpo técnico cargados.</td></tr>`}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             ` : ""}
           `}
         </div>
@@ -1809,7 +1899,7 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-gold" data-action="open-rules-editor">📜 Editar Reglamento y Avisos</button>
             <button type="button" class="btn btn-gold" data-action="open-discipline-editor">🚨 Configurar Alarmas y Disciplina</button>
-            <button type="button" class="btn btn-primary" data-action="open-add-manual-card">+ Cargar Tarjeta / Sanción</button>
+            <button type="button" class="btn btn-primary" data-action="open-add-manual-card">+ Cargar Tarjeta / Expulsión</button>
             <button type="button" class="btn btn-gold" data-action="generate-round-robin">🔄 Generar Fixture Todos contra Todos</button>
             <button type="button" class="btn btn-primary" data-action="download-standalone-html">⬇️ Descargar index.html Autónomo</button>
             <button type="button" class="btn btn-ghost" data-action="export-json">📤 Exportar JSON</button>
@@ -1824,37 +1914,65 @@
     function openRosterModal(teamId) {
       const team = getTeamDisplay(teamId);
       const pStats = computePlayerStats();
-      const sorted = sortPlayersByJersey(team.players);
+      const sorted = sortPlayersByJersey(team.players || []);
+      const staffList = team.staff || [];
+
+      const renderStatusBadges = (id, showGoals = true) => {
+        const st = pStats[id] || { goals: 0, yellow: 0, red: 0, mvp: 0, status: "ok" };
+        let badges = "";
+        if (st.status === "suspended") badges += `<span class="pill-status pill-suspended">🚨 SUSP.</span> `;
+        else if (st.status === "warning") badges += `<span class="pill-status pill-warning">⚠️ CAPILLA</span> `;
+        if (showGoals && st.goals) badges += `⚽${st.goals} `;
+        if (st.yellow) badges += `🟨${st.yellow} `;
+        if (st.red) badges += `🟥${st.red} `;
+        if (showGoals && st.mvp) badges += `⭐${st.mvp}`;
+        return badges || `<span class="muted">Habilitado</span>`;
+      };
 
       openModal(`🛡️ Plantel: ${esc(team.name)}`, `
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
           <div style="display:flex;align-items:center;gap:10px;">
             ${renderTeamBadge(team, 44)}
-            <div><strong>${esc(team.name)}</strong><div class="muted">${sorted.length} jugadores inscriptos</div></div>
+            <div><strong>${esc(team.name)}</strong><div class="muted">${sorted.length} jugadores • ${staffList.length} cuerpo técnico</div></div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             ${getTeam(team.id) ? `<button type="button" class="btn btn-ghost btn-sm" data-action="download-team-sheet" data-team-id="${team.id}">📄 Descargar Planilla</button>` : ""}
             ${ui.isAdmin && getTeam(team.id) ? `<button type="button" class="btn btn-gold btn-sm" data-action="jump-edit-roster" data-team-id="${team.id}">✏️ Editar en Admin</button>` : ""}
           </div>
         </div>
-        <div class="table-wrap">
+        <div class="table-wrap" style="margin-bottom:${staffList.length ? "14px" : "0"};">
           <table>
             <thead><tr><th class="num-col" style="width:65px;">N°</th><th>Nombre y Apellido</th><th>Estado / Stats</th></tr></thead>
             <tbody>
-              ${sorted.length ? sorted.map(p => {
-                const st = pStats[p.id] || { goals: 0, yellow: 0, red: 0, mvp: 0, status: "ok" };
-                let badges = "";
-                if (st.status === "suspended") badges += `<span class="pill-status pill-suspended">🚨 SUSP.</span> `;
-                else if (st.status === "warning") badges += `<span class="pill-status pill-warning">⚠️ CAPILLA</span> `;
-                if (st.goals) badges += `⚽${st.goals} `;
-                if (st.yellow) badges += `🟨${st.yellow} `;
-                if (st.red) badges += `🟥${st.red} `;
-                if (st.mvp) badges += `⭐${st.mvp}`;
-                return `<tr><td class="num-col"><strong>${formatJerseyDisplay(p.num)}</strong></td><td>${esc(p.name)}</td><td style="font-size:0.78rem;">${badges || `<span class="muted">Habilitado</span>`}</td></tr>`;
-              }).join("") : `<tr><td colspan="3" style="text-align:center;" class="muted">Sin jugadores cargados.</td></tr>`}
+              ${sorted.length ? sorted.map(p => `
+                <tr>
+                  <td class="num-col"><strong>${formatJerseyDisplay(p.num)}</strong></td>
+                  <td>${esc(p.name)}</td>
+                  <td style="font-size:0.78rem;">${renderStatusBadges(p.id, true)}</td>
+                </tr>
+              `).join("") : `<tr><td colspan="3" style="text-align:center;" class="muted">Sin jugadores cargados.</td></tr>`}
             </tbody>
           </table>
         </div>
+        ${staffList.length ? `
+          <div style="margin-top:10px;">
+            <strong style="display:block;font-size:0.84rem;color:#7dd3fc;margin-bottom:6px;">🩺 Cuerpo Técnico / Ayudantes / Médicos</strong>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Cargo</th><th>Nombre y Apellido</th><th>Disciplina</th></tr></thead>
+                <tbody>
+                  ${staffList.map(st => `
+                    <tr>
+                      <td><span class="staff-role-pill">${esc(st.role)}</span></td>
+                      <td><strong>${esc(st.name)}</strong></td>
+                      <td style="font-size:0.78rem;">${renderStatusBadges(st.id, false)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ` : ""}
       `);
     }
 
@@ -1863,6 +1981,7 @@
       if (!team) return;
       const pStats = computePlayerStats();
       const sorted = sortPlayersByJersey(team.players);
+      const staffList = team.staff || [];
       const tLogo = state.tournament.logoUrl || state.cover.imageUrl || "";
       const teamLogoHtml = team.logoUrl
         ? `<img src="${team.logoUrl}" alt="${esc(team.name)}" style="width:72px;height:72px;border-radius:14px;object-fit:cover;border:2px solid #0f172a;" />`
@@ -1882,6 +2001,36 @@
           </tr>
         `;
       }).join("") : `<tr><td colspan="6" style="text-align:center;padding:18px;color:#64748b;">Sin jugadores cargados en este plantel.</td></tr>`;
+
+      const staffSectionHtml = staffList.length ? `
+        <h3 style="margin:18px 0 6px;font-size:15px;">Cuerpo Técnico, Ayudantes y Médicos</h3>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:180px;">Cargo</th>
+              <th>Nombre y Apellido</th>
+              <th style="width:82px;">🟨 / 🟥</th>
+              <th style="width:115px;">Estado</th>
+              <th style="width:150px;">Firma</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${staffList.map(s => {
+              const st = pStats[s.id] || { yellow: 0, red: 0, status: "ok" };
+              const estado = st.status === "suspended" ? "SUSPENDIDO" : st.status === "warning" ? "EN CAPILLA" : "HABILITADO";
+              return `
+                <tr>
+                  <td style="font-weight:700;">${esc(s.role)}</td>
+                  <td style="font-weight:700;">${esc(s.name)}</td>
+                  <td style="text-align:center;">${st.yellow || 0} / ${st.red || 0}</td>
+                  <td style="text-align:center;font-weight:700;color:${st.status === "suspended" ? "#b91c1c" : "#065f46"};">${estado}</td>
+                  <td></td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      ` : "";
 
       const docHtml = `<!DOCTYPE html>
 <html lang="es">
@@ -1913,7 +2062,7 @@
       <div>
         <h1>${esc(team.name)} (${esc(team.short)})</h1>
         <div class="sub"><strong>${esc(state.tournament.name)}</strong> • ${esc(state.tournament.subtitle)}</div>
-        <div class="sub">Total jugadores inscriptos: <strong>${sorted.length}</strong></div>
+        <div class="sub">Total jugadores inscriptos: <strong>${sorted.length}</strong> • Cuerpo Técnico: <strong>${staffList.length}</strong></div>
       </div>
     </div>
     ${tLogo ? `<img src="${tLogo}" alt="Torneo" style="width:58px;height:58px;border-radius:12px;object-fit:cover;" />` : ""}
@@ -1931,6 +2080,7 @@
     </thead>
     <tbody>${rowsHtml}</tbody>
   </table>
+  ${staffSectionHtml}
   <div class="footer-sign">
     <div class="sign-box">Firma Delegado / Capitán (${esc(team.short)})</div>
     <div class="sign-box">Firma Árbitro / Mesa de Control</div>
@@ -2160,7 +2310,7 @@
           let shortCode = words.length >= 2 ? words.slice(0, 3).map(w => w[0]).join("").toUpperCase() : cleanTeamName.slice(0, 3).toUpperCase();
           if (shortCode.length < 2) shortCode = (cleanTeamName + "EQ").slice(0, 3).toUpperCase();
           const color = TEAM_COLOR_PALETTE[state.teams.length % TEAM_COLOR_PALETTE.length];
-          team = { id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), name: cleanTeamName, short: shortCode, color, logoUrl: "", players: [] };
+          team = { id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), name: cleanTeamName, short: shortCode, color, logoUrl: "", players: [], staff: [] };
           state.teams.push(team);
           createdTeams++;
         }
@@ -2241,7 +2391,7 @@
               <div class="form-group"><label>Umbral Alarma Amarilla (En Capilla)</label><input type="number" class="input" name="yellowWarnLimit" min="1" max="10" value="${cfg.yellowWarnLimit}" required /></div>
               <div class="form-group"><label>Límite Amarillas para Suspensión</label><input type="number" class="input" name="yellowSuspendLimit" min="1" max="15" value="${cfg.yellowSuspendLimit}" required /></div>
               <div class="form-group"><label>Fechas Suspensión por Amarillas</label><input type="number" class="input" name="yellowSuspendMatches" min="1" max="10" value="${cfg.yellowSuspendMatches}" /></div>
-              <div class="form-group"><label>Fechas Suspensión por Roja</label><input type="number" class="input" name="redSuspendMatches" min="1" max="10" value="${cfg.redSuspendMatches}" /></div>
+              <div class="form-group"><label>Fechas Suspensión por Roja / Expulsión</label><input type="number" class="input" name="redSuspendMatches" min="1" max="10" value="${cfg.redSuspendMatches}" /></div>
             </div>
             <div class="form-group"><label>Animación de Alarma Visual</label><select class="select" name="pulseAlarm"><option value="true" ${cfg.pulseAlarm ? "selected" : ""}>Activada (Pulso visual en alertas)</option><option value="false" ${!cfg.pulseAlarm ? "selected" : ""}>Desactivada (Estática)</option></select></div>
             <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;"><button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button><button type="submit" class="btn btn-primary">Guardar Reglas</button></div>
@@ -2273,13 +2423,20 @@
 
     function openAddManualCardModal() {
       if (!ui.isAdmin) return;
-      if (!state.teams.some(t => t.players.length > 0)) { showToast("⚠️ Primero creá equipos y jugadores en Admin"); return; }
-      const playerOptions = state.teams.map(t => `<optgroup label="${esc(t.name)}">${sortPlayersByJersey(t.players).map(p => `<option value="${t.id}::${p.id}">${formatJerseyDisplay(p.num)} ${esc(p.name)}</option>`).join("")}</optgroup>`).join("");
-      openModal("🟨🟥 Cargar Tarjeta / Sanción Directa", `
+      if (!state.teams.some(t => (t.players || []).length > 0 || (t.staff || []).length > 0)) {
+        showToast("⚠️ Primero creá equipos, jugadores o cuerpo técnico en Admin");
+        return;
+      }
+      const playerOptions = state.teams.map(t => {
+        const playersHtml = sortPlayersByJersey(t.players || []).map(p => `<option value="${t.id}::${p.id}">${formatJerseyDisplay(p.num)} ${esc(p.name)}</option>`).join("");
+        const staffHtml = (t.staff || []).map(st => `<option value="${t.id}::${st.id}">[${esc(st.role)}] ${esc(st.name)}</option>`).join("");
+        return `<optgroup label="${esc(t.name)}">${playersHtml}${staffHtml}</optgroup>`;
+      }).join("");
+      openModal("🟨🟥 Cargar Tarjeta / Expulsión Directa", `
         <form id="manualCardForm">
-          <div class="form-group"><label>Jugador</label><select class="select" name="teamPlayer" required>${playerOptions}</select></div>
-          <div class="form-group"><label>Tipo de Tarjeta</label><select class="select" name="type"><option value="yellow">🟨 Tarjeta Amarilla</option><option value="red">🟥 Tarjeta Roja</option></select></div>
-          <div class="form-group"><label>Observación / Motivo</label><input class="input" name="note" placeholder="Ej: Acumulación / Informe arbitral" /></div>
+          <div class="form-group"><label>Jugador o Cuerpo Técnico</label><select class="select" name="teamPlayer" required>${playerOptions}</select></div>
+          <div class="form-group"><label>Tipo de Tarjeta / Sanción</label><select class="select" name="type"><option value="yellow">🟨 Tarjeta Amarilla</option><option value="red">🟥 Tarjeta Roja / Expulsión</option></select></div>
+          <div class="form-group"><label>Observación / Motivo</label><input class="input" name="note" placeholder="Ej: Expulsión DT / Acumulación / Informe arbitral" /></div>
           <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;"><button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button><button type="submit" class="btn btn-primary">Registrar</button></div>
         </form>
       `);
@@ -2290,7 +2447,7 @@
             e.preventDefault();
             const fd = new FormData(form), [teamId, playerId] = String(fd.get("teamPlayer")).split("::");
             state.manualCards.push({ id: "mc_" + Date.now(), teamId, playerId, type: fd.get("type"), note: fd.get("note") || "" });
-            closeModal(); saveState(); showToast("✅ Tarjeta registrada en disciplina");
+            closeModal(); saveState(); showToast("✅ Tarjeta / expulsión registrada en disciplina");
           };
         }
       }, 30);
@@ -2307,21 +2464,21 @@
       }
       if (!targetCard) return;
       const fp = findPlayer(targetCard.playerId);
-      const playerLabel = fp ? `${formatJerseyDisplay(fp.player.num)} ${fp.player.name} (${fp.team.name})` : "Jugador";
+      const playerLabel = fp ? `${formatPersonLabel(fp.player)} (${fp.team.name})` : "Integrante";
 
       openModal("✏️ Editar Registro Disciplinario", `
         <form id="editCardEventForm">
-          <p class="muted" style="margin-bottom:10px;">Jugador: <strong>${esc(playerLabel)}</strong></p>
+          <p class="muted" style="margin-bottom:10px;">Integrante: <strong>${esc(playerLabel)}</strong></p>
           <div class="form-group">
-            <label>Tipo de Tarjeta</label>
+            <label>Tipo de Tarjeta / Sanción</label>
             <select class="select" name="type">
               <option value="yellow" ${targetCard.type === "yellow" ? "selected" : ""}>🟨 Tarjeta Amarilla</option>
-              <option value="red" ${targetCard.type === "red" ? "selected" : ""}>🟥 Tarjeta Roja</option>
+              <option value="red" ${targetCard.type === "red" ? "selected" : ""}>🟥 Tarjeta Roja / Expulsión</option>
             </select>
           </div>
           <div class="form-group">
             <label>Observación / Minuto / Motivo</label>
-            <input class="input" name="note" value="${esc(targetCard.note || "")}" placeholder="Ej: Min 34' / Informe arbitral" />
+            <input class="input" name="note" value="${esc(targetCard.note || "")}" placeholder="Ej: Min 34' / Expulsión banco / Informe arbitral" />
           </div>
           <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
             <button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button>
@@ -2360,7 +2517,15 @@
 
       function renderEditorContent() {
         const home = getTeamDisplay(match.homeId), away = getTeamDisplay(match.awayId);
-        const bothPlayers = [...home.players.map(p => ({ ...p, team: home })), ...(away.id !== home.id ? away.players.map(p => ({ ...p, team: away })) : [])];
+        const bothPlayers = [
+          ...(home.players || []).map(p => ({ ...p, team: home, isStaff: false })),
+          ...(away.id !== home.id ? (away.players || []).map(p => ({ ...p, team: away, isStaff: false })) : [])
+        ];
+        const bothPeopleForCards = [
+          ...bothPlayers,
+          ...(home.staff || []).map(st => ({ id: st.id, num: "", name: st.name, role: st.role, team: home, isStaff: true })),
+          ...(away.id !== home.id ? (away.staff || []).map(st => ({ id: st.id, num: "", name: st.name, role: st.role, team: away, isStaff: true })) : [])
+        ];
         openModal(isNew ? "+ Nuevo Partido" : `✏️ Editar Partido (Fecha ${match.round})`, `
           <form id="matchEditorForm">
             <div class="grid-2">
@@ -2383,9 +2548,9 @@
             </div>
             <div class="form-group"><label>⭐ Jugador del Partido (MVP)</label><select class="select" name="mvpPlayerId"><option value="">-- Sin asignar --</option>${bothPlayers.map(p => `<option value="${p.id}" ${match.mvpPlayerId === p.id ? "selected" : ""}>[${esc(p.team.short)}] ${formatJerseyDisplay(p.num)} ${esc(p.name)}</option>`).join("")}</select></div>
             <div style="background:var(--bg-elev);border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:12px;">
-              <strong style="font-size:0.84rem;display:block;margin-bottom:8px;">🟨🟥 Tarjetas del Partido</strong>
-              ${bothPlayers.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"><select class="select" id="newCardPlayer" style="flex:1 1 180px;">${bothPlayers.map(p => `<option value="${p.team.id}::${p.id}">[${esc(p.team.short)}] ${formatJerseyDisplay(p.num)} ${esc(p.name)}</option>`).join("")}</select><select class="select" id="newCardType" style="width:120px;"><option value="yellow">🟨 Amarilla</option><option value="red">🟥 Roja</option></select><button type="button" class="btn btn-gold btn-sm" id="addMatchCardBtn">+ Añadir</button></div>` : `<p class="muted" style="margin-bottom:6px;">Cargá jugadores en los planteles para asignar tarjetas o MVP.</p>`}
-              ${match.cards.length ? match.cards.map((c, idx) => { const fp = findPlayer(c.playerId); return `<div class="alarm-item"><span>${c.type === "red" ? "🟥" : "🟨"} ${fp ? `${formatJerseyDisplay(fp.player.num)} ${esc(fp.player.name)} (${esc(fp.team.short)})` : "Jugador"}</span><button type="button" class="btn btn-danger btn-sm" data-remove-card-idx="${idx}">✕</button></div>`; }).join("") : `<span class="muted">Sin tarjetas en este partido.</span>`}
+              <strong style="font-size:0.84rem;display:block;margin-bottom:8px;">🟨🟥 Tarjetas / Expulsiones (Jugadores y Cuerpo Técnico)</strong>
+              ${bothPeopleForCards.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"><select class="select" id="newCardPlayer" style="flex:1 1 180px;">${bothPeopleForCards.map(p => `<option value="${p.team.id}::${p.id}">[${esc(p.team.short)}] ${esc(formatPersonLabel(p))}</option>`).join("")}</select><select class="select" id="newCardType" style="width:140px;"><option value="yellow">🟨 Amarilla</option><option value="red">🟥 Roja / Exp.</option></select><button type="button" class="btn btn-gold btn-sm" id="addMatchCardBtn">+ Añadir</button></div>` : `<p class="muted" style="margin-bottom:6px;">Cargá jugadores o cuerpo técnico en los planteles para asignar tarjetas.</p>`}
+              ${match.cards.length ? match.cards.map((c, idx) => { const fp = findPlayer(c.playerId); return `<div class="alarm-item"><span>${c.type === "red" ? "🟥" : "🟨"} ${fp ? `${esc(formatPersonLabel(fp.player))} (${esc(fp.team.short)})` : "Integrante"}</span><button type="button" class="btn btn-danger btn-sm" data-remove-card-idx="${idx}">✕</button></div>`; }).join("") : `<span class="muted">Sin tarjetas en este partido.</span>`}
             </div>
             <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;">
               ${!isNew ? `<button type="button" class="btn btn-danger btn-sm" id="deleteMatchBtn">🗑️ Eliminar Partido</button>` : `<span></span>`}
@@ -2602,6 +2767,21 @@
         };
       }
 
+      const addStaffForm = document.getElementById("addStaffForm");
+      if (addStaffForm) {
+        addStaffForm.onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(addStaffForm), team = getTeam(ui.adminTeamId);
+          if (!team) return;
+          if (!Array.isArray(team.staff)) team.staff = [];
+          const roleVal = String(fd.get("role") || "Director Técnico (DT)").trim();
+          const nameVal = String(fd.get("name") || "").trim();
+          if (!nameVal) return;
+          team.staff.push({ id: "st_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5), role: roleVal, name: nameVal });
+          saveState(); showToast(`✅ ${roleVal} agregado al equipo`);
+        };
+      }
+
       const excelInput = document.getElementById("excelImportInput");
       if (excelInput) {
         excelInput.onchange = (e) => {
@@ -2757,7 +2937,7 @@
           document.getElementById("teamForm").onsubmit = (ev) => {
             ev.preventDefault();
             const fd = new FormData(ev.target), id = "t_" + Date.now();
-            state.teams.push({ id, name: fd.get("name"), short: (fd.get("short") || "EQP").toUpperCase(), color: fd.get("color"), logoUrl: newTeamLogo, players: [] });
+            state.teams.push({ id, name: fd.get("name"), short: (fd.get("short") || "EQP").toUpperCase(), color: fd.get("color"), logoUrl: newTeamLogo, players: [], staff: [] });
             ui.adminTeamId = id; closeModal(); saveState(); showToast("✅ Equipo creado");
           };
         }, 30);
@@ -2853,6 +3033,39 @@
         if (!team) return;
         team.players = team.players.filter(p => p.id !== target.dataset.playerId);
         saveState();
+      } else if (action === "edit-staff") {
+        if (!ui.isAdmin) return;
+        const team = getTeam(target.dataset.teamId);
+        if (!team || !Array.isArray(team.staff)) return;
+        const st = team.staff.find(s => s.id === target.dataset.staffId);
+        if (!st) return;
+        openModal("✏️ Editar Cuerpo Técnico", `
+          <form id="editStaffForm">
+            <div class="form-group">
+              <label>Cargo / Función</label>
+              <select class="select" name="role">
+                ${STAFF_ROLES.map(r => `<option value="${esc(r)}" ${st.role === r ? "selected" : ""}>${esc(r)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-group"><label>Nombre y Apellido</label><input class="input" name="name" value="${esc(st.name)}" required /></div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Guardar</button>
+          </form>
+        `);
+        setTimeout(() => {
+          document.getElementById("editStaffForm").onsubmit = (ev) => {
+            ev.preventDefault();
+            const fd = new FormData(ev.target);
+            st.role = fd.get("role") || st.role;
+            st.name = (fd.get("name") || "").trim() || st.name;
+            closeModal(); saveState(); showToast("✅ Cuerpo técnico actualizado");
+          };
+        }, 30);
+      } else if (action === "delete-staff") {
+        if (!ui.isAdmin) return;
+        const team = getTeam(target.dataset.teamId);
+        if (!team || !Array.isArray(team.staff)) return;
+        team.staff = team.staff.filter(s => s.id !== target.dataset.staffId);
+        saveState(); showToast("🗑️ Integrante de cuerpo técnico eliminado");
       } else if (action === "generate-round-robin") {
         if (!ui.isAdmin) return;
         if (state.teams.length < 2) { showToast("⚠️ Agregá al menos 2 equipos para generar cruces"); return; }
@@ -2915,21 +3128,10 @@
         showToast("⚡ Cruces de Cuartos cargados con los primeros 8");
       } else if (action === "advance-playoff-winners") {
         if (!ui.isAdmin) return;
-        const resolveWinner = (m) => {
-          if (!m || m.status !== "finalizado" || !m.homeId || !m.awayId) return "";
-          const hg = Number(m.homeGoals) || 0, ag = Number(m.awayGoals) || 0;
-          if (hg > ag) return m.homeId;
-          if (ag > hg) return m.awayId;
-          if (m.homePen !== "" && m.awayPen !== "" && m.homePen !== undefined && m.awayPen !== undefined) {
-            if (Number(m.homePen) > Number(m.awayPen)) return m.homeId;
-            if (Number(m.awayPen) > Number(m.homePen)) return m.awayId;
-          }
-          return "";
-        };
         const qf = state.playoffs.qf, sf = state.playoffs.sf, fin = state.playoffs.final;
-        if (sf[0]) { sf[0].homeId = resolveWinner(qf[0]) || sf[0].homeId; sf[0].awayId = resolveWinner(qf[1]) || sf[0].awayId; }
-        if (sf[1]) { sf[1].homeId = resolveWinner(qf[2]) || sf[1].homeId; sf[1].awayId = resolveWinner(qf[3]) || sf[1].awayId; }
-        if (fin[0]) { fin[0].homeId = resolveWinner(sf[0]) || fin[0].homeId; fin[0].awayId = resolveWinner(sf[1]) || fin[0].awayId; }
+        if (sf[0]) { sf[0].homeId = getPlayoffWinnerId(qf[0]) || sf[0].homeId; sf[0].awayId = getPlayoffWinnerId(qf[1]) || sf[0].awayId; }
+        if (sf[1]) { sf[1].homeId = getPlayoffWinnerId(qf[2]) || sf[1].homeId; sf[1].awayId = getPlayoffWinnerId(qf[3]) || sf[1].awayId; }
+        if (fin[0]) { fin[0].homeId = getPlayoffWinnerId(sf[0]) || fin[0].homeId; fin[0].awayId = getPlayoffWinnerId(sf[1]) || fin[0].awayId; }
         saveState();
         showToast("⏭️ Ganadores avanzados a la siguiente fase");
       } else if (action === "edit-playoff-match") {
@@ -2969,9 +3171,12 @@
               <div class="form-group"><label>Goles Equipo 1</label><input type="number" class="input" name="homeGoals" min="0" value="${item.homeGoals}" /></div>
               <div class="form-group"><label>Goles Equipo 2</label><input type="number" class="input" name="awayGoals" min="0" value="${item.awayGoals}" /></div>
             </div>
-            <div class="grid-2">
-              <div class="form-group"><label>🎯 Penales Equipo 1 (si empata)</label><input type="number" class="input" name="homePen" min="0" placeholder="-" value="${item.homePen !== undefined && item.homePen !== null ? esc(item.homePen) : ""}" /></div>
-              <div class="form-group"><label>🎯 Penales Equipo 2 (si empata)</label><input type="number" class="input" name="awayPen" min="0" placeholder="-" value="${item.awayPen !== undefined && item.awayPen !== null ? esc(item.awayPen) : ""}" /></div>
+            <div style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.45);border-radius:12px;padding:10px;margin-bottom:10px;">
+              <strong style="display:block;font-size:0.82rem;color:#fcd34d;margin-bottom:6px;">🎯 Definición por Penales (en caso de empate)</strong>
+              <div class="grid-2" style="margin-bottom:0;">
+                <div class="form-group" style="margin-bottom:0;"><label>Penales Equipo 1</label><input type="number" class="input" name="homePen" min="0" placeholder="-" value="${item.homePen !== undefined && item.homePen !== null ? esc(item.homePen) : ""}" /></div>
+                <div class="form-group" style="margin-bottom:0;"><label>Penales Equipo 2</label><input type="number" class="input" name="awayPen" min="0" placeholder="-" value="${item.awayPen !== undefined && item.awayPen !== null ? esc(item.awayPen) : ""}" /></div>
+              </div>
             </div>
             <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
               <button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button>
@@ -3101,12 +3306,10 @@
         const ctx = canvas.getContext("2d");
 
         const renderFlyerWithWatermark = (wmImg) => {
-          // Fondo degradado
           const grad = ctx.createLinearGradient(0, 0, 0, 1080);
           grad.addColorStop(0, "#0f172a"); grad.addColorStop(0.5, "#070b14"); grad.addColorStop(1, "#022c22");
           ctx.fillStyle = grad; ctx.fillRect(0, 0, 1080, 1080);
 
-          // Marca de agua sutil superpuesta detrás de los resultados
           if (wmImg) {
             ctx.save();
             ctx.globalAlpha = 0.14;
@@ -3118,19 +3321,16 @@
             ctx.restore();
           }
 
-          // Marco decorativo
           ctx.strokeStyle = "rgba(16, 185, 129, 0.35)";
           ctx.lineWidth = 6;
           ctx.strokeRect(36, 36, 1008, 1008);
 
-          // Encabezado del torneo y fecha
           ctx.fillStyle = "#10b981"; ctx.font = "900 42px sans-serif"; ctx.textAlign = "center";
           ctx.fillText((state.tournament.name || "COPA 1928").toUpperCase(), 540, 130);
           ctx.fillStyle = "#94a3b8"; ctx.font = "700 26px sans-serif";
           const sched = formatMatchSchedule(m);
           ctx.fillText(`FECHA ${m.round}${sched ? " • " + sched : ""}`, 540, 185);
 
-          // Helper para dibujar caja redondeada
           const drawRoundRect = (x, y, w, h, r, fill, stroke) => {
             ctx.beginPath();
             ctx.moveTo(x + r, y);
@@ -3147,7 +3347,6 @@
             if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 4; ctx.stroke(); }
           };
 
-          // Helper para ajustar texto del nombre de equipo al ancho de su columna
           const drawTeamName = (text, cx, y, maxW) => {
             let fontSize = 38;
             ctx.font = `900 ${fontSize}px sans-serif`;
@@ -3159,20 +3358,16 @@
             ctx.fillText(text, cx, y);
           };
 
-          // Tarjetas semitransparentes por columna (dejan lucir la marca de agua detrás)
           drawRoundRect(75, 260, 415, 430, 24, "rgba(19, 29, 51, 0.72)", "rgba(37, 52, 86, 0.88)");
           drawRoundRect(590, 260, 415, 430, 24, "rgba(19, 29, 51, 0.72)", "rgba(37, 52, 86, 0.88)");
 
-          // VS en el centro
           ctx.fillStyle = "#94a3b8";
           ctx.font = "900 32px sans-serif";
           ctx.fillText("VS", 540, 485);
 
-          // Nombres de equipos arriba en cada columna
           drawTeamName(h.name.toUpperCase(), 282, 345, 375);
           drawTeamName(a.name.toUpperCase(), 797, 345, 375);
 
-          // Recuadro del marcador debajo de cada equipo
           drawRoundRect(162, 390, 240, 175, 20, "rgba(9, 14, 26, 0.78)", "#10b981");
           drawRoundRect(677, 390, 240, 175, 20, "rgba(9, 14, 26, 0.78)", "#10b981");
 
@@ -3181,7 +3376,6 @@
           ctx.fillText(String(m.homeGoals ?? 0), 282, 518);
           ctx.fillText(String(m.awayGoals ?? 0), 797, 518);
 
-          // Goleadores debajo del recuadro de cada equipo
           const getTeamScorerLines = (tid) => {
             const map = new Map();
             (m.goals || []).forEach(g => {
@@ -3201,7 +3395,6 @@
           hGoalsLines.slice(0, 3).forEach((line, idx) => ctx.fillText(line, 282, 608 + idx * 26));
           aGoalsLines.slice(0, 3).forEach((line, idx) => ctx.fillText(line, 797, 608 + idx * 26));
 
-          // MVP abajo
           const mvpInfo = m.mvpPlayerId ? findPlayer(m.mvpPlayerId) : null;
           if (mvpInfo) {
             drawRoundRect(180, 745, 720, 76, 18, "rgba(245, 158, 11, 0.18)", "rgba(245, 158, 11, 0.65)");
@@ -3328,6 +3521,16 @@
         pl.num = (rawVal !== "" && Number(rawVal) > 0) ? Math.min(99, Math.max(1, Math.floor(Number(rawVal)))) : "";
         saveState();
         showToast("Dorsal actualizado");
+      }
+      else if (action === "inline-staff-role") {
+        if (!ui.isAdmin) return;
+        const team = getTeam(target.dataset.teamId);
+        if (!team || !Array.isArray(team.staff)) return;
+        const st = team.staff.find(s => s.id === target.dataset.staffId);
+        if (!st) return;
+        st.role = target.value;
+        saveState();
+        showToast("Cargo de cuerpo técnico actualizado");
       }
     });
 
