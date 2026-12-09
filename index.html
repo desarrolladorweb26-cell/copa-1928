@@ -303,6 +303,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 
   <script>
     const FIREBASE_CONFIG = {
@@ -461,6 +463,7 @@
         },
         manualCards: [], playerStatusOverrides: {}, teams: [], matches: [],
         roundMvps: {},
+        qrCheckins: {},
         playoffs: {
           qf: [
             { id: "qf1", label: "Cuartos 1 (1° vs 8°)", homeId: "", awayId: "", homeGoals: 0, awayGoals: 0, homePen: "", awayPen: "", status: "programado", date: "" },
@@ -493,6 +496,7 @@
         manualCards: Array.isArray(raw.manualCards) ? raw.manualCards : [],
         playerStatusOverrides: (raw.playerStatusOverrides && typeof raw.playerStatusOverrides === "object") ? raw.playerStatusOverrides : {},
         roundMvps: (raw.roundMvps && typeof raw.roundMvps === "object") ? raw.roundMvps : {},
+        qrCheckins: (raw.qrCheckins && typeof raw.qrCheckins === "object") ? raw.qrCheckins : {},
         playoffs: {
           qf: Array.isArray(rawPlayoffs.qf) && rawPlayoffs.qf.length === 4 ? rawPlayoffs.qf : def.playoffs.qf,
           sf: Array.isArray(rawPlayoffs.sf) && rawPlayoffs.sf.length === 2 ? rawPlayoffs.sf : def.playoffs.sf,
@@ -556,6 +560,10 @@
     let db = null;
     let firestoreUnsub = null;
     let isApplyingRemote = false;
+    let qrScannerStream = null;
+    let qrScannerRaf = null;
+    let qrLastScannedToken = "";
+    let qrLastScanTimestamp = 0;
 
     function getPayloadSizeKb() {
       try {
@@ -566,8 +574,11 @@
     }
 
     function isAppInstalledStandalone() {
-      try { return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; }
-      catch (e) { return false; }
+      try {
+        return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      } catch (e) {
+        return false;
+      }
     }
 
     function detectPlatform() {
@@ -645,7 +656,9 @@
     async function initFirebaseSync() {
       const cfg = getFirebaseConfig();
       if (!cfg.apiKey || !cfg.projectId || typeof firebase === "undefined") {
-        ui.cloudConnected = false; updateSyncIndicator(); return;
+        ui.cloudConnected = false;
+        updateSyncIndicator();
+        return;
       }
       try {
         if (firestoreUnsub) { firestoreUnsub(); firestoreUnsub = null; }
@@ -668,7 +681,9 @@
         await fetchServerSnapshot(docRef, false);
 
         firestoreUnsub = docRef.onSnapshot((snap) => {
-          ui.cloudConnected = true; ui.cloudError = ""; updateSyncIndicator();
+          ui.cloudConnected = true;
+          ui.cloudError = "";
+          updateSyncIndicator();
           if (snap.metadata && snap.metadata.hasPendingWrites) return;
           if (snap.exists) {
             const remoteData = snap.data();
@@ -739,6 +754,378 @@
         updateSyncIndicator();
         if (ui.isAdmin) renderAll();
         showToast("⚠️ Error nube: " + ui.cloudError);
+      });
+    }
+
+    function getTodayDateKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function buildPersonQrToken(teamId, personId) {
+      return `COPA1928|${teamId}|${personId}`;
+    }
+
+    function parsePersonQrToken(rawText) {
+      const clean = String(rawText || "").trim();
+      if (!clean) return null;
+      const parts = clean.split("|");
+      if (parts.length >= 3 && parts[0] === "COPA1928") {
+        return { teamId: parts[1], personId: parts[2] };
+      }
+      const found = findPlayer(clean);
+      if (found) return { teamId: found.team.id, personId: found.player.id };
+      return null;
+    }
+
+    function stopQrScanner() {
+      if (qrScannerRaf) {
+        cancelAnimationFrame(qrScannerRaf);
+        qrScannerRaf = null;
+      }
+      if (qrScannerStream) {
+        try {
+          qrScannerStream.getTracks().forEach(t => t.stop());
+        } catch (e) {}
+        qrScannerStream = null;
+      }
+    }
+
+    function openPersonQrModal(teamId, personId) {
+      const team = getTeamDisplay(teamId);
+      const found = findPlayer(personId);
+      if (!found) { showToast("⚠️ Integrante no encontrado"); return; }
+      const token = buildPersonQrToken(team.id, found.player.id);
+      const todayKey = getTodayDateKey();
+      const todayCheckin = state.qrCheckins && state.qrCheckins[todayKey] && state.qrCheckins[todayKey][found.player.id];
+      const roleOrNum = found.isStaff
+        ? (found.player.role || "Cuerpo Técnico")
+        : `Camiseta ${formatJerseyDisplay(found.player.num)}`;
+
+      openModal("🎟️ Credencial QR de Ingreso", `
+        <div style="text-align:center;">
+          <div style="display:inline-flex;align-items:center;gap:10px;margin-bottom:10px;">
+            ${renderTeamBadge(team, 40)}
+            <div style="text-align:left;">
+              <strong style="font-size:1rem;display:block;">${esc(found.player.name)}</strong>
+              <span class="muted">${esc(team.name)} • ${esc(roleOrNum)}</span>
+            </div>
+          </div>
+          <div id="personQrCanvasWrap" style="background:#ffffff;padding:16px;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;margin:8px auto 12px;min-width:220px;min-height:220px;box-shadow:0 10px 25px rgba(0,0,0,0.4);"></div>
+          <div style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;">
+            Pase personal e intransferible • Válido para <strong>1 ingreso por día</strong> (sábados de torneo).
+          </div>
+          ${todayCheckin ? `
+            <div style="background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.5);color:#fcd34d;padding:8px 12px;border-radius:10px;font-size:0.8rem;margin-bottom:12px;">
+              ✅ Ya utilizado hoy (${esc(todayKey)}) a las <strong>${esc(todayCheckin.time)} hs</strong>
+            </div>
+          ` : `
+            <div style="background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);color:#6ee7b7;padding:8px 12px;border-radius:10px;font-size:0.8rem;margin-bottom:12px;">
+              🟢 Pase disponible para ingresar hoy (${esc(todayKey)})
+            </div>
+          `}
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="downloadPersonQrBtn">⬇️ Descargar Credencial PNG</button>
+            <button type="button" class="btn btn-ghost" data-action="close-modal">Cerrar</button>
+          </div>
+        </div>
+      `);
+
+      setTimeout(() => {
+        const wrap = document.getElementById("personQrCanvasWrap");
+        if (!wrap) return;
+        wrap.innerHTML = "";
+        if (typeof QRCode !== "undefined") {
+          new QRCode(wrap, {
+            text: token,
+            width: 200,
+            height: 200,
+            colorDark: "#070b14",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+          });
+        } else {
+          wrap.innerHTML = `<div style="color:#070b14;font-weight:800;font-size:0.8rem;padding:12px;">Código: ${esc(token)}</div>`;
+        }
+
+        const dlBtn = document.getElementById("downloadPersonQrBtn");
+        if (dlBtn) {
+          dlBtn.onclick = () => {
+            const qrCanvas = wrap.querySelector("canvas");
+            const qrImg = wrap.querySelector("img");
+            const sourceEl = qrCanvas || qrImg;
+            if (!sourceEl) { showToast("⚠️ No se pudo generar la imagen"); return; }
+
+            const card = document.createElement("canvas");
+            card.width = 640;
+            card.height = 840;
+            const ctx = card.getContext("2d");
+
+            const grad = ctx.createLinearGradient(0, 0, 0, 840);
+            grad.addColorStop(0, "#0f172a");
+            grad.addColorStop(1, "#022c22");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 640, 840);
+
+            ctx.strokeStyle = "#10b981";
+            ctx.lineWidth = 6;
+            ctx.strokeRect(24, 24, 592, 792);
+
+            ctx.fillStyle = "#10b981";
+            ctx.font = "900 30px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText((state.tournament.name || "COPA 1928").toUpperCase(), 320, 82);
+
+            ctx.fillStyle = "#94a3b8";
+            ctx.font = "700 20px sans-serif";
+            ctx.fillText("CREDENCIAL OFICIAL DE INGRESO", 320, 118);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.roundRect(140, 155, 360, 360, 24);
+            ctx.fill();
+            ctx.drawImage(sourceEl, 165, 180, 310, 310);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "900 32px sans-serif";
+            ctx.fillText(found.player.name.toUpperCase(), 320, 580);
+
+            ctx.fillStyle = "#6ee7b7";
+            ctx.font = "800 24px sans-serif";
+            ctx.fillText(`${team.name} • ${roleOrNum}`, 320, 622);
+
+            ctx.fillStyle = "#cbd5e1";
+            ctx.font = "600 18px sans-serif";
+            ctx.fillText("Válido para 1 ingreso gratuito por día de partido", 320, 690);
+            ctx.fillStyle = "#64748b";
+            ctx.font = "600 15px sans-serif";
+            ctx.fillText(`ID: ${found.player.id}`, 320, 730);
+
+            const a = document.createElement("a");
+            const slug = found.player.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "jugador";
+            a.download = `qr-ingreso-${slug}.png`;
+            a.href = card.toDataURL("image/png");
+            a.click();
+            showToast("⬇️ Credencial QR descargada");
+          };
+        }
+      }, 30);
+    }
+
+    function processQrCheckinScan(rawToken) {
+      const parsed = parsePersonQrToken(rawToken);
+      const resultBox = document.getElementById("qrScanResultBox");
+      if (!parsed) {
+        if (resultBox) {
+          resultBox.innerHTML = `
+            <div style="background:rgba(239,68,68,0.18);border:1px solid #ef4444;border-radius:12px;padding:12px;color:#fca5a5;">
+              <strong>❌ CÓDIGO QR INVÁLIDO</strong>
+              <div style="font-size:0.8rem;margin-top:4px;">Este código no pertenece a ningún jugador o cuerpo técnico del torneo.</div>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      const found = findPlayer(parsed.personId);
+      if (!found) {
+        if (resultBox) {
+          resultBox.innerHTML = `
+            <div style="background:rgba(239,68,68,0.18);border:1px solid #ef4444;border-radius:12px;padding:12px;color:#fca5a5;">
+              <strong>❌ JUGADOR NO ENCONTRADO</strong>
+              <div style="font-size:0.8rem;margin-top:4px;">El integrante fue dado de baja o no figura en los planteles actuales.</div>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      const todayKey = getTodayDateKey();
+      if (!state.qrCheckins || typeof state.qrCheckins !== "object") state.qrCheckins = {};
+      if (!state.qrCheckins[todayKey]) state.qrCheckins[todayKey] = {};
+
+      const existing = state.qrCheckins[todayKey][found.player.id];
+      const roleOrNum = found.isStaff
+        ? (found.player.role || "Cuerpo Técnico")
+        : `Camiseta ${formatJerseyDisplay(found.player.num)}`;
+
+      if (existing) {
+        if (resultBox) {
+          resultBox.innerHTML = `
+            <div style="background:rgba(239,68,68,0.22);border:2px solid #ef4444;border-radius:12px;padding:14px;color:#fecaca;">
+              <div style="font-size:1.05rem;font-weight:900;color:#fca5a5;">⛔ ACCESO DENEGADO — YA INGRESÓ HOY</div>
+              <div style="font-size:0.92rem;font-weight:800;margin-top:6px;">${esc(found.player.name)} (${esc(found.team.name)})</div>
+              <div style="font-size:0.8rem;margin-top:4px;">Este QR ya fue utilizado el día <strong>${esc(todayKey)}</strong> a las <strong>${esc(existing.time)} hs</strong>. Solo se permite 1 ingreso por día.</div>
+            </div>
+          `;
+        }
+        showToast("⛔ Este QR ya ingresó hoy");
+        return;
+      }
+
+      const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      state.qrCheckins[todayKey][found.player.id] = {
+        time: timeStr,
+        name: found.player.name,
+        teamName: found.team.name,
+        roleOrNum
+      };
+      saveState();
+
+      if (resultBox) {
+        resultBox.innerHTML = `
+          <div style="background:rgba(16,185,129,0.22);border:2px solid #10b981;border-radius:12px;padding:14px;color:#ecfdf5;">
+            <div style="font-size:1.05rem;font-weight:900;color:#6ee7b7;">✅ INGRESO AUTORIZADO — PASE VÁLIDO</div>
+            <div style="font-size:0.95rem;font-weight:800;margin-top:6px;">${esc(found.player.name)}</div>
+            <div style="font-size:0.82rem;color:#a7f3d0;">${esc(found.team.name)} • ${esc(roleOrNum)}</div>
+            <div style="font-size:0.78rem;margin-top:4px;color:#cbd5e1;">Registrado hoy (${esc(todayKey)}) a las <strong>${esc(timeStr)} hs</strong>. Bloqueado por el resto del día.</div>
+          </div>
+        `;
+      }
+      showToast(`✅ Ingreso autorizado: ${found.player.name}`);
+      renderQrTodayLog();
+    }
+
+    function renderQrTodayLog() {
+      const logEl = document.getElementById("qrTodayLogList");
+      if (!logEl) return;
+      const todayKey = getTodayDateKey();
+      const map = (state.qrCheckins && state.qrCheckins[todayKey]) || {};
+      const entries = Object.entries(map).reverse();
+      if (!entries.length) {
+        logEl.innerHTML = `<p class="muted" style="text-align:center;padding:10px;">Aún no se escanearon ingresos hoy (${esc(todayKey)}).</p>`;
+        return;
+      }
+      logEl.innerHTML = entries.map(([, info]) => `
+        <div class="alarm-item" style="margin-bottom:5px;">
+          <div>
+            <strong>✅ ${esc(info.name)}</strong> <span class="muted">(${esc(info.teamName)} • ${esc(info.roleOrNum)})</span>
+          </div>
+          <span class="pill-status pill-ok">${esc(info.time)} hs</span>
+        </div>
+      `).join("");
+    }
+
+    function openQrScannerModal() {
+      requireAdmin(() => {
+        const todayKey = getTodayDateKey();
+        openModal(`📷 Escáner QR de Ingreso (${todayKey})`, `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="position:relative;width:100%;background:#050811;border:2px solid var(--accent);border-radius:14px;overflow:hidden;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;">
+              <video id="qrScannerVideo" playsinline muted style="width:100%;height:100%;object-fit:cover;"></video>
+              <div style="position:absolute;inset:18%;border:2px dashed rgba(16,185,129,0.85);border-radius:16px;pointer-events:none;box-shadow:0 0 0 9999px rgba(5,8,17,0.35);"></div>
+              <div id="qrCameraStatusMsg" style="position:absolute;bottom:10px;left:10px;right:10px;text-align:center;font-size:0.76rem;background:rgba(9,14,26,0.85);padding:5px 10px;border-radius:999px;color:#6ee7b7;">
+                Apuntá la cámara al QR del jugador...
+              </div>
+            </div>
+
+            <div id="qrScanResultBox">
+              <div style="background:var(--bg-elev);border:1px solid var(--border);border-radius:12px;padding:10px;font-size:0.82rem;color:var(--muted);text-align:center;">
+                Cada QR habilita <strong>1 solo ingreso gratuito por día</strong>. Si vuelve a escanearse hoy, será rechazado.
+              </div>
+            </div>
+
+            <form id="manualQrCodeForm" style="display:flex;gap:6px;">
+              <input type="text" id="manualQrCodeInput" class="input" placeholder="O pegá código / ID manual (ej: COPA1928|...)" />
+              <button type="submit" class="btn btn-gold btn-sm">Validar</button>
+            </form>
+
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <strong style="font-size:0.84rem;">📋 Ingresos registrados hoy (${esc(todayKey)})</strong>
+                <button type="button" class="btn btn-danger btn-sm" id="clearTodayQrBtn">Reiniciar Hoy</button>
+              </div>
+              <div id="qrTodayLogList" style="max-height:150px;overflow-y:auto;"></div>
+            </div>
+          </div>
+        `);
+
+        setTimeout(async () => {
+          renderQrTodayLog();
+
+          const manualForm = document.getElementById("manualQrCodeForm");
+          if (manualForm) {
+            manualForm.onsubmit = (e) => {
+              e.preventDefault();
+              const inp = document.getElementById("manualQrCodeInput");
+              if (!inp || !inp.value.trim()) return;
+              processQrCheckinScan(inp.value.trim());
+              inp.value = "";
+            };
+          }
+
+          const clearBtn = document.getElementById("clearTodayQrBtn");
+          if (clearBtn) {
+            clearBtn.onclick = () => {
+              if (!state.qrCheckins) state.qrCheckins = {};
+              state.qrCheckins[todayKey] = {};
+              saveState();
+              renderQrTodayLog();
+              showToast("🗑️ Registros de ingreso de hoy reiniciados");
+            };
+          }
+
+          const video = document.getElementById("qrScannerVideo");
+          const statusMsg = document.getElementById("qrCameraStatusMsg");
+          if (!video || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            if (statusMsg) statusMsg.textContent = "⚠️ Cámara no disponible en este navegador. Usá el ingreso manual abajo.";
+            return;
+          }
+
+          try {
+            stopQrScanner();
+            qrScannerStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: "environment" } },
+              audio: false
+            });
+            video.srcObject = qrScannerStream;
+            await video.play();
+
+            const detector = ("BarcodeDetector" in window)
+              ? new window.BarcodeDetector({ formats: ["qr_code"] })
+              : null;
+            const offCanvas = document.createElement("canvas");
+            const offCtx = offCanvas.getContext("2d", { willReadFrequently: true });
+
+            const handleDetectedText = (rawVal) => {
+              const now = Date.now();
+              if (rawVal === qrLastScannedToken && now - qrLastScanTimestamp < 3200) return;
+              qrLastScannedToken = rawVal;
+              qrLastScanTimestamp = now;
+              processQrCheckinScan(rawVal);
+            };
+
+            const scanFrame = async () => {
+              if (!qrScannerStream) return;
+              if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                try {
+                  if (detector) {
+                    const codes = await detector.detect(video);
+                    if (codes && codes.length > 0 && codes[0].rawValue) {
+                      handleDetectedText(codes[0].rawValue);
+                    }
+                  } else if (typeof jsQR !== "undefined") {
+                    offCanvas.width = video.videoWidth;
+                    offCanvas.height = video.videoHeight;
+                    offCtx.drawImage(video, 0, 0, offCanvas.width, offCanvas.height);
+                    const imgData = offCtx.getImageData(0, 0, offCanvas.width, offCanvas.height);
+                    const qr = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: "dontInvert" });
+                    if (qr && qr.data) {
+                      handleDetectedText(qr.data);
+                    }
+                  }
+                } catch (err) {}
+              }
+              qrScannerRaf = requestAnimationFrame(scanFrame);
+            };
+            qrScannerRaf = requestAnimationFrame(scanFrame);
+          } catch (camErr) {
+            if (statusMsg) statusMsg.textContent = "⚠️ Permiso de cámara denegado o sin cámara. Usá el campo manual abajo.";
+          }
+        }, 40);
       });
     }
 
@@ -937,7 +1324,10 @@
       backdrop.classList.remove("hidden");
     }
 
-    function closeModal() { document.getElementById("modalBackdrop").classList.add("hidden"); }
+    function closeModal() {
+      stopQrScanner();
+      document.getElementById("modalBackdrop").classList.add("hidden");
+    }
 
     function renderCoverAndHeader() {
       const c = state.cover;
@@ -1834,7 +2224,7 @@
 
               <div class="table-wrap" style="margin-bottom:16px;">
                 <table>
-                  <thead><tr><th class="num-col" style="width:92px;">N° Camiseta</th><th>Nombre y Apellido (Jugadores)</th><th style="width:120px;">Acciones</th></tr></thead>
+                  <thead><tr><th class="num-col" style="width:92px;">N° Camiseta</th><th>Nombre y Apellido (Jugadores)</th><th style="width:155px;">Credencial QR / Acciones</th></tr></thead>
                   <tbody>
                     ${selectedTeam.players.length ? sortPlayersByJersey(selectedTeam.players).map(p => {
                       const hasNum = p.num !== null && p.num !== undefined && p.num !== "" && Number(p.num) > 0;
@@ -1843,6 +2233,7 @@
                           <td class="num-col"><input type="number" min="1" max="99" class="input" style="width:72px;padding:4px 6px;text-align:center;font-weight:800;" value="${hasNum ? Number(p.num) : ""}" placeholder="S/N" data-action="inline-player-num" data-team-id="${selectedTeam.id}" data-player-id="${p.id}" /></td>
                           <td>${esc(p.name)}</td>
                           <td>
+                            <button type="button" class="btn btn-primary btn-sm" data-action="open-person-qr" data-team-id="${selectedTeam.id}" data-person-id="${p.id}" title="Ver / Descargar QR único">🎟️ QR</button>
                             <button type="button" class="btn btn-ghost btn-sm" data-action="edit-player" data-team-id="${selectedTeam.id}" data-player-id="${p.id}">✏️</button>
                             <button type="button" class="btn btn-danger btn-sm" data-action="delete-player" data-team-id="${selectedTeam.id}" data-player-id="${p.id}">🗑️</button>
                           </td>
@@ -1870,7 +2261,7 @@
 
                 <div class="table-wrap">
                   <table>
-                    <thead><tr><th style="width:210px;">Cargo / Función</th><th>Nombre y Apellido</th><th style="width:120px;">Acciones</th></tr></thead>
+                    <thead><tr><th style="width:210px;">Cargo / Función</th><th>Nombre y Apellido</th><th style="width:155px;">Credencial QR / Acciones</th></tr></thead>
                     <tbody>
                       ${(selectedTeam.staff || []).length ? (selectedTeam.staff || []).map(st => `
                         <tr>
@@ -1881,6 +2272,7 @@
                           </td>
                           <td><strong>${esc(st.name)}</strong></td>
                           <td>
+                            <button type="button" class="btn btn-primary btn-sm" data-action="open-person-qr" data-team-id="${selectedTeam.id}" data-person-id="${st.id}" title="Ver / Descargar QR único">🎟️ QR</button>
                             <button type="button" class="btn btn-ghost btn-sm" data-action="edit-staff" data-team-id="${selectedTeam.id}" data-staff-id="${st.id}">✏️</button>
                             <button type="button" class="btn btn-danger btn-sm" data-action="delete-staff" data-team-id="${selectedTeam.id}" data-staff-id="${st.id}">🗑️</button>
                           </td>
@@ -1895,8 +2287,9 @@
         </div>
 
         <div class="card">
-          <div class="card-header"><div class="card-title">⚡ Herramientas de Fixture, Alarmas y Respaldo</div></div>
+          <div class="card-header"><div class="card-title">⚡ Control de Ingreso QR, Fixture, Alarmas y Respaldo</div></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" data-action="open-qr-scanner">📷 Escáner QR Ingreso (1x día)</button>
             <button type="button" class="btn btn-gold" data-action="open-rules-editor">📜 Editar Reglamento y Avisos</button>
             <button type="button" class="btn btn-gold" data-action="open-discipline-editor">🚨 Configurar Alarmas y Disciplina</button>
             <button type="button" class="btn btn-primary" data-action="open-add-manual-card">+ Cargar Tarjeta / Expulsión</button>
@@ -1942,15 +2335,16 @@
         </div>
         <div class="table-wrap" style="margin-bottom:${staffList.length ? "14px" : "0"};">
           <table>
-            <thead><tr><th class="num-col" style="width:65px;">N°</th><th>Nombre y Apellido</th><th>Estado / Stats</th></tr></thead>
+            <thead><tr><th class="num-col" style="width:65px;">N°</th><th>Nombre y Apellido</th><th>Estado / Stats</th><th style="width:70px;">Pase</th></tr></thead>
             <tbody>
               ${sorted.length ? sorted.map(p => `
                 <tr>
                   <td class="num-col"><strong>${formatJerseyDisplay(p.num)}</strong></td>
                   <td>${esc(p.name)}</td>
                   <td style="font-size:0.78rem;">${renderStatusBadges(p.id, true)}</td>
+                  <td><button type="button" class="btn btn-primary btn-sm" data-action="open-person-qr" data-team-id="${team.id}" data-person-id="${p.id}">🎟️ QR</button></td>
                 </tr>
-              `).join("") : `<tr><td colspan="3" style="text-align:center;" class="muted">Sin jugadores cargados.</td></tr>`}
+              `).join("") : `<tr><td colspan="4" style="text-align:center;" class="muted">Sin jugadores cargados.</td></tr>`}
             </tbody>
           </table>
         </div>
@@ -1959,13 +2353,14 @@
             <strong style="display:block;font-size:0.84rem;color:#7dd3fc;margin-bottom:6px;">🩺 Cuerpo Técnico / Ayudantes / Médicos</strong>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Cargo</th><th>Nombre y Apellido</th><th>Disciplina</th></tr></thead>
+                <thead><tr><th>Cargo</th><th>Nombre y Apellido</th><th>Disciplina</th><th style="width:70px;">Pase</th></tr></thead>
                 <tbody>
                   ${staffList.map(st => `
                     <tr>
                       <td><span class="staff-role-pill">${esc(st.role)}</span></td>
                       <td><strong>${esc(st.name)}</strong></td>
                       <td style="font-size:0.78rem;">${renderStatusBadges(st.id, false)}</td>
+                      <td><button type="button" class="btn btn-primary btn-sm" data-action="open-person-qr" data-team-id="${team.id}" data-person-id="${st.id}">🎟️ QR</button></td>
                     </tr>
                   `).join("")}
                 </tbody>
@@ -2858,6 +3253,10 @@
         else { requireAdmin(() => { ui.activeTab = "admin"; renderAll(); }); }
       } else if (action === "open-roster") {
         openRosterModal(target.dataset.teamId);
+      } else if (action === "open-person-qr") {
+        openPersonQrModal(target.dataset.teamId, target.dataset.personId);
+      } else if (action === "open-qr-scanner") {
+        openQrScannerModal();
       } else if (action === "download-team-sheet") {
         downloadTeamSheetHtml(target.dataset.teamId);
       } else if (action === "trigger-quick-team-logo") {
