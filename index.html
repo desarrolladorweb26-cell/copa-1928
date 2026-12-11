@@ -214,6 +214,9 @@
     .install-fab-bar.hidden { display: none; }
     .ios-step-card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; font-size: 0.86rem; }
     .ios-step-num { width: 26px; height: 26px; border-radius: 999px; background: var(--accent); color: #04130d; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.8rem; }
+    .inapp-gate { position: fixed; inset: 0; z-index: 9800; background: rgba(5, 8, 17, 0.96); backdrop-filter: blur(14px); display: flex; align-items: center; justify-content: center; padding: 18px; }
+    .inapp-gate.hidden { display: none; }
+    .inapp-gate-card { width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--accent); border-radius: 20px; padding: 22px 18px; text-align: center; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75); }
     .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); z-index: 9999; background: #0f172a; border: 1px solid var(--accent); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 0.84rem; font-weight: 700; box-shadow: 0 12px 30px rgba(0,0,0,0.55); transition: transform 0.28s ease; pointer-events: none; }
     .toast.show { transform: translateX(-50%) translateY(0); }
     .muted { color: var(--muted); font-size: 0.82rem; }
@@ -296,6 +299,23 @@
   </div>
 
   <!-- 6. TOAST Y DATOS INCRUSTADOS -->
+  <div id="inAppBrowserGate" class="inapp-gate hidden">
+    <div class="inapp-gate-card">
+      <div style="font-size:2.4rem;margin-bottom:8px;">🌐</div>
+      <div style="display:inline-block;background:rgba(245,158,11,0.18);border:1px solid var(--gold);color:#fcd34d;font-size:0.72rem;font-weight:800;padding:4px 10px;border-radius:999px;margin-bottom:10px;">
+        NAVEGADOR INTERNO DETECTADO
+      </div>
+      <h2 style="font-size:1.25rem;font-weight:900;margin-bottom:8px;">Abrí la App en tu Navegador</h2>
+      <p class="muted" style="margin-bottom:14px;line-height:1.5;">
+        Estás viendo el torneo desde adentro de <strong>WhatsApp / Instagram</strong>. Para que funcione rápido, sin cortes y puedas instalarla en tu pantalla de inicio:
+      </p>
+      <div id="inAppGateSteps" style="text-align:left;margin-bottom:14px;"></div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" class="btn btn-primary" data-action="copy-app-url">📋 Copiar Enlace del Torneo</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-action="dismiss-inapp-gate">Continuar viendo aquí de todos modos</button>
+      </div>
+    </div>
+  </div>
   <div id="toast" class="toast"></div>
   <script type="application/json" id="initial-tournament-data">null</script>
   <script type="application/json" id="initial-firebase-config">null</script>
@@ -455,7 +475,7 @@
     function createEmptyState() {
       return {
         tournament: { name: "Copa 1928", subtitle: "Temporada 2026 • Fútbol Amateur", adminPin: "1234", logoUrl: "", watermarkUrl: "", logoColor: "#10b981" },
-        cover: { imageUrl: getDefaultCoverSvg(), fit: "cover", showOverlay: true, title: "COPA 1928", subtitle: "Temporada 2026 • Fixture, Posiciones, Planteles y Disciplina", ctaText: "⚽ TOCAR PARA ENTRAR AL FIXTURE" },
+        cover: { imageUrl: "", fit: "cover", showOverlay: true, title: "COPA 1928", subtitle: "Temporada 2026 • Fixture, Posiciones, Planteles y Disciplina", ctaText: "⚽ TOCAR PARA ENTRAR AL FIXTURE" },
         socials: { enabled: true, label: "Seguinos en nuestras redes", instagram: "", facebook: "", whatsapp: "", tiktok: "", youtube: "", x: "" },
         rules: {
           title: "Reglamento Oficial y Comunicados",
@@ -972,7 +992,17 @@
     function renderCoverAndHeader() {
       const c = state.cover;
       const coverImg = document.getElementById("coverImage");
-      coverImg.src = c.imageUrl || getDefaultCoverSvg();
+      const hasCustomCover = Boolean(c.imageUrl && String(c.imageUrl).trim());
+      if (hasCustomCover) {
+        coverImg.style.display = "block";
+        coverImg.src = c.imageUrl;
+      } else if (ui.cloudConnected || ui.cloudError) {
+        coverImg.style.display = "block";
+        coverImg.src = getDefaultCoverSvg();
+      } else {
+        coverImg.style.display = "none";
+        coverImg.removeAttribute("src");
+      }
       coverImg.className = "cover-bg" + (c.fit === "contain" ? " contain-mode" : "");
 
       const overlay = document.getElementById("coverOverlay"), grad = document.getElementById("coverGradient");
@@ -3943,6 +3973,19 @@
         closeModal();
       } else if (action === "dismiss-install-bar") {
         e.stopPropagation(); ui.installBarDismissed = true; updateInstallButtonsVisibility();
+      } else if (action === "dismiss-inapp-gate") {
+        e.stopPropagation();
+        document.getElementById("inAppBrowserGate")?.classList.add("hidden");
+      } else if (action === "copy-app-url") {
+        e.stopPropagation();
+        const urlToCopy = window.location.href;
+        const tempInp = document.createElement("input");
+        tempInp.value = urlToCopy;
+        document.body.appendChild(tempInp);
+        tempInp.select();
+        try { document.execCommand("copy"); showToast("📋 Enlace copiado. Pegalo en Chrome o Safari"); }
+        catch (err) { showToast("⚠️ Copiá el enlace desde la barra superior"); }
+        tempInp.remove();
       } else if (action === "install-pwa") {
         e.stopPropagation();
         if (ui.deferredInstallPrompt) {
@@ -4011,11 +4054,25 @@
       updatePwaIconsFromCover();
       window.addEventListener("beforeinstallprompt", (ev) => { ev.preventDefault(); ui.deferredInstallPrompt = ev; updateInstallButtonsVisibility(); });
       window.addEventListener("appinstalled", () => { ui.deferredInstallPrompt = null; ui.installBarDismissed = true; updateInstallButtonsVisibility(); showToast("✅ Acceso directo creado"); });
+
+      const { isIOS, isInAppBrowser } = detectPlatform();
+      if (isInAppBrowser && !isAppInstalledStandalone()) {
+        const gate = document.getElementById("inAppBrowserGate");
+        const stepsBox = document.getElementById("inAppGateSteps");
+        if (gate && stepsBox) {
+          stepsBox.innerHTML = isIOS
+            ? `<div class="ios-step-card"><div class="ios-step-num">1</div><div>Tocá el ícono de <strong>Safari (🧭)</strong> abajo a la derecha.</div></div>
+               <div class="ios-step-card"><div class="ios-step-num">2</div><div>Una vez en Safari, tocá <strong>Compartir (□↑) → "Agregar a inicio"</strong>.</div></div>`
+            : `<div class="ios-step-card"><div class="ios-step-num">1</div><div>Tocá los <strong>3 puntos (⋮)</strong> arriba a la derecha y elegí <strong>"Abrir en Chrome"</strong>.</div></div>
+               <div class="ios-step-card"><div class="ios-step-num">2</div><div>En Chrome, tocá <strong>(⋮) → "Agregar a la pantalla principal"</strong>.</div></div>`;
+          gate.classList.remove("hidden");
+        }
+      }
     })();
 
     requestAnimationFrame(() => {
       renderAll();
-      setTimeout(() => { initFirebaseSync(); }, 120);
+      initFirebaseSync();
     });
   </script>
 </body>
