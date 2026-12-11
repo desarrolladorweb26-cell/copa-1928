@@ -140,6 +140,8 @@
     .btn-primary:hover { background: #34d399; }
     .btn-gold { background: var(--gold); color: #140d02; }
     .btn-gold:hover { background: #fbbf24; }
+    .btn-whatsapp { background: #25d366; color: #04130d; }
+    .btn-whatsapp:hover { background: #3be078; }
     .btn-danger { background: rgba(239,68,68,0.18); border: 1px solid rgba(239,68,68,0.45); color: #fca5a5; }
     .btn-danger:hover { background: var(--red); color: #fff; }
     .btn-ghost { background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
@@ -164,7 +166,6 @@
     .match-scoreboard { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
     .team-tap { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 8px 6px; border-radius: 12px; background: rgba(25,37,64,0.55); border: 1px solid transparent; cursor: pointer; transition: 0.18s; }
     .team-tap:hover { border-color: var(--accent); background: var(--card-2); }
-    .team-tap.winner-highlight { border-color: rgba(16,185,129,0.65); background: rgba(16,185,129,0.1); }
     .team-shield { width: 42px; height: 42px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.85rem; color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.35); flex-shrink: 0; overflow: hidden; }
     .team-shield img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .team-shield-mini { width: 22px; height: 22px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.62rem; color: #fff; overflow: hidden; flex-shrink: 0; }
@@ -172,10 +173,12 @@
     .team-name { font-weight: 800; font-size: 0.88rem; line-height: 1.2; }
     .team-hint { font-size: 0.66rem; color: var(--accent); font-weight: 700; }
     .score-box { display: flex; align-items: center; gap: 8px; background: var(--bg-elev); border: 1px solid var(--border); padding: 8px 14px; border-radius: 12px; font-size: 1.35rem; font-weight: 900; }
-    .penalty-pill { display: inline-flex; align-items: center; gap: 5px; background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.55); color: #fcd34d; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
     .match-events { margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(37,52,86,0.8); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.76rem; }
     .event-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 8px; background: var(--bg-elev); border: 1px solid var(--border); }
     .event-chip.mvp { border-color: rgba(245,158,11,0.5); background: rgba(245,158,11,0.14); color: #fcd34d; font-weight: 700; }
+    .event-chip.goal { border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.12); color: #6ee7b7; font-weight: 700; }
+    .team-scorers-list { margin-top: 4px; display: flex; flex-direction: column; gap: 2px; align-items: center; width: 100%; }
+    .team-scorer-item { font-size: 0.7rem; font-weight: 700; color: #6ee7b7; background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.28); padding: 2px 7px; border-radius: 6px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .table-wrap { width: 100%; overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
@@ -185,9 +188,8 @@
     tr.qualify-row td:first-child { border-left: 3px solid var(--accent); }
     .num-col { text-align: center; }
     .pts-col { font-weight: 900; color: var(--accent); text-align: center; font-size: 0.94rem; }
-    .staff-role-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
 
-    /* DISCIPLINE & MODALS */
+    /* DISCIPLINE, RULES & MODALS */
     .alarm-banner { border-radius: var(--radius); padding: 14px; margin-bottom: 14px; border: 1px solid var(--border); background: linear-gradient(135deg, rgba(239,68,68,0.12), rgba(250,204,21,0.08)); }
     .alarm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 10px; }
     .alarm-box { border-radius: 12px; padding: 11px; }
@@ -200,6 +202,8 @@
     .pill-suspended { background: var(--red); color: #fff; }
     .pill-warning { background: var(--yellow); color: #140d02; }
     .pill-ok { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    .notice-highlight { background: linear-gradient(135deg, rgba(245,158,11,0.18), rgba(239,68,68,0.14)); border: 1px solid rgba(245,158,11,0.55); border-radius: var(--radius); padding: 14px; margin-bottom: 14px; }
+    .rules-body { white-space: pre-wrap; line-height: 1.65; color: #e2e8f0; font-size: 0.9rem; }
 
     .modal-backdrop { position: fixed; inset: 0; z-index: 9500; background: rgba(3,6,14,0.82); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 14px; }
     .modal-backdrop.hidden { display: none; }
@@ -265,8 +269,8 @@
       <button type="button" class="nav-tab" data-action="switch-tab" data-tab="discipline">
         🟨 Disciplina <span id="navAlarmBadge" class="badge-count" style="display:none">0</span>
       </button>
-      <button type="button" class="nav-tab" data-action="switch-tab" data-tab="mvp">⭐ MVP</button>
       <button type="button" class="nav-tab" data-action="switch-tab" data-tab="rules">📜 Reglamento</button>
+      <button type="button" class="nav-tab" data-action="switch-tab" data-tab="mvp">⭐ MVP</button>
       <button type="button" id="navAdminTab" class="nav-tab" style="display:none;" data-action="switch-tab" data-tab="admin">⚙️ Admin</button>
     </nav>
   </header>
@@ -282,8 +286,8 @@
   <!-- 5. BARRA FLOTANTE DE INSTALACIÓN -->
   <div id="floatingInstallBar" class="install-fab-bar hidden">
     <div style="min-width:0;">
-      <div style="font-size:0.84rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📲 Instalar App Copa 1928</div>
-      <div class="muted" style="font-size:0.73rem;">Acceso directo en Android y iPhone</div>
+      <div id="fabInstallTitle" style="font-size:0.84rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📲 Instalar App Copa 1928</div>
+      <div id="fabInstallSub" class="muted" style="font-size:0.73rem;">Acceso directo en Android y iPhone</div>
     </div>
     <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
       <button type="button" class="btn btn-primary btn-sm" data-action="install-pwa">Instalar</button>
@@ -291,20 +295,15 @@
     </div>
   </div>
 
-  <!-- 6. TOAST -->
+  <!-- 6. TOAST Y DATOS INCRUSTADOS -->
   <div id="toast" class="toast"></div>
-
-  <!-- DATOS INCRUSTADOS -->
   <script type="application/json" id="initial-tournament-data">null</script>
   <script type="application/json" id="initial-firebase-config">null</script>
 
-  <!-- FIREBASE & SHEETJS -->
+  <!-- FIREBASE (CARGA DIFERIDA DE LIBRERÍAS PESADAS PARA EVITAR REINICIOS EN CELULARES) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 
   <script>
     const FIREBASE_CONFIG = {
@@ -317,13 +316,19 @@
       tournamentDocId: "copa-1928"
     };
 
-    const STAFF_ROLES = [
-      "Director Técnico (DT)",
-      "Ayudante de Campo",
-      "Médico / Kinesiólogo",
-      "Preparador Físico",
-      "Delegado"
-    ];
+    const __loadedScripts = {};
+    function loadExternalScript(src) {
+      if (__loadedScripts[src]) return __loadedScripts[src];
+      __loadedScripts[src] = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.async = true;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error("No se pudo cargar " + src));
+        document.head.appendChild(s);
+      });
+      return __loadedScripts[src];
+    }
 
     window.__MEM_STORE__ = {};
     const SafeStorage = {
@@ -449,16 +454,17 @@
 
     function createEmptyState() {
       return {
-        tournament: { name: "Copa 1928", subtitle: "Temporada 2026 • Fútbol Amateur", adminPin: "1234", logoUrl: "", logoColor: "#10b981" },
+        tournament: { name: "Copa 1928", subtitle: "Temporada 2026 • Fútbol Amateur", adminPin: "1234", logoUrl: "", watermarkUrl: "", logoColor: "#10b981" },
         cover: { imageUrl: getDefaultCoverSvg(), fit: "cover", showOverlay: true, title: "COPA 1928", subtitle: "Temporada 2026 • Fixture, Posiciones, Planteles y Disciplina", ctaText: "⚽ TOCAR PARA ENTRAR AL FIXTURE" },
         socials: { enabled: true, label: "Seguinos en nuestras redes", instagram: "", facebook: "", whatsapp: "", tiktok: "", youtube: "", x: "" },
         rules: {
-          urgentNotice: "",
-          text: "1. Sistema de puntuación: Victoria 3 puntos, Empate 1 punto, Derrota 0 puntos.\n2. Clasificación: Los primeros 8 equipos de la tabla general clasifican a Cuartos de Final (1° vs 8°, 4° vs 5°, 2° vs 7°, 3° vs 6°).\n3. Disciplina: Al acumular 3 tarjetas amarillas o recibir tarjeta roja directa, el jugador queda suspendido automáticamente para la siguiente fecha.\n4. Tolerancia horaria: 15 minutos respecto al horario oficial publicado en el fixture."
+          title: "Reglamento Oficial y Comunicados",
+          notice: "",
+          content: "1. Puntaje: Victoria 3 puntos, Empate 1 punto, Derrota 0 puntos.\n2. Clasificación: Avanzan a Cuartos de Final los primeros 8 equipos de la tabla general.\n3. Criterios de desempate: Puntos, Diferencia de Gol, Goles a Favor y Resultado entre sí.\n4. Disciplina: 2 tarjetas amarillas activan alerta en capilla; 3 amarillas acumuladas o 1 roja directa implican suspensión automática.\n5. Tolerancia horaria: 15 minutos respecto a la hora programada."
         },
         disciplineConfig: {
           title: "Tribunal de Disciplina y Alertas",
-          message: "Al llegar a 2 amarillas el jugador o integrante del cuerpo técnico entra en Alarma (en capilla). Con 3 amarillas acumuladas o 1 tarjeta roja directa / expulsión queda suspendido automáticamente para la siguiente fecha.",
+          message: "Al llegar a 2 amarillas el jugador entra en Alarma (en capilla). Con 3 amarillas acumuladas o 1 tarjeta roja directa queda suspendido automáticamente para la siguiente fecha.",
           yellowWarnLimit: 2, yellowSuspendLimit: 3, yellowSuspendMatches: 1, redSuspendMatches: 1, pulseAlarm: true
         },
         manualCards: [], playerStatusOverrides: {}, teams: [], matches: [],
@@ -466,17 +472,17 @@
         qrCheckins: {},
         playoffs: {
           qf: [
-            { id: "qf1", label: "Cuartos 1 (1° vs 8°)", homeId: "", awayId: "", homeGoals: 0, awayGoals: 0, homePen: "", awayPen: "", status: "programado", date: "" },
-            { id: "qf2", label: "Cuartos 2 (4° vs 5°)", homeId: "", awayId: "", homeGoals: 0, awayGoals: 0, homePen: "", awayPen: "", status: "programado", date: "" },
-            { id: "qf3", label: "Cuartos 3 (2° vs 7°)", homeId: "", awayId: "", homeGoals: 0, awayGoals: 0, homePen: "", awayPen: "", status: "programado", date: "" },
-            { id: "qf4", label: "Cuartos 4 (3° vs 6°)", homeId: "", awayId: "", homeGoals: 0, awayGoals: 0, homePen: "", awayPen: "", status: "programado", date: "" }
+            { id: "qf1", label: "Cuartos 1 (1° vs 8°)", homeId: "", awayId: "", homeGoals: 0, awayGoals: 0, homePenalties: "", awayPenalties: "", status: "programado", date: "" },
+            { id: "qf2", label: "Cuartos 2 (4° vs 5°)", homeId: "", awayId: "", homeGoals: 0, awayGoals: 0, homePenalties: "", awayPenalties: "", status: "programado", date: "" },
+            { id: "qf3", label: "Cuartos 3 (2° vs 7°)", homeId: "", awayId: "", homeGoals: 0, awayGoals: 0, homePenalties: "", awayPenalties: "", status: "programado", date: "" },
+            { id: "qf4", label: "Cuartos 4 (3° vs 6°)", homeId: "", awayId: "", homeGoals: 0, awayGoals: 0, homePenalties: "", awayPenalties: "", status: "programado", date: "" }
           ],
           sf: [
-            { id: "sf1", label: "Semifinal 1", homeId: "", awayId: "", homeGoals: 0, awayGoals: 0, homePen: "", awayPen: "", status: "programado", date: "" },
-            { id: "sf2", label: "Semifinal 2", homeId: "", awayId: "", homeGoals: 0, awayGoals: 0, homePen: "", awayPen: "", status: "programado", date: "" }
+            { id: "sf1", label: "Semifinal 1", homeId: "", awayId: "", homeGoals: 0, awayGoals: 0, homePenalties: "", awayPenalties: "", status: "programado", date: "" },
+            { id: "sf2", label: "Semifinal 2", homeId: "", awayId: "", homeGoals: 0, awayGoals: 0, homePenalties: "", awayPenalties: "", status: "programado", date: "" }
           ],
           final: [
-            { id: "fin1", label: "GRAN FINAL", homeId: "", awayId: "", homeGoals: 0, awayGoals: 0, homePen: "", awayPen: "", status: "programado", date: "" }
+            { id: "fin1", label: "GRAN FINAL", homeId: "", awayId: "", homeGoals: 0, awayGoals: 0, homePenalties: "", awayPenalties: "", status: "programado", date: "" }
           ]
         },
         updatedAt: Date.now()
@@ -487,6 +493,15 @@
       const def = createEmptyState();
       if (!raw || typeof raw !== "object") return def;
       const rawPlayoffs = raw.playoffs && typeof raw.playoffs === "object" ? raw.playoffs : {};
+      const normalizePoList = (arr, fallback) => {
+        if (!Array.isArray(arr) || arr.length !== fallback.length) return fallback;
+        return arr.map((item, i) => ({
+          ...fallback[i],
+          ...item,
+          homePenalties: item.homePenalties !== undefined && item.homePenalties !== null ? item.homePenalties : "",
+          awayPenalties: item.awayPenalties !== undefined && item.awayPenalties !== null ? item.awayPenalties : ""
+        }));
+      };
       return {
         tournament: { ...def.tournament, ...(raw.tournament || {}) },
         cover: { ...def.cover, ...(raw.cover || {}) },
@@ -498,20 +513,16 @@
         roundMvps: (raw.roundMvps && typeof raw.roundMvps === "object") ? raw.roundMvps : {},
         qrCheckins: (raw.qrCheckins && typeof raw.qrCheckins === "object") ? raw.qrCheckins : {},
         playoffs: {
-          qf: Array.isArray(rawPlayoffs.qf) && rawPlayoffs.qf.length === 4 ? rawPlayoffs.qf : def.playoffs.qf,
-          sf: Array.isArray(rawPlayoffs.sf) && rawPlayoffs.sf.length === 2 ? rawPlayoffs.sf : def.playoffs.sf,
-          final: Array.isArray(rawPlayoffs.final) && rawPlayoffs.final.length === 1 ? rawPlayoffs.final : def.playoffs.final
+          qf: normalizePoList(rawPlayoffs.qf, def.playoffs.qf),
+          sf: normalizePoList(rawPlayoffs.sf, def.playoffs.sf),
+          final: normalizePoList(rawPlayoffs.final, def.playoffs.final)
         },
         teams: Array.isArray(raw.teams) ? raw.teams.map(t => ({
           id: t.id || ("t_" + Math.random().toString(36).slice(2, 7)),
           name: t.name || "Equipo", short: t.short || "EQP", color: t.color || "#10b981",
           logoUrl: typeof t.logoUrl === "string" ? t.logoUrl : "",
           players: Array.isArray(t.players) ? t.players : [],
-          staff: Array.isArray(t.staff) ? t.staff.map(s => ({
-            id: s.id || ("st_" + Math.random().toString(36).slice(2, 7)),
-            role: s.role || "Director Técnico (DT)",
-            name: s.name || "Integrante"
-          })) : []
+          staff: Array.isArray(t.staff) ? t.staff : []
         })) : [],
         matches: Array.isArray(raw.matches) ? raw.matches.map(m => ({
           id: m.id || ("m_" + Math.random().toString(36).slice(2, 7)),
@@ -554,16 +565,13 @@
       activeTab: "fixture", isAdmin: false, filterRound: "all", filterTeam: "all",
       adminTeamId: state.teams[0]?.id || "", deferredInstallPrompt: null, installBarDismissed: false,
       cloudConnected: false, cloudError: "", excelPreviewRows: [], excelFilterTeam: "all", excelFilterQuery: "",
-      hasLocalUnsyncedChanges: false, lastCloudSyncTime: ""
+      hasLocalUnsyncedChanges: false, lastCloudSyncTime: "",
+      lastIconCoverUrl: "", cachedIcon192: "", cachedManifestUrl: "", activeQrStream: null
     };
 
     let db = null;
     let firestoreUnsub = null;
     let isApplyingRemote = false;
-    let qrScannerStream = null;
-    let qrScannerRaf = null;
-    let qrLastScannedToken = "";
-    let qrLastScanTimestamp = 0;
 
     function getPayloadSizeKb() {
       try {
@@ -574,11 +582,8 @@
     }
 
     function isAppInstalledStandalone() {
-      try {
-        return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-      } catch (e) {
-        return false;
-      }
+      try { return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; }
+      catch (e) { return false; }
     }
 
     function detectPlatform() {
@@ -591,11 +596,23 @@
 
     function updateInstallButtonsVisibility() {
       const installed = isAppInstalledStandalone();
+      const { isInAppBrowser } = detectPlatform();
       const coverBtn = document.getElementById("coverInstallBtn");
       const headerBtn = document.getElementById("installBtn");
       const fabBar = document.getElementById("floatingInstallBar");
+      const fabTitle = document.getElementById("fabInstallTitle");
+      const fabSub = document.getElementById("fabInstallSub");
       if (coverBtn) coverBtn.style.display = installed ? "none" : "inline-flex";
       if (headerBtn) headerBtn.style.display = installed ? "none" : "inline-flex";
+      if (fabTitle && fabSub) {
+        if (isInAppBrowser) {
+          fabTitle.textContent = "🌐 Abrí en Chrome / Safari para instalar";
+          fabSub.textContent = "WhatsApp/Instagram bloquea la instalación directa";
+        } else {
+          fabTitle.textContent = "📲 Instalar App Copa 1928";
+          fabSub.textContent = "Acceso directo en Android y iPhone";
+        }
+      }
       if (fabBar) {
         if (installed || ui.installBarDismissed) fabBar.classList.add("hidden");
         else fabBar.classList.remove("hidden");
@@ -656,9 +673,7 @@
     async function initFirebaseSync() {
       const cfg = getFirebaseConfig();
       if (!cfg.apiKey || !cfg.projectId || typeof firebase === "undefined") {
-        ui.cloudConnected = false;
-        updateSyncIndicator();
-        return;
+        ui.cloudConnected = false; updateSyncIndicator(); return;
       }
       try {
         if (firestoreUnsub) { firestoreUnsub(); firestoreUnsub = null; }
@@ -681,9 +696,7 @@
         await fetchServerSnapshot(docRef, false);
 
         firestoreUnsub = docRef.onSnapshot((snap) => {
-          ui.cloudConnected = true;
-          ui.cloudError = "";
-          updateSyncIndicator();
+          ui.cloudConnected = true; ui.cloudError = ""; updateSyncIndicator();
           if (snap.metadata && snap.metadata.hasPendingWrites) return;
           if (snap.exists) {
             const remoteData = snap.data();
@@ -757,405 +770,6 @@
       });
     }
 
-    function getTodayDateKey() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
-    }
-
-    function buildPersonQrToken(teamId, personId) {
-      return `COPA1928|${teamId}|${personId}`;
-    }
-
-    function parsePersonQrToken(rawText) {
-      const clean = String(rawText || "").trim();
-      if (!clean) return null;
-      const parts = clean.split("|");
-      if (parts.length >= 3 && parts[0] === "COPA1928") {
-        return { teamId: parts[1], personId: parts[2] };
-      }
-      const found = findPlayer(clean);
-      if (found) return { teamId: found.team.id, personId: found.player.id };
-      return null;
-    }
-
-    function stopQrScanner() {
-      if (qrScannerRaf) {
-        cancelAnimationFrame(qrScannerRaf);
-        qrScannerRaf = null;
-      }
-      if (qrScannerStream) {
-        try {
-          qrScannerStream.getTracks().forEach(t => t.stop());
-        } catch (e) {}
-        qrScannerStream = null;
-      }
-    }
-
-    function openPersonQrModal(teamId, personId) {
-      const team = getTeamDisplay(teamId);
-      const found = findPlayer(personId);
-      if (!found) { showToast("⚠️ Integrante no encontrado"); return; }
-      const token = buildPersonQrToken(team.id, found.player.id);
-      const todayKey = getTodayDateKey();
-      const todayCheckin = state.qrCheckins && state.qrCheckins[todayKey] && state.qrCheckins[todayKey][found.player.id];
-      const roleOrNum = found.isStaff
-        ? (found.player.role || "Cuerpo Técnico")
-        : `Camiseta ${formatJerseyDisplay(found.player.num)}`;
-
-      openModal("🎟️ Credencial QR de Ingreso", `
-        <div style="text-align:center;">
-          <div style="display:inline-flex;align-items:center;gap:10px;margin-bottom:10px;">
-            ${renderTeamBadge(team, 40)}
-            <div style="text-align:left;">
-              <strong style="font-size:1rem;display:block;">${esc(found.player.name)}</strong>
-              <span class="muted">${esc(team.name)} • ${esc(roleOrNum)}</span>
-            </div>
-          </div>
-          <div id="personQrCanvasWrap" style="background:#ffffff;padding:16px;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;margin:8px auto 12px;min-width:220px;min-height:220px;box-shadow:0 10px 25px rgba(0,0,0,0.4);"></div>
-          <div style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;">
-            Pase personal e intransferible • Válido para <strong>1 ingreso por día</strong> (sábados de torneo).
-          </div>
-          ${todayCheckin ? `
-            <div style="background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.5);color:#fcd34d;padding:8px 12px;border-radius:10px;font-size:0.8rem;margin-bottom:12px;">
-              ✅ Ya utilizado hoy (${esc(todayKey)}) a las <strong>${esc(todayCheckin.time)} hs</strong>
-            </div>
-          ` : `
-            <div style="background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);color:#6ee7b7;padding:8px 12px;border-radius:10px;font-size:0.8rem;margin-bottom:12px;">
-              🟢 Pase disponible para ingresar hoy (${esc(todayKey)})
-            </div>
-          `}
-          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary" id="downloadPersonQrBtn">⬇️ Descargar Credencial PNG</button>
-            <button type="button" class="btn btn-ghost" data-action="close-modal">Cerrar</button>
-          </div>
-        </div>
-      `);
-
-      setTimeout(() => {
-        const wrap = document.getElementById("personQrCanvasWrap");
-        if (!wrap) return;
-        wrap.innerHTML = "";
-        if (typeof QRCode !== "undefined") {
-          new QRCode(wrap, {
-            text: token,
-            width: 200,
-            height: 200,
-            colorDark: "#070b14",
-            colorLight: "#ffffff",
-            correctLevel: QRCode.CorrectLevel.H
-          });
-        } else {
-          wrap.innerHTML = `<div style="color:#070b14;font-weight:800;font-size:0.8rem;padding:12px;">Código: ${esc(token)}</div>`;
-        }
-
-        const dlBtn = document.getElementById("downloadPersonQrBtn");
-        if (dlBtn) {
-          dlBtn.onclick = () => {
-            const qrCanvas = wrap.querySelector("canvas");
-            const qrImg = wrap.querySelector("img");
-            const sourceEl = qrCanvas || qrImg;
-            if (!sourceEl) { showToast("⚠️ No se pudo generar la imagen"); return; }
-
-            const card = document.createElement("canvas");
-            card.width = 640;
-            card.height = 840;
-            const ctx = card.getContext("2d");
-
-            const grad = ctx.createLinearGradient(0, 0, 0, 840);
-            grad.addColorStop(0, "#0f172a");
-            grad.addColorStop(1, "#022c22");
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, 640, 840);
-
-            ctx.strokeStyle = "#10b981";
-            ctx.lineWidth = 6;
-            ctx.strokeRect(24, 24, 592, 792);
-
-            ctx.fillStyle = "#10b981";
-            ctx.font = "900 30px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText((state.tournament.name || "COPA 1928").toUpperCase(), 320, 82);
-
-            ctx.fillStyle = "#94a3b8";
-            ctx.font = "700 20px sans-serif";
-            ctx.fillText("CREDENCIAL OFICIAL DE INGRESO", 320, 118);
-
-            ctx.fillStyle = "#ffffff";
-            ctx.beginPath();
-            ctx.roundRect(140, 155, 360, 360, 24);
-            ctx.fill();
-            ctx.drawImage(sourceEl, 165, 180, 310, 310);
-
-            ctx.fillStyle = "#ffffff";
-            ctx.font = "900 32px sans-serif";
-            ctx.fillText(found.player.name.toUpperCase(), 320, 580);
-
-            ctx.fillStyle = "#6ee7b7";
-            ctx.font = "800 24px sans-serif";
-            ctx.fillText(`${team.name} • ${roleOrNum}`, 320, 622);
-
-            ctx.fillStyle = "#cbd5e1";
-            ctx.font = "600 18px sans-serif";
-            ctx.fillText("Válido para 1 ingreso gratuito por día de partido", 320, 690);
-            ctx.fillStyle = "#64748b";
-            ctx.font = "600 15px sans-serif";
-            ctx.fillText(`ID: ${found.player.id}`, 320, 730);
-
-            const a = document.createElement("a");
-            const slug = found.player.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "jugador";
-            a.download = `qr-ingreso-${slug}.png`;
-            a.href = card.toDataURL("image/png");
-            a.click();
-            showToast("⬇️ Credencial QR descargada");
-          };
-        }
-      }, 30);
-    }
-
-    function processQrCheckinScan(rawToken) {
-      const parsed = parsePersonQrToken(rawToken);
-      const resultBox = document.getElementById("qrScanResultBox");
-      if (!parsed) {
-        if (resultBox) {
-          resultBox.innerHTML = `
-            <div style="background:rgba(239,68,68,0.18);border:1px solid #ef4444;border-radius:12px;padding:12px;color:#fca5a5;">
-              <strong>❌ CÓDIGO QR INVÁLIDO</strong>
-              <div style="font-size:0.8rem;margin-top:4px;">Este código no pertenece a ningún jugador o cuerpo técnico del torneo.</div>
-            </div>
-          `;
-        }
-        return;
-      }
-
-      const found = findPlayer(parsed.personId);
-      if (!found) {
-        if (resultBox) {
-          resultBox.innerHTML = `
-            <div style="background:rgba(239,68,68,0.18);border:1px solid #ef4444;border-radius:12px;padding:12px;color:#fca5a5;">
-              <strong>❌ JUGADOR NO ENCONTRADO</strong>
-              <div style="font-size:0.8rem;margin-top:4px;">El integrante fue dado de baja o no figura en los planteles actuales.</div>
-            </div>
-          `;
-        }
-        return;
-      }
-
-      const todayKey = getTodayDateKey();
-      if (!state.qrCheckins || typeof state.qrCheckins !== "object") state.qrCheckins = {};
-      if (!state.qrCheckins[todayKey]) state.qrCheckins[todayKey] = {};
-
-      const existing = state.qrCheckins[todayKey][found.player.id];
-      const roleOrNum = found.isStaff
-        ? (found.player.role || "Cuerpo Técnico")
-        : `Camiseta ${formatJerseyDisplay(found.player.num)}`;
-
-      if (existing) {
-        if (resultBox) {
-          resultBox.innerHTML = `
-            <div style="background:rgba(239,68,68,0.22);border:2px solid #ef4444;border-radius:12px;padding:14px;color:#fecaca;">
-              <div style="font-size:1.05rem;font-weight:900;color:#fca5a5;">⛔ ACCESO DENEGADO — YA INGRESÓ HOY</div>
-              <div style="font-size:0.92rem;font-weight:800;margin-top:6px;">${esc(found.player.name)} (${esc(found.team.name)})</div>
-              <div style="font-size:0.8rem;margin-top:4px;">Este QR ya fue utilizado el día <strong>${esc(todayKey)}</strong> a las <strong>${esc(existing.time)} hs</strong>. Solo se permite 1 ingreso por día.</div>
-            </div>
-          `;
-        }
-        showToast("⛔ Este QR ya ingresó hoy");
-        return;
-      }
-
-      const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      state.qrCheckins[todayKey][found.player.id] = {
-        time: timeStr,
-        name: found.player.name,
-        teamName: found.team.name,
-        roleOrNum
-      };
-      saveState();
-
-      if (resultBox) {
-        resultBox.innerHTML = `
-          <div style="background:rgba(16,185,129,0.22);border:2px solid #10b981;border-radius:12px;padding:14px;color:#ecfdf5;">
-            <div style="font-size:1.05rem;font-weight:900;color:#6ee7b7;">✅ INGRESO AUTORIZADO — PASE VÁLIDO</div>
-            <div style="font-size:0.95rem;font-weight:800;margin-top:6px;">${esc(found.player.name)}</div>
-            <div style="font-size:0.82rem;color:#a7f3d0;">${esc(found.team.name)} • ${esc(roleOrNum)}</div>
-            <div style="font-size:0.78rem;margin-top:4px;color:#cbd5e1;">Registrado hoy (${esc(todayKey)}) a las <strong>${esc(timeStr)} hs</strong>. Bloqueado por el resto del día.</div>
-          </div>
-        `;
-      }
-      showToast(`✅ Ingreso autorizado: ${found.player.name}`);
-      renderQrTodayLog();
-    }
-
-    function renderQrTodayLog() {
-      const logEl = document.getElementById("qrTodayLogList");
-      if (!logEl) return;
-      const todayKey = getTodayDateKey();
-      const map = (state.qrCheckins && state.qrCheckins[todayKey]) || {};
-      const entries = Object.entries(map).reverse();
-      if (!entries.length) {
-        logEl.innerHTML = `<p class="muted" style="text-align:center;padding:10px;">Aún no se escanearon ingresos hoy (${esc(todayKey)}).</p>`;
-        return;
-      }
-      logEl.innerHTML = entries.map(([, info]) => `
-        <div class="alarm-item" style="margin-bottom:5px;">
-          <div>
-            <strong>✅ ${esc(info.name)}</strong> <span class="muted">(${esc(info.teamName)} • ${esc(info.roleOrNum)})</span>
-          </div>
-          <span class="pill-status pill-ok">${esc(info.time)} hs</span>
-        </div>
-      `).join("");
-    }
-
-    function openQrScannerModal() {
-      requireAdmin(() => {
-        const todayKey = getTodayDateKey();
-        openModal(`📷 Lector QR en Vivo — Ingreso (${todayKey})`, `
-          <div style="display:flex;flex-direction:column;gap:12px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span class="sync-pill cloud" id="qrLiveBadge">🟢 Cámara Activa</span>
-              <div style="display:flex;gap:6px;">
-                <button type="button" class="btn btn-ghost btn-sm" id="switchQrCameraBtn" style="display:none;">🔄 Cambiar Cámara</button>
-                <button type="button" class="btn btn-primary btn-sm" id="restartQrCameraBtn">📷 Activar Cámara</button>
-              </div>
-            </div>
-
-            <div style="position:relative;width:100%;background:#050811;border:2px solid var(--accent);border-radius:14px;overflow:hidden;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;">
-              <video id="qrScannerVideo" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;"></video>
-              <div style="position:absolute;inset:18%;border:2px dashed rgba(16,185,129,0.9);border-radius:16px;pointer-events:none;box-shadow:0 0 0 9999px rgba(5,8,17,0.38);"></div>
-              <div id="qrCameraStatusMsg" style="position:absolute;bottom:10px;left:10px;right:10px;text-align:center;font-size:0.76rem;background:rgba(9,14,26,0.88);padding:6px 10px;border-radius:999px;color:#6ee7b7;font-weight:700;">
-                Iniciando cámara... apuntá al QR del jugador
-              </div>
-            </div>
-
-            <div id="qrScanResultBox">
-              <div style="background:var(--bg-elev);border:1px solid var(--border);border-radius:12px;padding:10px;font-size:0.82rem;color:var(--muted);text-align:center;">
-                Escaneo automático directo en pantalla • Válido para <strong>1 solo ingreso por día</strong>.
-              </div>
-            </div>
-
-            <div>
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                <strong style="font-size:0.84rem;">📋 Ingresos registrados hoy (${esc(todayKey)})</strong>
-                <button type="button" class="btn btn-danger btn-sm" id="clearTodayQrBtn">Reiniciar Hoy</button>
-              </div>
-              <div id="qrTodayLogList" style="max-height:150px;overflow-y:auto;"></div>
-            </div>
-          </div>
-        `);
-
-        setTimeout(async () => {
-          renderQrTodayLog();
-
-          const clearBtn = document.getElementById("clearTodayQrBtn");
-          if (clearBtn) {
-            clearBtn.onclick = () => {
-              if (!state.qrCheckins) state.qrCheckins = {};
-              state.qrCheckins[todayKey] = {};
-              saveState();
-              renderQrTodayLog();
-              showToast("🗑️ Registros de ingreso de hoy reiniciados");
-            };
-          }
-
-          let useFrontCamera = false;
-          const video = document.getElementById("qrScannerVideo");
-          const statusMsg = document.getElementById("qrCameraStatusMsg");
-          const liveBadge = document.getElementById("qrLiveBadge");
-          const switchBtn = document.getElementById("switchQrCameraBtn");
-          const restartBtn = document.getElementById("restartQrCameraBtn");
-
-          const startLiveCamera = async () => {
-            if (!video || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-              if (statusMsg) statusMsg.textContent = "⚠️ Este navegador no permite activar la cámara.";
-              if (liveBadge) { liveBadge.className = "sync-pill err"; liveBadge.textContent = "🔴 Sin Cámara"; }
-              return;
-            }
-
-            try {
-              stopQrScanner();
-              if (statusMsg) statusMsg.textContent = "Activando cámara...";
-              qrScannerStream = await navigator.mediaDevices.getUserMedia({
-                video: {
-                  facingMode: useFrontCamera ? "user" : { ideal: "environment" },
-                  width: { ideal: 1280 },
-                  height: { ideal: 720 }
-                },
-                audio: false
-              });
-              video.srcObject = qrScannerStream;
-              await video.play();
-
-              if (liveBadge) { liveBadge.className = "sync-pill cloud"; liveBadge.textContent = "🟢 Cámara Activa"; }
-              if (statusMsg) statusMsg.textContent = "Apuntá la cámara al código QR para validar ingreso";
-
-              try {
-                const devices = await navigator.mediaDevices.enumerateDevices();
-                const videoInputs = devices.filter(d => d.kind === "videoinput");
-                if (switchBtn && videoInputs.length > 1) switchBtn.style.display = "inline-flex";
-              } catch (e) {}
-
-              const detector = ("BarcodeDetector" in window)
-                ? new window.BarcodeDetector({ formats: ["qr_code"] })
-                : null;
-              const offCanvas = document.createElement("canvas");
-              const offCtx = offCanvas.getContext("2d", { willReadFrequently: true });
-
-              const handleDetectedText = (rawVal) => {
-                const now = Date.now();
-                if (rawVal === qrLastScannedToken && now - qrLastScanTimestamp < 3200) return;
-                qrLastScannedToken = rawVal;
-                qrLastScanTimestamp = now;
-                processQrCheckinScan(rawVal);
-              };
-
-              const scanFrame = async () => {
-                if (!qrScannerStream) return;
-                if (video.readyState === video.HAVE_ENOUGH_DATA) {
-                  try {
-                    if (detector) {
-                      const codes = await detector.detect(video);
-                      if (codes && codes.length > 0 && codes[0].rawValue) {
-                        handleDetectedText(codes[0].rawValue);
-                      }
-                    } else if (typeof jsQR !== "undefined") {
-                      offCanvas.width = video.videoWidth;
-                      offCanvas.height = video.videoHeight;
-                      offCtx.drawImage(video, 0, 0, offCanvas.width, offCanvas.height);
-                      const imgData = offCtx.getImageData(0, 0, offCanvas.width, offCanvas.height);
-                      const qr = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: "dontInvert" });
-                      if (qr && qr.data) {
-                        handleDetectedText(qr.data);
-                      }
-                    }
-                  } catch (err) {}
-                }
-                qrScannerRaf = requestAnimationFrame(scanFrame);
-              };
-              qrScannerRaf = requestAnimationFrame(scanFrame);
-            } catch (camErr) {
-              if (liveBadge) { liveBadge.className = "sync-pill err"; liveBadge.textContent = "🔴 Permiso Requerido"; }
-              if (statusMsg) statusMsg.textContent = "⚠️ Habilitá el permiso de cámara en tu navegador y tocá 'Activar Cámara'.";
-            }
-          };
-
-          if (switchBtn) {
-            switchBtn.onclick = () => {
-              useFrontCamera = !useFrontCamera;
-              startLiveCamera();
-            };
-          }
-          if (restartBtn) {
-            restartBtn.onclick = () => startLiveCamera();
-          }
-
-          await startLiveCamera();
-        }, 40);
-      });
-    }
-
     function saveState(skipCloud = false) {
       if (!ui.isAdmin) return;
       state.updatedAt = Date.now();
@@ -1188,6 +802,7 @@
 
     function showToast(msg) {
       const t = document.getElementById("toast");
+      if (!t) return;
       t.textContent = msg;
       t.classList.add("show");
       clearTimeout(window.__toastTimer);
@@ -1197,22 +812,14 @@
     function getTeam(id) { return state.teams.find(t => t.id === id) || null; }
     function getTeamDisplay(id) { return getTeam(id) || { id, name: "Por definir", short: "TBD", color: "#475569", logoUrl: "", players: [], staff: [] }; }
 
-    function findPlayer(personId) {
+    function findPlayer(playerId) {
       for (const team of state.teams) {
-        const p = (team.players || []).find(pl => pl.id === personId);
+        const p = (team.players || []).find(pl => pl.id === playerId);
         if (p) return { player: p, team, isStaff: false };
-        const st = (team.staff || []).find(s => s.id === personId);
-        if (st) return { player: { id: st.id, num: "", name: st.name, role: st.role, isStaff: true }, team, isStaff: true };
+        const st = (team.staff || []).find(s => s.id === playerId);
+        if (st) return { player: { ...st, num: "" }, team, isStaff: true };
       }
       return null;
-    }
-
-    function formatPersonLabel(person) {
-      if (!person) return "Integrante";
-      if (person.isStaff || person.role) {
-        return `[${person.role || "CT"}] ${person.name}`;
-      }
-      return `${formatJerseyDisplay(person.num)} ${person.name}`;
     }
 
     function computeStandings() {
@@ -1237,12 +844,8 @@
     function computePlayerStats() {
       const stats = {};
       state.teams.forEach(t => {
-        (t.players || []).forEach(p => {
-          stats[p.id] = { player: { ...p, isStaff: false }, team: t, isStaff: false, goals: 0, yellow: 0, red: 0, mvp: 0, history: [] };
-        });
-        (t.staff || []).forEach(st => {
-          stats[st.id] = { player: { id: st.id, num: "", name: st.name, role: st.role, isStaff: true }, team: t, isStaff: true, goals: 0, yellow: 0, red: 0, mvp: 0, history: [] };
-        });
+        (t.players || []).forEach(p => { stats[p.id] = { player: p, team: t, isStaff: false, goals: 0, yellow: 0, red: 0, mvp: 0, history: [] }; });
+        (t.staff || []).forEach(st => { stats[st.id] = { player: { ...st, num: "" }, team: t, isStaff: true, goals: 0, yellow: 0, red: 0, mvp: 0, history: [] }; });
       });
       state.matches.forEach(m => {
         const home = getTeamDisplay(m.homeId), away = getTeamDisplay(m.awayId);
@@ -1345,14 +948,24 @@
       }, 30);
     }
 
+    function stopQrScannerCamera() {
+      if (ui.activeQrStream) {
+        try {
+          ui.activeQrStream.getTracks().forEach(track => track.stop());
+        } catch (e) {}
+        ui.activeQrStream = null;
+      }
+    }
+
     function openModal(title, bodyHtml) {
+      stopQrScannerCamera();
       const backdrop = document.getElementById("modalBackdrop"), box = document.getElementById("modalBox");
       box.innerHTML = `<div class="modal-head"><strong style="font-size:1.02rem;">${title}</strong><button type="button" class="btn btn-ghost btn-sm" data-action="close-modal">✕</button></div><div>${bodyHtml}</div>`;
       backdrop.classList.remove("hidden");
     }
 
     function closeModal() {
-      stopQrScanner();
+      stopQrScannerCamera();
       document.getElementById("modalBackdrop").classList.add("hidden");
     }
 
@@ -1425,6 +1038,225 @@
       });
     }
 
+    function openWhatsAppShare(text) {
+      const fullText = `${text}\n\n📲 Ver en vivo: ${window.location.href}`;
+      const url = `https://wa.me/?text=${encodeURIComponent(fullText)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function shareFixtureWhatsApp() {
+      const rounds = [...new Set(state.matches.map(m => m.round))].sort((a, b) => a - b);
+      const targetRounds = ui.filterRound !== "all" ? [Number(ui.filterRound)] : rounds.slice(-1);
+      if (!targetRounds.length) { showToast("⚠️ No hay partidos para compartir"); return; }
+      const r = targetRounds[0];
+      const list = state.matches.filter(m => Number(m.round) === r);
+      const lines = [`🏆 *${state.tournament.name.toUpperCase()}*`, `📅 *FECHA ${r}*`, ``];
+      list.forEach(m => {
+        const home = getTeamDisplay(m.homeId);
+        if (m.status === "libre" || m.awayId === "LIBRE") {
+          lines.push(`⏸️ *${home.name}* — FECHA LIBRE`);
+          return;
+        }
+        const away = getTeamDisplay(m.awayId);
+        const sched = formatMatchSchedule(m);
+        if (m.status === "finalizado" || m.status === "en_juego") {
+          lines.push(`⚽ *${home.name}* ${m.homeGoals} - ${m.awayGoals} *${away.name}* ${m.status === "en_juego" ? "(EN VIVO)" : ""}`);
+        } else {
+          lines.push(`🆚 *${home.name}* vs *${away.name}*${sched ? ` (${sched})` : ""}`);
+        }
+      });
+      openWhatsAppShare(lines.join("\n"));
+    }
+
+    function shareStandingsWhatsApp() {
+      const rows = computeStandings();
+      if (!rows.length) { showToast("⚠️ No hay posiciones para compartir"); return; }
+      const lines = [`🏆 *${state.tournament.name.toUpperCase()}*`, `📊 *TABLA DE POSICIONES (TOP 8)*`, ``];
+      rows.forEach((r, idx) => {
+        const mark = idx < 8 ? "🟢" : "⚪";
+        lines.push(`${mark} *${idx + 1}. ${r.team.name}* — *${r.pts} pts* (${r.pj} PJ | DG ${r.dg > 0 ? "+" + r.dg : r.dg})`);
+      });
+      openWhatsAppShare(lines.join("\n"));
+    }
+
+    function generateMatchFlyerPng(matchId) {
+      const m = state.matches.find(x => x.id === matchId);
+      if (!m) return;
+      const home = getTeamDisplay(m.homeId);
+      const away = getTeamDisplay(m.awayId);
+      const mvpInfo = m.mvpPlayerId ? findPlayer(m.mvpPlayerId) : null;
+      const mvpText = mvpInfo ? `${mvpInfo.player.name} (${mvpInfo.team.short})` : (m.mvpCustom || "");
+
+      const homeGoalItems = [];
+      const awayGoalItems = [];
+      (m.goals || []).forEach(g => {
+        const fp = findPlayer(g.playerId);
+        if (!fp) return;
+        const cnt = Math.max(1, Number(g.count) || 1);
+        const label = `⚽ ${fp.player.name}${cnt > 1 ? ` x${cnt}` : ""}`;
+        if (g.teamId === m.homeId) homeGoalItems.push(label);
+        else if (g.teamId === m.awayId) awayGoalItems.push(label);
+      });
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1080;
+      const ctx = canvas.getContext("2d");
+
+      const loadImageSafe = (src) => new Promise((resolve) => {
+        if (!src) { resolve(null); return; }
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+
+      const fitFontSize = (text, maxWidth, startSize, minSize = 24) => {
+        let size = startSize;
+        while (size > minSize) {
+          ctx.font = `900 ${size}px sans-serif`;
+          if (ctx.measureText(text).width <= maxWidth) break;
+          size -= 2;
+        }
+        return size;
+      };
+
+      const watermarkSrc = state.tournament.watermarkUrl || state.tournament.logoUrl || "";
+
+      Promise.all([loadImageSafe(home.logoUrl), loadImageSafe(away.logoUrl), loadImageSafe(watermarkSrc)]).then(([homeImg, awayImg, wmImg]) => {
+        const bgGrad = ctx.createLinearGradient(0, 0, 1080, 1080);
+        bgGrad.addColorStop(0, "#070b14");
+        bgGrad.addColorStop(0.5, "#0f172a");
+        bgGrad.addColorStop(1, "#022c22");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 1080, 1080);
+
+        ctx.strokeStyle = "#10b981";
+        ctx.lineWidth = 8;
+        ctx.strokeRect(36, 36, 1008, 1008);
+
+        ctx.fillStyle = "#10b981";
+        ctx.font = "900 32px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`FECHA ${m.round} • ${m.status === "finalizado" ? "RESULTADO FINAL" : "EN VIVO"}`, 540, 118);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 50px sans-serif";
+        ctx.fillText((state.tournament.name || "COPA 1928").toUpperCase(), 540, 182);
+
+        if (wmImg) {
+          ctx.save();
+          ctx.globalAlpha = 0.14;
+          const wmSize = 620;
+          const wmX = (1080 - wmSize) / 2;
+          const wmY = 230;
+          const minSide = Math.min(wmImg.width || wmSize, wmImg.height || wmSize);
+          const sx = ((wmImg.width || wmSize) - minSide) / 2;
+          const sy = ((wmImg.height || wmSize) - minSide) / 2;
+          ctx.drawImage(wmImg, sx, sy, minSide, minSide, wmX, wmY, wmSize, wmSize);
+          ctx.restore();
+        }
+
+        const drawShield = (team, img, cx, cy) => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(cx - 88, cy - 88, 176, 176, 32);
+          ctx.clip();
+          if (img) {
+            ctx.drawImage(img, cx - 88, cy - 88, 176, 176);
+          } else {
+            ctx.fillStyle = team.color || "#10b981";
+            ctx.fillRect(cx - 88, cy - 88, 176, 176);
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "900 54px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText((team.short || "EQ").slice(0, 3), cx, cy + 18);
+          }
+          ctx.restore();
+          ctx.strokeStyle = "rgba(255,255,255,0.28)";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.roundRect(cx - 88, cy - 88, 176, 176, 32);
+          ctx.stroke();
+        };
+
+        const leftCx = 295;
+        const rightCx = 785;
+
+        drawShield(home, homeImg, leftCx, 330);
+        drawShield(away, awayImg, rightCx, 330);
+
+        const homeTitle = home.name.toUpperCase();
+        const awayTitle = away.name.toUpperCase();
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.font = `900 ${fitFontSize(homeTitle, 410, 34, 22)}px sans-serif`;
+        ctx.fillText(homeTitle, leftCx, 468);
+        ctx.font = `900 ${fitFontSize(awayTitle, 410, 34, 22)}px sans-serif`;
+        ctx.fillText(awayTitle, rightCx, 468);
+
+        const boxW = 310;
+        const boxH = 148;
+        const boxY = 498;
+        const drawTeamScoreBox = (cx, goals, isWinner) => {
+          ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+          ctx.beginPath();
+          ctx.roundRect(cx - boxW / 2, boxY, boxW, boxH, 24);
+          ctx.fill();
+          ctx.strokeStyle = isWinner ? "#10b981" : "rgba(255, 255, 255, 0.85)";
+          ctx.lineWidth = 6;
+          ctx.stroke();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 104px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(String(goals), cx, boxY + 109);
+        };
+
+        const hg = Number(m.homeGoals) || 0;
+        const ag = Number(m.awayGoals) || 0;
+        drawTeamScoreBox(leftCx, hg, hg > ag);
+        drawTeamScoreBox(rightCx, ag, ag > hg);
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "900 32px sans-serif";
+        ctx.fillText("VS", 540, boxY + 86);
+
+        ctx.font = "700 23px sans-serif";
+        ctx.fillStyle = "#6ee7b7";
+        homeGoalItems.slice(0, 4).forEach((line, idx) => {
+          ctx.fillText(line.slice(0, 26), leftCx, 690 + idx * 32);
+        });
+        awayGoalItems.slice(0, 4).forEach((line, idx) => {
+          ctx.fillText(line.slice(0, 26), rightCx, 690 + idx * 32);
+        });
+
+        if (mvpText) {
+          ctx.fillStyle = "rgba(245, 158, 11, 0.2)";
+          ctx.beginPath();
+          ctx.roundRect(140, 835, 800, 92, 22);
+          ctx.fill();
+          ctx.strokeStyle = "#f59e0b";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.fillStyle = "#fcd34d";
+          ctx.font = "900 30px sans-serif";
+          ctx.fillText(`⭐ MVP DEL PARTIDO: ${mvpText.toUpperCase()}`, 540, 891);
+        }
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "700 22px sans-serif";
+        ctx.fillText(formatMatchSchedule(m) || state.tournament.subtitle || "", 540, 985);
+
+        const a = document.createElement("a");
+        a.download = `placa-fecha-${m.round}-${home.short}-vs-${away.short}.png`;
+        a.href = canvas.toDataURL("image/png");
+        a.click();
+        showToast("📸 Placa del partido descargada");
+      });
+    }
+
     function renderFixture() {
       const rounds = [...new Set(state.matches.map(m => m.round))].sort((a, b) => a - b);
       const filtered = state.matches.filter(m => {
@@ -1436,9 +1268,9 @@
       let html = `
         <div class="card-header">
           <div class="card-title">📅 Fixture de Partidos</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <button type="button" class="btn btn-ghost btn-sm" data-action="share-fixture-wa">📲 Compartir WhatsApp</button>
-            ${ui.isAdmin ? `<button type="button" class="btn btn-primary btn-sm" data-action="open-new-match">+ Nuevo Partido / Libre</button>` : `<span class="muted">Tocá un equipo para ver su plantel y CT</span>`}
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-whatsapp btn-sm" data-action="share-fixture-wa">📲 Compartir WhatsApp</button>
+            ${ui.isAdmin ? `<button type="button" class="btn btn-primary btn-sm" data-action="open-new-match">+ Nuevo Partido / Libre</button>` : ""}
           </div>
         </div>
         <div class="filters-row">
@@ -1490,29 +1322,21 @@
         const statusLabel = m.status === "finalizado" ? "Finalizado" : m.status === "en_juego" ? "En Juego" : "Programado";
         const scheduleLabel = formatMatchSchedule(m) || "Horario a confirmar";
         const mvpInfo = m.mvpPlayerId ? findPlayer(m.mvpPlayerId) : null;
-        const mvpText = mvpInfo ? formatPersonLabel(mvpInfo.player) : (m.mvpCustom || "");
+        const mvpText = mvpInfo ? `${formatJerseyDisplay(mvpInfo.player.num)} ${mvpInfo.player.name}` : (m.mvpCustom || "");
 
-        const aggregateTeamGoals = (teamId) => {
-          const map = new Map();
-          (m.goals || []).forEach(g => {
-            const found = findPlayer(g.playerId);
-            const gTeamId = g.teamId || (found ? found.team.id : "");
-            if (gTeamId !== teamId) return;
+        const groupTeamGoals = (teamId) => {
+          const map = {};
+          (m.goals || []).filter(g => g.teamId === teamId).forEach(g => {
+            const fp = findPlayer(g.playerId);
+            if (!fp) return;
             const qty = Math.max(1, Number(g.count) || 1);
-            const key = g.playerId || (found ? found.player.id : Math.random().toString(36));
-            if (!map.has(key)) {
-              map.set(key, {
-                name: found ? found.player.name : "Jugador",
-                count: 0
-              });
-            }
-            map.get(key).count += qty;
+            if (!map[g.playerId]) map[g.playerId] = { name: fp.player.name, count: 0 };
+            map[g.playerId].count += qty;
           });
-          return Array.from(map.values());
+          return Object.values(map);
         };
-
-        const homeScorers = aggregateTeamGoals(home.id);
-        const awayScorers = aggregateTeamGoals(away.id);
+        const homeScorers = groupTeamGoals(m.homeId);
+        const awayScorers = groupTeamGoals(m.awayId);
 
         html += `
           <div class="match-card">
@@ -1526,12 +1350,8 @@
                 <div class="team-name">${esc(home.name)}</div>
                 <div class="team-hint">👥 Ver plantel (${home.players.length})</div>
                 ${homeScorers.length ? `
-                  <div style="margin-top:4px;display:flex;flex-direction:column;gap:2px;width:100%;">
-                    ${homeScorers.map(sc => `
-                      <div style="font-size:0.74rem;font-weight:700;color:#6ee7b7;line-height:1.25;">
-                        ⚽ ${esc(sc.name)}${sc.count > 1 ? ` <strong>x${sc.count}</strong>` : ""}
-                      </div>
-                    `).join("")}
+                  <div class="team-scorers-list">
+                    ${homeScorers.map(sc => `<div class="team-scorer-item">⚽ ${esc(sc.name)}${sc.count > 1 ? ` x${sc.count}` : ""}</div>`).join("")}
                   </div>
                 ` : ""}
               </div>
@@ -1545,12 +1365,8 @@
                 <div class="team-name">${esc(away.name)}</div>
                 <div class="team-hint">👥 Ver plantel (${away.players.length})</div>
                 ${awayScorers.length ? `
-                  <div style="margin-top:4px;display:flex;flex-direction:column;gap:2px;width:100%;">
-                    ${awayScorers.map(sc => `
-                      <div style="font-size:0.74rem;font-weight:700;color:#6ee7b7;line-height:1.25;">
-                        ⚽ ${esc(sc.name)}${sc.count > 1 ? ` <strong>x${sc.count}</strong>` : ""}
-                      </div>
-                    `).join("")}
+                  <div class="team-scorers-list">
+                    ${awayScorers.map(sc => `<div class="team-scorer-item">⚽ ${esc(sc.name)}${sc.count > 1 ? ` x${sc.count}` : ""}</div>`).join("")}
                   </div>
                 ` : ""}
               </div>
@@ -1559,12 +1375,12 @@
               ${mvpText ? `<span class="event-chip mvp">⭐ MVP: ${esc(mvpText)}</span>` : ""}
               ${(m.cards || []).map(c => {
                 const found = findPlayer(c.playerId);
-                const pLabel = found ? formatPersonLabel(found.player) : "Integrante";
+                const pLabel = found ? `${found.isStaff ? `[${found.player.role || "CT"}]` : formatJerseyDisplay(found.player.num)} ${found.player.name}` : "Integrante";
                 return `<span class="event-chip">${c.type === "red" ? "🟥" : "🟨"} ${esc(pLabel)}</span>`;
               }).join("")}
               <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-ghost btn-sm" data-action="generate-match-flyer" data-match-id="${m.id}">📸 Placa</button>
-                ${ui.isAdmin ? `<button type="button" class="btn btn-gold btn-sm" data-action="edit-match" data-match-id="${m.id}">✏️ Editar Resultado / Tarjetas</button>` : ""}
+                ${hasScore ? `<button type="button" class="btn btn-ghost btn-sm" data-action="download-match-flyer" data-match-id="${m.id}">📸 Placa</button>` : ""}
+                ${ui.isAdmin ? `<button type="button" class="btn btn-gold btn-sm" data-action="edit-match" data-match-id="${m.id}">✏️ Editar Resultado</button>` : ""}
               </div>
             </div>
           </div>
@@ -1580,8 +1396,8 @@
           <div class="card-header">
             <div class="card-title">🏆 Tabla de Posiciones</div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-              <span class="muted">Clasifican los primeros 8 a Cuartos</span>
-              <button type="button" class="btn btn-ghost btn-sm" data-action="share-standings-wa">📲 Compartir Tabla</button>
+              <button type="button" class="btn btn-whatsapp btn-sm" data-action="share-standings-wa">📲 Compartir Tabla</button>
+              <span class="muted">Clasifican Top 8</span>
             </div>
           </div>
           <div class="table-wrap">
@@ -1622,10 +1438,11 @@
       const ag = Number(m.awayGoals) || 0;
       if (hg > ag) return m.homeId;
       if (ag > hg) return m.awayId;
-      const hasPen = m.homePen !== "" && m.awayPen !== "" && m.homePen !== undefined && m.awayPen !== undefined && m.homePen !== null && m.awayPen !== null;
-      if (hasPen) {
-        if (Number(m.homePen) > Number(m.awayPen)) return m.homeId;
-        if (Number(m.awayPen) > Number(m.homePen)) return m.awayId;
+      const hp = m.homePenalties !== "" && m.homePenalties !== null && m.homePenalties !== undefined ? Number(m.homePenalties) : NaN;
+      const ap = m.awayPenalties !== "" && m.awayPenalties !== null && m.awayPenalties !== undefined ? Number(m.awayPenalties) : NaN;
+      if (!Number.isNaN(hp) && !Number.isNaN(ap)) {
+        if (hp > ap) return m.homeId;
+        if (ap > hp) return m.awayId;
       }
       return "";
     }
@@ -1643,26 +1460,27 @@
           <div class="card-title">⚔️ Fase Eliminatoria (Top 8)</div>
           ${ui.isAdmin ? `
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-gold btn-sm" data-action="seed-playoffs-top8">⚡ Cargar Cruces desde Top 8</button>
+              <button type="button" class="btn btn-gold btn-sm" data-action="seed-playoffs-top8">⚡ Cargar Cruces Top 8</button>
               <button type="button" class="btn btn-primary btn-sm" data-action="advance-playoff-winners">⏭️ Avanzar Ganadores</button>
             </div>
-          ` : `<span class="muted">1° vs 8° • 4° vs 5° • 2° vs 7° • 3° vs 6° (Empate define por penales)</span>`}
+          ` : `<span class="muted">1° vs 8° • 4° vs 5° • 2° vs 7° • 3° vs 6°</span>`}
         </div>
       `;
 
       stages.forEach(st => {
         html += `<div class="card"><div class="card-header"><div class="card-title">${st.title}</div></div><div class="grid-2">`;
         st.list.forEach((m, idx) => {
-          const home = m.homeId ? getTeamDisplay(m.homeId) : { id: "", name: "A definir", short: "TBD", color: "#334155", logoUrl: "", players: [], staff: [] };
-          const away = m.awayId ? getTeamDisplay(m.awayId) : { id: "", name: "A definir", short: "TBD", color: "#334155", logoUrl: "", players: [], staff: [] };
+          const home = m.homeId ? getTeamDisplay(m.homeId) : { id: "", name: "A definir", short: "TBD", color: "#334155", logoUrl: "", players: [] };
+          const away = m.awayId ? getTeamDisplay(m.awayId) : { id: "", name: "A definir", short: "TBD", color: "#334155", logoUrl: "", players: [] };
           const hg = Number(m.homeGoals) || 0;
           const ag = Number(m.awayGoals) || 0;
-          const hasPen = m.homePen !== "" && m.awayPen !== "" && m.homePen !== undefined && m.awayPen !== undefined && m.homePen !== null && m.awayPen !== null;
+          const hasPen = m.homePenalties !== "" && m.awayPenalties !== "" && m.homePenalties !== undefined && m.awayPenalties !== undefined;
           const hasScore = m.status === "finalizado" || m.status === "en_juego" || hg > 0 || ag > 0 || hasPen;
-          const isTied = hasScore && hg === ag;
-          const winnerId = getPlayoffWinnerId(m);
           const statusLabel = m.status === "finalizado" ? "Finalizado" : m.status === "en_juego" ? "En Juego" : "Programado";
           const scheduleText = formatMatchSchedule(m);
+          const winnerId = getPlayoffWinnerId(m);
+          const homeWon = winnerId && winnerId === home.id;
+          const awayWon = winnerId && winnerId === away.id;
           html += `
             <div style="background:var(--bg-elev);border:1px solid var(--border);border-radius:12px;padding:12px;">
               <div class="match-meta">
@@ -1670,23 +1488,23 @@
                 <span class="status-pill status-${m.status}">${statusLabel}</span>
               </div>
               <div class="match-scoreboard">
-                <div class="team-tap ${winnerId && winnerId === home.id ? "winner-highlight" : ""}" ${home.id ? `data-action="open-roster" data-team-id="${home.id}"` : ""}>
+                <div class="team-tap" style="${homeWon ? "border-color:var(--accent);background:rgba(16,185,129,0.12);" : ""}" ${home.id ? `data-action="open-roster" data-team-id="${home.id}"` : ""}>
                   ${renderTeamBadge(home, 40)}
                   <div class="team-name">${esc(home.name)}</div>
-                  ${winnerId && winnerId === home.id ? `<span class="team-hint">✅ Clasificado</span>` : ""}
+                  ${homeWon ? `<div class="team-hint">✅ Clasificado</div>` : ""}
                 </div>
-                <div style="display:flex;flex-direction:column;align-items:center;gap:5px;">
+                <div style="text-align:center;">
                   <div class="score-box">
                     <span>${hasScore ? hg : "-"}</span>
                     <span style="color:var(--muted);font-size:0.9rem;">:</span>
                     <span>${hasScore ? ag : "-"}</span>
                   </div>
-                  ${hasPen ? `<span class="penalty-pill">🎯 Penales: ${esc(m.homePen)} - ${esc(m.awayPen)}</span>` : (isTied ? `<span class="muted" style="font-size:0.7rem;">Empate • Falta penales</span>` : "")}
+                  ${hasPen ? `<div style="font-size:0.74rem;color:#fcd34d;font-weight:800;margin-top:5px;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.4);padding:2px 8px;border-radius:999px;">🎯 Penales: ${esc(m.homePenalties)} - ${esc(m.awayPenalties)}</div>` : ""}
                 </div>
-                <div class="team-tap ${winnerId && winnerId === away.id ? "winner-highlight" : ""}" ${away.id ? `data-action="open-roster" data-team-id="${away.id}"` : ""}>
+                <div class="team-tap" style="${awayWon ? "border-color:var(--accent);background:rgba(16,185,129,0.12);" : ""}" ${away.id ? `data-action="open-roster" data-team-id="${away.id}"` : ""}>
                   ${renderTeamBadge(away, 40)}
                   <div class="team-name">${esc(away.name)}</div>
-                  ${winnerId && winnerId === away.id ? `<span class="team-hint">✅ Clasificado</span>` : ""}
+                  ${awayWon ? `<div class="team-hint">✅ Clasificado</div>` : ""}
                 </div>
               </div>
               ${ui.isAdmin ? `
@@ -1704,72 +1522,71 @@
     }
 
     function renderScorers() {
-      const scorersList = Object.values(computePlayerStats())
-        .filter(s => !s.isStaff && s.goals > 0)
+      const statsList = Object.values(computePlayerStats())
+        .filter(s => s.goals > 0)
         .sort((a, b) => b.goals - a.goals || a.player.name.localeCompare(b.player.name));
 
-      const cleanSheetList = computeStandings()
-        .filter(r => r.pj > 0)
-        .sort((a, b) => a.gc - b.gc || b.pj - a.pj || a.team.name.localeCompare(b.team.name));
+      const standings = computeStandings().filter(r => r.pj > 0);
+      const bestDefense = [...standings].sort((a, b) => a.gc - b.gc || (a.gc / a.pj) - (b.gc / b.pj));
 
       return `
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">⚽ Tabla de Goleadores</div>
-              <span class="muted">Goles cargados en el Fixture</span>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th class="num-col">#</th>
-                    <th>Jugador</th>
-                    <th>Equipo</th>
-                    <th class="num-col">Goles</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${scorersList.length ? scorersList.map((s, idx) => `
-                    <tr class="${idx < 3 ? "qualify-row" : ""}">
-                      <td class="num-col"><strong>${idx === 0 ? "👟 1" : idx + 1}</strong></td>
-                      <td><strong>${formatJerseyDisplay(s.player.num)}</strong> ${esc(s.player.name)}</td>
-                      <td><div style="display:inline-flex;align-items:center;gap:6px;">${renderTeamMiniBadge(s.team)}<span>${esc(s.team.name)}</span></div></td>
-                      <td class="pts-col">⚽ ${s.goals}</td>
-                    </tr>
-                  `).join("") : `<tr><td colspan="4" style="text-align:center;" class="muted">Aún no se cargaron goleadores en los partidos.</td></tr>`}
-                </tbody>
-              </table>
-            </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⚽ Tabla de Goleadores del Torneo</div>
+            <span class="muted">Actualizado desde los goles cargados en cada partido</span>
           </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">🧤 Valla Menos Vencida</div>
-              <span class="muted">Menor cantidad de goles recibidos</span>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th class="num-col">#</th>
-                    <th>Equipo</th>
-                    <th class="num-col">PJ</th>
-                    <th class="num-col">GC</th>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="num-col">#</th>
+                  <th>Jugador</th>
+                  <th>Equipo</th>
+                  <th class="num-col">Goles</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${statsList.length ? statsList.map((s, idx) => `
+                  <tr class="${idx < 3 ? "qualify-row" : ""}">
+                    <td class="num-col"><strong>${idx === 0 ? "👟 1" : idx + 1}</strong></td>
+                    <td><strong>${formatJerseyDisplay(s.player.num)}</strong> ${esc(s.player.name)}</td>
+                    <td><div style="display:inline-flex;align-items:center;gap:6px;">${renderTeamMiniBadge(s.team)}<span>${esc(s.team.name)}</span></div></td>
+                    <td class="pts-col">⚽ ${s.goals}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  ${cleanSheetList.length ? cleanSheetList.map((r, idx) => `
-                    <tr class="${idx === 0 ? "qualify-row" : ""}">
-                      <td class="num-col"><strong>${idx === 0 ? "🧤 1" : idx + 1}</strong></td>
-                      <td><div style="display:inline-flex;align-items:center;gap:6px;">${renderTeamMiniBadge(r.team)}<span>${esc(r.team.name)}</span></div></td>
-                      <td class="num-col">${r.pj}</td>
-                      <td class="pts-col">${r.gc}</td>
-                    </tr>
-                  `).join("") : `<tr><td colspan="4" style="text-align:center;" class="muted">Se calcula automáticamente al jugarse los partidos.</td></tr>`}
-                </tbody>
-              </table>
-            </div>
+                `).join("") : `<tr><td colspan="4" style="text-align:center;" class="muted">Aún no hay goleadores registrados. Cargalos al editar un partido.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🧤 Valla Menos Vencida</div>
+            <span class="muted">Ranking por menor cantidad de goles recibidos</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="num-col">#</th>
+                  <th>Equipo</th>
+                  <th class="num-col">PJ</th>
+                  <th class="num-col">Goles Recibidos</th>
+                  <th class="num-col">Promedio</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${bestDefense.length ? bestDefense.map((r, idx) => `
+                  <tr class="${idx === 0 ? "qualify-row" : ""}">
+                    <td class="num-col"><strong>${idx === 0 ? "🧤 1" : idx + 1}</strong></td>
+                    <td><div style="display:inline-flex;align-items:center;gap:6px;">${renderTeamMiniBadge(r.team)}<span>${esc(r.team.name)}</span></div></td>
+                    <td class="num-col">${r.pj}</td>
+                    <td class="pts-col">${r.gc}</td>
+                    <td class="num-col">${(r.gc / r.pj).toFixed(2)}</td>
+                  </tr>
+                `).join("") : `<tr><td colspan="5" style="text-align:center;" class="muted">Aún no hay partidos jugados.</td></tr>`}
+              </tbody>
+            </table>
           </div>
         </div>
       `;
@@ -1778,20 +1595,18 @@
     function renderRules() {
       const r = state.rules || createEmptyState().rules;
       return `
-        ${r.urgentNotice && r.urgentNotice.trim() ? `
-          <div class="card" style="border-color:rgba(245,158,11,0.65);background:linear-gradient(135deg, rgba(245,158,11,0.16), var(--card));">
-            <div class="card-header" style="margin-bottom:6px;">
-              <div class="card-title" style="color:#fcd34d;">📢 Comunicado Oficial del Torneo</div>
-            </div>
-            <p style="white-space:pre-line;font-size:0.92rem;color:#fef3c7;">${esc(r.urgentNotice)}</p>
+        ${r.notice ? `
+          <div class="notice-highlight">
+            <div style="font-weight:900;color:#fcd34d;margin-bottom:4px;">📢 COMUNICADO OFICIAL</div>
+            <div style="font-size:0.9rem;color:#fef3c7;">${esc(r.notice)}</div>
           </div>
         ` : ""}
         <div class="card">
           <div class="card-header">
-            <div class="card-title">📜 Reglamento Oficial del Torneo</div>
-            ${ui.isAdmin ? `<button type="button" class="btn btn-gold btn-sm" data-action="open-rules-editor">✏️ Editar Reglamento y Comunicados</button>` : `<span class="muted">Normativa vigente</span>`}
+            <div class="card-title">📜 ${esc(r.title || "Reglamento Oficial y Comunicados")}</div>
+            ${ui.isAdmin ? `<button type="button" class="btn btn-gold btn-sm" data-action="open-rules-editor">✏️ Editar Reglamento / Aviso</button>` : ""}
           </div>
-          <div style="white-space:pre-line;font-size:0.9rem;line-height:1.65;color:var(--text);">${esc(r.text || "")}</div>
+          <div class="rules-body">${esc(r.content || "Sin reglamento cargado.")}</div>
         </div>
       `;
     }
@@ -1858,7 +1673,7 @@
         });
 
       const allEvents = [];
-      allStats.forEach(s => { s.history.forEach(h => allEvents.push({ ...h, player: s.player, team: s.team })); });
+      allStats.forEach(s => { s.history.forEach(h => allEvents.push({ ...h, player: s.player, team: s.team, isStaff: s.isStaff })); });
 
       if (!ui.isAdmin) {
         return `
@@ -1870,7 +1685,7 @@
             ${allEvents.length ? allEvents.map(ev => `
               <div class="alarm-item" style="margin-bottom:6px;">
                 <div>
-                  <span>${ev.type === "red" ? "🟥" : "🟨"} <strong>${esc(formatPersonLabel(ev.player))}</strong> (${esc(ev.team.short)})</span>
+                  <span>${ev.type === "red" ? "🟥" : "🟨"} <strong>${ev.isStaff ? `[${esc(ev.player.role || "CT")}]` : formatJerseyDisplay(ev.player.num)} ${esc(ev.player.name)}</strong> (${esc(ev.team.short)})</span>
                   <div class="muted" style="font-size:0.74rem;">${esc(ev.context)} ${ev.note ? "• " + esc(ev.note) : ""}</div>
                 </div>
               </div>
@@ -1892,23 +1707,23 @@
 
           <div class="alarm-grid">
             <div class="alarm-box red-alarm">
-              <strong style="color:#fca5a5;font-size:0.86rem;">🚨 ALARMA ROJA — SUSPENDIDOS / EXPULSADOS (${suspendedList.length})</strong>
+              <strong style="color:#fca5a5;font-size:0.86rem;">🚨 ALARMA ROJA — SUSPENDIDOS (${suspendedList.length})</strong>
               ${suspendedList.length ? suspendedList.map(s => `
                 <div class="alarm-item">
-                  <span><strong>${esc(formatPersonLabel(s.player))}</strong> <span class="muted">(${esc(s.team.short)})</span></span>
+                  <span><strong>${s.isStaff ? `[${esc(s.player.role || "CT")}]` : formatJerseyDisplay(s.player.num)} ${esc(s.player.name)}</strong> <span class="muted">(${esc(s.team.short)})</span></span>
                   <span>🟨${s.yellow} 🟥${s.red}</span>
                 </div>
-              `).join("") : `<p class="muted" style="margin-top:6px;">Sin suspendidos actualmente.</p>`}
+              `).join("") : `<p class="muted" style="margin-top:6px;">Sin jugadores ni cuerpo técnico suspendidos actualmente.</p>`}
             </div>
 
             <div class="alarm-box yellow-alarm">
               <strong style="color:#fde047;font-size:0.86rem;">⚠️ ALARMA AMARILLA — EN CAPILLA (${warningList.length})</strong>
               ${warningList.length ? warningList.map(s => `
                 <div class="alarm-item">
-                  <span><strong>${esc(formatPersonLabel(s.player))}</strong> <span class="muted">(${esc(s.team.short)})</span></span>
+                  <span><strong>${s.isStaff ? `[${esc(s.player.role || "CT")}]` : formatJerseyDisplay(s.player.num)} ${esc(s.player.name)}</strong> <span class="muted">(${esc(s.team.short)})</span></span>
                   <span>🟨${s.yellow}/${cfg.yellowSuspendLimit}</span>
                 </div>
-              `).join("") : `<p class="muted" style="margin-top:6px;">Sin amonestados en capilla.</p>`}
+              `).join("") : `<p class="muted" style="margin-top:6px;">Sin jugadores ni cuerpo técnico en capilla.</p>`}
             </div>
           </div>
         </div>
@@ -1922,7 +1737,7 @@
             <table>
               <thead>
                 <tr>
-                  <th>Jugador / Cuerpo Técnico</th><th>Equipo</th><th class="num-col">🟨</th><th class="num-col">🟥</th><th>Estado</th><th>Edición Rápida Admin</th>
+                  <th>Integrante</th><th>Equipo</th><th class="num-col">🟨</th><th class="num-col">🟥</th><th>Estado</th><th>Edición Rápida Admin</th>
                 </tr>
               </thead>
               <tbody>
@@ -1933,12 +1748,10 @@
                     ? `<span class="pill-status pill-warning">⚠️ EN CAPILLA</span>`
                     : `<span class="pill-status pill-ok">✅ HABILITADO</span>`;
                   const curOverride = state.playerStatusOverrides[s.player.id] || "auto";
-                  const personDisplay = s.isStaff
-                    ? `<span class="staff-role-pill">${esc(s.player.role || "CT")}</span> <strong>${esc(s.player.name)}</strong>`
-                    : `<strong>${formatJerseyDisplay(s.player.num)}</strong> ${esc(s.player.name)}`;
+                  const idLabel = s.isStaff ? `<span style="color:#7dd3fc;font-weight:800;">[${esc(s.player.role || "CT")}]</span>` : `<strong>${formatJerseyDisplay(s.player.num)}</strong>`;
                   return `
                     <tr>
-                      <td>${personDisplay}</td>
+                      <td>${idLabel} ${esc(s.player.name)}</td>
                       <td><div style="display:inline-flex;align-items:center;gap:6px;">${renderTeamMiniBadge(s.team)}<span>${esc(s.team.name)}</span></div></td>
                       <td class="num-col"><strong>${s.yellow}</strong></td>
                       <td class="num-col"><strong>${s.red}</strong></td>
@@ -1970,7 +1783,7 @@
           ${allEvents.length ? allEvents.map(ev => `
             <div class="alarm-item" style="margin-bottom:6px;">
               <div>
-                <span>${ev.type === "red" ? "🟥" : "🟨"} <strong>${esc(formatPersonLabel(ev.player))}</strong> (${esc(ev.team.short)})</span>
+                <span>${ev.type === "red" ? "🟥" : "🟨"} <strong>${ev.isStaff ? `[${esc(ev.player.role || "CT")}]` : formatJerseyDisplay(ev.player.num)} ${esc(ev.player.name)}</strong> (${esc(ev.team.short)})</span>
                 <div class="muted" style="font-size:0.74rem;">${esc(ev.context)} ${ev.note ? "• " + esc(ev.note) : ""}</div>
               </div>
               <div style="display:flex;gap:6px;align-items:center;">
@@ -1981,6 +1794,13 @@
           `).join("") : `<p class="muted">Sin registros en el historial disciplinario.</p>`}
         </div>
       `;
+    }
+
+    function getRoundMvpIds(roundNum) {
+      const val = state.roundMvps ? state.roundMvps[String(roundNum)] : null;
+      if (Array.isArray(val)) return val.filter(Boolean).slice(0, 5);
+      if (typeof val === "string" && val.trim()) return [val.trim()];
+      return [];
     }
 
     function renderRoundMvp() {
@@ -1994,8 +1814,8 @@
 
       let html = `
         <div class="card-header">
-          <div class="card-title">🏅 Jugadores de la Fecha (1 a 5 por jornada)</div>
-          <span class="muted">Destacados por jornada</span>
+          <div class="card-title">🏅 Jugadores de la Fecha</div>
+          <span class="muted">Hasta 5 destacados por jornada</span>
         </div>
       `;
 
@@ -2006,42 +1826,41 @@
 
       html += `<div class="grid-2">`;
       rounds.forEach(r => {
-        const rawVal = state.roundMvps ? state.roundMvps[String(r)] : null;
-        const selectedIds = Array.isArray(rawVal)
-          ? rawVal.filter(Boolean).slice(0, 5)
-          : (typeof rawVal === "string" && rawVal ? [rawVal] : []);
-        const validPlayers = selectedIds.map(id => findPlayer(id)).filter(Boolean);
-
+        const selectedIds = getRoundMvpIds(r);
         html += `
           <div class="card" style="margin-bottom:0;">
             <div class="match-meta">
               <span><strong>Fecha ${r}</strong></span>
-              <span class="status-pill status-finalizado">🏅 ${validPlayers.length} / 5 Destacados</span>
+              <span class="status-pill status-finalizado">🏅 ${selectedIds.length} / 5 Destacados</span>
             </div>
-            ${validPlayers.length ? `
-              <div style="display:flex;flex-direction:column;gap:8px;padding:6px 0;">
-                ${validPlayers.map((found, idx) => `
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg-elev);border:1px solid var(--border);border-radius:10px;padding:8px 10px;">
-                    <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-                      <strong style="color:var(--gold);font-size:0.85rem;">#${idx + 1}</strong>
-                      ${renderTeamBadge(found.team, 38)}
-                      <div style="min-width:0;">
-                        <div style="font-size:0.92rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${formatJerseyDisplay(found.player.num)} ${esc(found.player.name)}</div>
-                        <div class="muted" style="font-size:0.75rem;">${esc(found.team.name)}</div>
+            ${selectedIds.length ? `
+              <div style="display:flex;flex-direction:column;gap:8px;padding:4px 0;">
+                ${selectedIds.map((pid, idx) => {
+                  const found = findPlayer(pid);
+                  if (!found) return "";
+                  return `
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg-elev);border:1px solid var(--border);border-radius:10px;padding:8px 10px;">
+                      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                        <span style="font-weight:900;color:var(--gold);font-size:0.85rem;">#${idx + 1}</span>
+                        ${renderTeamBadge(found.team, 38)}
+                        <div style="min-width:0;">
+                          <div style="font-size:0.92rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${formatJerseyDisplay(found.player.num)} ${esc(found.player.name)}</div>
+                          <div class="muted" style="font-size:0.75rem;">${esc(found.team.name)}</div>
+                        </div>
                       </div>
+                      ${ui.isAdmin ? `<button type="button" class="btn btn-danger btn-sm" data-action="remove-round-mvp" data-round="${r}" data-idx="${idx}" title="Quitar">✕</button>` : ""}
                     </div>
-                    ${ui.isAdmin ? `<button type="button" class="btn btn-danger btn-sm" data-action="remove-round-mvp" data-round="${r}" data-idx="${idx}" title="Quitar">✕</button>` : ""}
-                  </div>
-                `).join("")}
+                  `;
+                }).join("")}
               </div>
             ` : `<p class="muted" style="padding:10px 0;">Aún no se eligieron jugadores destacados para la Fecha ${r}.</p>`}
             ${ui.isAdmin && selectedIds.length < 5 ? `
               <div class="form-group" style="margin-top:10px;margin-bottom:0;">
-                <label>Agregar Destacado (${selectedIds.length + 1} de 5) — Fecha ${r}</label>
+                <label>Agregar Jugador Destacado (${selectedIds.length + 1} de 5)</label>
                 <div style="display:flex;gap:6px;">
                   <select class="select" id="roundMvpSelect_${r}">
                     <option value="">-- Seleccionar jugador --</option>
-                    ${allPlayers.map(item => `
+                    ${allPlayers.filter(item => !selectedIds.includes(item.player.id)).map(item => `
                       <option value="${esc(item.player.id)}">
                         [${esc(item.team.short)}] ${formatJerseyDisplay(item.player.num)} ${esc(item.player.name)}
                       </option>
@@ -2167,14 +1986,14 @@
               <div class="form-group"><label>PIN de Administrador</label><input class="input" name="adminPin" value="${esc(state.tournament.adminPin)}" required /></div>
             </div>
             <div class="grid-3">
-              <div class="form-group"><label>Subir Logotipo (PNG / JPG / SVG)</label><input type="file" id="logoFileInput" class="input" accept="image/*" /></div>
-              <div class="form-group"><label>Marca de Agua Placa (opcional, usa Logo si está vacío)</label><input type="file" id="watermarkFileInput" class="input" accept="image/*" /></div>
+              <div class="form-group"><label>Subir Logotipo del Torneo</label><input type="file" id="logoFileInput" class="input" accept="image/*" /></div>
+              <div class="form-group"><label>Marca de Agua Placa (Opcional)</label><input type="file" id="watermarkFileInput" class="input" accept="image/*" /></div>
               <div class="form-group"><label>Color del Escudo SVG</label><input type="color" name="logoColor" class="input" style="height:42px;padding:4px;" value="${esc(state.tournament.logoColor || "#10b981")}" /></div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="submit" class="btn btn-primary">Guardar Identidad</button>
               ${state.tournament.logoUrl ? `<button type="button" class="btn btn-ghost" data-action="clear-logo">Usar Escudo SVG</button>` : ""}
-              ${state.tournament.watermarkUrl ? `<button type="button" class="btn btn-ghost" data-action="clear-watermark">Quitar Marca de Agua Custom</button>` : ""}
+              ${state.tournament.watermarkUrl ? `<button type="button" class="btn btn-ghost" data-action="clear-watermark">Quitar Marca de Agua</button>` : ""}
             </div>
           </form>
         </div>
@@ -2203,7 +2022,7 @@
 
         <div class="card">
           <div class="card-header">
-            <div class="card-title">👥 Equipos, Escudos, Planteles y Cuerpo Técnico (${state.teams.length} equipos)</div>
+            <div class="card-title">👥 Equipos, Escudos y Planteles (${state.teams.length} equipos)</div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button type="button" class="btn btn-ghost btn-sm" data-action="download-excel-template">⬇️ Descargar Plantilla Excel</button>
               <button type="button" class="btn btn-gold btn-sm" data-action="trigger-excel-import">📊 Importar desde Excel (.xlsx / .xls / .csv)</button>
@@ -2218,7 +2037,7 @@
           ` : `
             <div class="filters-row" style="align-items:center;">
               <select class="select" data-action="select-admin-team">
-                ${state.teams.map(t => `<option value="${t.id}" ${selectedTeam && selectedTeam.id === t.id ? "selected" : ""}>${esc(t.name)} (${t.players.length} jug. • ${(t.staff || []).length} CT)</option>`).join("")}
+                ${state.teams.map(t => `<option value="${t.id}" ${selectedTeam && selectedTeam.id === t.id ? "selected" : ""}>${esc(t.name)} (${t.players.length} jug.)</option>`).join("")}
               </select>
               ${selectedTeam ? `
                 <button type="button" class="btn btn-gold btn-sm" data-action="edit-team" data-team-id="${selectedTeam.id}">🖼️ Escudo / Editar Equipo</button>
@@ -2249,9 +2068,9 @@
                 <button type="submit" class="btn btn-primary">+ Agregar Jugador</button>
               </form>
 
-              <div class="table-wrap" style="margin-bottom:16px;">
+              <div class="table-wrap">
                 <table>
-                  <thead><tr><th class="num-col" style="width:92px;">N° Camiseta</th><th>Nombre y Apellido (Jugadores)</th><th style="width:155px;">Credencial QR / Acciones</th></tr></thead>
+                  <thead><tr><th class="num-col" style="width:92px;">N° Camiseta</th><th>Nombre y Apellido</th><th style="width:155px;">Acciones</th></tr></thead>
                   <tbody>
                     ${selectedTeam.players.length ? sortPlayersByJersey(selectedTeam.players).map(p => {
                       const hasNum = p.num !== null && p.num !== undefined && p.num !== "" && Number(p.num) > 0;
@@ -2260,7 +2079,7 @@
                           <td class="num-col"><input type="number" min="1" max="99" class="input" style="width:72px;padding:4px 6px;text-align:center;font-weight:800;" value="${hasNum ? Number(p.num) : ""}" placeholder="S/N" data-action="inline-player-num" data-team-id="${selectedTeam.id}" data-player-id="${p.id}" /></td>
                           <td>${esc(p.name)}</td>
                           <td>
-                            <button type="button" class="btn btn-primary btn-sm" data-action="open-person-qr" data-team-id="${selectedTeam.id}" data-person-id="${p.id}" title="Ver / Descargar QR único">🎟️ QR</button>
+                            <button type="button" class="btn btn-primary btn-sm" data-action="open-person-qr" data-person-id="${p.id}" title="Ver Credencial QR">🎟️ QR</button>
                             <button type="button" class="btn btn-ghost btn-sm" data-action="edit-player" data-team-id="${selectedTeam.id}" data-player-id="${p.id}">✏️</button>
                             <button type="button" class="btn btn-danger btn-sm" data-action="delete-player" data-team-id="${selectedTeam.id}" data-player-id="${p.id}">🗑️</button>
                           </td>
@@ -2271,35 +2090,30 @@
                 </table>
               </div>
 
-              <!-- CUERPO TÉCNICO, AYUDANTES DE CAMPO Y MÉDICOS -->
-              <div style="background:var(--bg-elev);border:1px solid rgba(56,189,248,0.35);border-radius:12px;padding:12px;">
-                <div class="card-header" style="margin-bottom:10px;">
-                  <div class="card-title" style="font-size:0.95rem;color:#7dd3fc;">🩺 Cuerpo Técnico, Ayudantes y Médicos (${(selectedTeam.staff || []).length})</div>
-                  <span class="muted" style="font-size:0.75rem;">Aparecen al final de la lista del plantel y en Disciplina</span>
-                </div>
-
-                <form id="addStaffForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-                  <select name="role" class="select" style="flex:1 1 200px;">
-                    ${STAFF_ROLES.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join("")}
+              <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--border);">
+                <div style="font-size:0.9rem;font-weight:800;margin-bottom:8px;color:#7dd3fc;">🩺 Cuerpo Técnico, Ayudantes y Médicos</div>
+                <form id="addStaffForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                  <select name="role" class="select" style="flex:1 1 180px;">
+                    <option value="Director Técnico (DT)">Director Técnico (DT)</option>
+                    <option value="Ayudante de Campo">Ayudante de Campo</option>
+                    <option value="Médico / Kinesiólogo">Médico / Kinesiólogo</option>
+                    <option value="Preparador Físico">Preparador Físico</option>
+                    <option value="Delegado">Delegado</option>
                   </select>
-                  <input type="text" name="name" class="input" style="flex:2 1 220px;" placeholder="Nombre y Apellido (DT, Ayudante, Médico...)" required />
+                  <input type="text" name="name" class="input" style="flex:2 1 200px;" placeholder="Nombre y Apellido" required />
                   <button type="submit" class="btn btn-gold">+ Agregar Cuerpo Técnico</button>
                 </form>
 
                 <div class="table-wrap">
                   <table>
-                    <thead><tr><th style="width:210px;">Cargo / Función</th><th>Nombre y Apellido</th><th style="width:155px;">Credencial QR / Acciones</th></tr></thead>
+                    <thead><tr><th>Cargo / Rol</th><th>Nombre y Apellido</th><th style="width:155px;">Acciones</th></tr></thead>
                     <tbody>
-                      ${(selectedTeam.staff || []).length ? (selectedTeam.staff || []).map(st => `
+                      ${(selectedTeam.staff && selectedTeam.staff.length) ? selectedTeam.staff.map(st => `
                         <tr>
+                          <td><span style="color:#7dd3fc;font-weight:800;">${esc(st.role)}</span></td>
+                          <td>${esc(st.name)}</td>
                           <td>
-                            <select class="select" style="padding:4px 8px;font-size:0.8rem;" data-action="inline-staff-role" data-team-id="${selectedTeam.id}" data-staff-id="${st.id}">
-                              ${STAFF_ROLES.map(r => `<option value="${esc(r)}" ${st.role === r ? "selected" : ""}>${esc(r)}</option>`).join("")}
-                            </select>
-                          </td>
-                          <td><strong>${esc(st.name)}</strong></td>
-                          <td>
-                            <button type="button" class="btn btn-primary btn-sm" data-action="open-person-qr" data-team-id="${selectedTeam.id}" data-person-id="${st.id}" title="Ver / Descargar QR único">🎟️ QR</button>
+                            <button type="button" class="btn btn-primary btn-sm" data-action="open-person-qr" data-person-id="${st.id}" title="Ver Credencial QR">🎟️ QR</button>
                             <button type="button" class="btn btn-ghost btn-sm" data-action="edit-staff" data-team-id="${selectedTeam.id}" data-staff-id="${st.id}">✏️</button>
                             <button type="button" class="btn btn-danger btn-sm" data-action="delete-staff" data-team-id="${selectedTeam.id}" data-staff-id="${st.id}">🗑️</button>
                           </td>
@@ -2314,12 +2128,12 @@
         </div>
 
         <div class="card">
-          <div class="card-header"><div class="card-title">⚡ Control de Ingreso QR, Fixture, Alarmas y Respaldo</div></div>
+          <div class="card-header"><div class="card-title">⚡ Herramientas de Fixture, Reglamento y Respaldo</div></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" data-action="open-qr-scanner">📷 Escáner QR Ingreso (1x día)</button>
-            <button type="button" class="btn btn-gold" data-action="open-rules-editor">📜 Editar Reglamento y Avisos</button>
             <button type="button" class="btn btn-gold" data-action="open-discipline-editor">🚨 Configurar Alarmas y Disciplina</button>
-            <button type="button" class="btn btn-primary" data-action="open-add-manual-card">+ Cargar Tarjeta / Expulsión</button>
+            <button type="button" class="btn btn-ghost" data-action="open-rules-editor">📜 Editar Reglamento y Avisos</button>
+            <button type="button" class="btn btn-primary" data-action="open-add-manual-card">+ Cargar Tarjeta / Sanción</button>
             <button type="button" class="btn btn-gold" data-action="generate-round-robin">🔄 Generar Fixture Todos contra Todos</button>
             <button type="button" class="btn btn-primary" data-action="download-standalone-html">⬇️ Descargar index.html Autónomo</button>
             <button type="button" class="btn btn-ghost" data-action="export-json">📤 Exportar JSON</button>
@@ -2334,62 +2148,54 @@
     function openRosterModal(teamId) {
       const team = getTeamDisplay(teamId);
       const pStats = computePlayerStats();
-      const sorted = sortPlayersByJersey(team.players || []);
-      const staffList = team.staff || [];
-
-      const renderStatusBadges = (id, showGoals = true) => {
-        const st = pStats[id] || { goals: 0, yellow: 0, red: 0, mvp: 0, status: "ok" };
-        let badges = "";
-        if (st.status === "suspended") badges += `<span class="pill-status pill-suspended">🚨 SUSP.</span> `;
-        else if (st.status === "warning") badges += `<span class="pill-status pill-warning">⚠️ CAPILLA</span> `;
-        if (showGoals && st.goals) badges += `⚽${st.goals} `;
-        if (st.yellow) badges += `🟨${st.yellow} `;
-        if (st.red) badges += `🟥${st.red} `;
-        if (showGoals && st.mvp) badges += `⭐${st.mvp}`;
-        return badges || `<span class="muted">Habilitado</span>`;
-      };
+      const sorted = sortPlayersByJersey(team.players);
+      const staffList = Array.isArray(team.staff) ? team.staff : [];
 
       openModal(`🛡️ Plantel: ${esc(team.name)}`, `
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
           <div style="display:flex;align-items:center;gap:10px;">
             ${renderTeamBadge(team, 44)}
-            <div><strong>${esc(team.name)}</strong><div class="muted">${sorted.length} jugadores • ${staffList.length} cuerpo técnico</div></div>
+            <div><strong>${esc(team.name)}</strong><div class="muted">${sorted.length} jugadores${staffList.length ? ` • ${staffList.length} cuerpo técnico` : ""}</div></div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             ${getTeam(team.id) ? `<button type="button" class="btn btn-ghost btn-sm" data-action="download-team-sheet" data-team-id="${team.id}">📄 Descargar Planilla</button>` : ""}
             ${ui.isAdmin && getTeam(team.id) ? `<button type="button" class="btn btn-gold btn-sm" data-action="jump-edit-roster" data-team-id="${team.id}">✏️ Editar en Admin</button>` : ""}
           </div>
         </div>
-        <div class="table-wrap" style="margin-bottom:${staffList.length ? "14px" : "0"};">
+        <div class="table-wrap">
           <table>
-            <thead><tr><th class="num-col" style="width:65px;">N°</th><th>Nombre y Apellido</th><th>Estado / Stats</th>${ui.isAdmin ? `<th style="width:70px;">Pase</th>` : ""}</tr></thead>
+            <thead><tr><th class="num-col" style="width:65px;">N°</th><th>Nombre y Apellido</th><th>Estado / Stats</th>${ui.isAdmin ? `<th class="num-col" style="width:72px;">Pase</th>` : ""}</tr></thead>
             <tbody>
-              ${sorted.length ? sorted.map(p => `
-                <tr>
-                  <td class="num-col"><strong>${formatJerseyDisplay(p.num)}</strong></td>
-                  <td>${esc(p.name)}</td>
-                  <td style="font-size:0.78rem;">${renderStatusBadges(p.id, true)}</td>
-                  ${ui.isAdmin ? `<td><button type="button" class="btn btn-primary btn-sm" data-action="open-person-qr" data-team-id="${team.id}" data-person-id="${p.id}">🎟️ QR</button></td>` : ""}
-                </tr>
-              `).join("") : `<tr><td colspan="${ui.isAdmin ? 4 : 3}" style="text-align:center;" class="muted">Sin jugadores cargados.</td></tr>`}
+              ${sorted.length ? sorted.map(p => {
+                const st = pStats[p.id] || { goals: 0, yellow: 0, red: 0, mvp: 0, status: "ok" };
+                let badges = "";
+                if (st.status === "suspended") badges += `<span class="pill-status pill-suspended">🚨 SUSP.</span> `;
+                else if (st.status === "warning") badges += `<span class="pill-status pill-warning">⚠️ CAPILLA</span> `;
+                if (st.goals) badges += `⚽${st.goals} `;
+                if (st.yellow) badges += `🟨${st.yellow} `;
+                if (st.red) badges += `🟥${st.red} `;
+                if (st.mvp) badges += `⭐${st.mvp}`;
+                return `<tr><td class="num-col"><strong>${formatJerseyDisplay(p.num)}</strong></td><td>${esc(p.name)}</td><td style="font-size:0.78rem;">${badges || `<span class="muted">Habilitado</span>`}</td>${ui.isAdmin ? `<td class="num-col"><button type="button" class="btn btn-primary btn-sm" data-action="open-person-qr" data-person-id="${p.id}">🎟️ QR</button></td>` : ""}</tr>`;
+              }).join("") : `<tr><td colspan="${ui.isAdmin ? 4 : 3}" style="text-align:center;" class="muted">Sin jugadores cargados.</td></tr>`}
             </tbody>
           </table>
         </div>
         ${staffList.length ? `
-          <div style="margin-top:10px;">
-            <strong style="display:block;font-size:0.84rem;color:#7dd3fc;margin-bottom:6px;">🩺 Cuerpo Técnico / Ayudantes / Médicos</strong>
+          <div style="margin-top:14px;">
+            <strong style="font-size:0.86rem;color:#7dd3fc;display:block;margin-bottom:6px;">🩺 Cuerpo Técnico y Auxiliares</strong>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Cargo</th><th>Nombre y Apellido</th><th>Disciplina</th>${ui.isAdmin ? `<th style="width:70px;">Pase</th>` : ""}</tr></thead>
+                <thead><tr><th>Cargo</th><th>Nombre y Apellido</th><th>Disciplina</th>${ui.isAdmin ? `<th class="num-col" style="width:72px;">Pase</th>` : ""}</tr></thead>
                 <tbody>
-                  ${staffList.map(st => `
-                    <tr>
-                      <td><span class="staff-role-pill">${esc(st.role)}</span></td>
-                      <td><strong>${esc(st.name)}</strong></td>
-                      <td style="font-size:0.78rem;">${renderStatusBadges(st.id, false)}</td>
-                      ${ui.isAdmin ? `<td><button type="button" class="btn btn-primary btn-sm" data-action="open-person-qr" data-team-id="${team.id}" data-person-id="${st.id}">🎟️ QR</button></td>` : ""}
-                    </tr>
-                  `).join("")}
+                  ${staffList.map(member => {
+                    const st = pStats[member.id] || { yellow: 0, red: 0, status: "ok" };
+                    let badges = "";
+                    if (st.status === "suspended") badges += `<span class="pill-status pill-suspended">🚨 EXPULSADO / SUSP.</span> `;
+                    else if (st.status === "warning") badges += `<span class="pill-status pill-warning">⚠️ AMONESTADO</span> `;
+                    if (st.yellow) badges += `🟨${st.yellow} `;
+                    if (st.red) badges += `🟥${st.red} `;
+                    return `<tr><td><strong style="color:#7dd3fc;">${esc(member.role)}</strong></td><td>${esc(member.name)}</td><td style="font-size:0.78rem;">${badges || `<span class="muted">Habilitado</span>`}</td>${ui.isAdmin ? `<td class="num-col"><button type="button" class="btn btn-primary btn-sm" data-action="open-person-qr" data-person-id="${member.id}">🎟️ QR</button></td>` : ""}</tr>`;
+                  }).join("")}
                 </tbody>
               </table>
             </div>
@@ -2398,12 +2204,393 @@
       `);
     }
 
+    function getTodayDateKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function buildPersonQrToken(teamId, personId) {
+      return `COPA1928|${teamId}|${personId}`;
+    }
+
+    function parsePersonQrToken(rawText) {
+      const clean = String(rawText || "").trim();
+      if (!clean) return null;
+      if (clean.startsWith("COPA1928|")) {
+        const parts = clean.split("|");
+        if (parts.length >= 3) return { teamId: parts[1], personId: parts[2] };
+      }
+      const found = findPlayer(clean);
+      if (found) return { teamId: found.team.id, personId: found.player.id };
+      return null;
+    }
+
+    function openPersonQrModal(personId) {
+      if (!ui.isAdmin) return;
+      const found = findPlayer(personId);
+      if (!found) { showToast("⚠️ Integrante no encontrado"); return; }
+      const team = found.team;
+      const token = buildPersonQrToken(team.id, found.player.id);
+      const roleOrNum = found.isStaff ? (found.player.role || "Cuerpo Técnico") : `Camiseta ${formatJerseyDisplay(found.player.num)}`;
+
+      openModal(`🎟️ Credencial QR de Ingreso`, `
+        <div style="text-align:center;">
+          <div style="display:inline-flex;align-items:center;gap:8px;margin-bottom:8px;">
+            ${renderTeamMiniBadge(team)}
+            <strong style="font-size:0.95rem;">${esc(team.name)}</strong>
+          </div>
+          <div style="font-size:1.15rem;font-weight:900;margin-bottom:2px;">${esc(found.player.name)}</div>
+          <div class="muted" style="margin-bottom:14px;">${esc(roleOrNum)} • Pase único 1 ingreso por día</div>
+
+          <div id="personQrCanvasWrap" style="display:inline-flex;align-items:center;justify-content:center;background:#ffffff;padding:16px;border-radius:16px;border:3px solid var(--accent);min-width:232px;min-height:232px;margin-bottom:12px;"></div>
+
+          <div class="muted" style="font-size:0.74rem;margin-bottom:14px;">Código único: <code>${esc(token)}</code></div>
+
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="downloadPersonQrBtn">⬇️ Descargar Credencial PNG</button>
+            <button type="button" class="btn btn-ghost" data-action="close-modal">Cerrar</button>
+          </div>
+        </div>
+      `);
+
+      setTimeout(() => {
+        const wrap = document.getElementById("personQrCanvasWrap");
+        if (!wrap) return;
+        wrap.innerHTML = `<span class="muted">Generando QR...</span>`;
+        const renderQr = async () => {
+          if (typeof QRCode === "undefined") {
+            try { await loadExternalScript("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"); } catch (e) {}
+          }
+          wrap.innerHTML = "";
+          if (typeof QRCode !== "undefined") {
+            new QRCode(wrap, {
+              text: token,
+              width: 200,
+              height: 200,
+              colorDark: "#070b14",
+              colorLight: "#ffffff",
+              correctLevel: QRCode.CorrectLevel.H
+            });
+          } else {
+            wrap.innerHTML = `<div style="color:#070b14;font-weight:800;font-size:0.8rem;padding:12px;">Código: ${esc(token)}</div>`;
+          }
+        };
+        renderQr();
+
+        const dlBtn = document.getElementById("downloadPersonQrBtn");
+        if (dlBtn) {
+          dlBtn.onclick = () => {
+            const qrCanvas = wrap.querySelector("canvas");
+            const qrImg = wrap.querySelector("img");
+            const sourceEl = qrCanvas || qrImg;
+            if (!sourceEl) { showToast("⚠️ No se pudo generar la imagen"); return; }
+
+            const card = document.createElement("canvas");
+            card.width = 640;
+            card.height = 840;
+            const ctx = card.getContext("2d");
+
+            const grad = ctx.createLinearGradient(0, 0, 0, 840);
+            grad.addColorStop(0, "#0f172a");
+            grad.addColorStop(1, "#022c22");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 640, 840);
+
+            ctx.strokeStyle = "#10b981";
+            ctx.lineWidth = 6;
+            ctx.strokeRect(24, 24, 592, 792);
+
+            ctx.fillStyle = "#10b981";
+            ctx.font = "900 30px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText((state.tournament.name || "COPA 1928").toUpperCase(), 320, 82);
+
+            ctx.fillStyle = "#94a3b8";
+            ctx.font = "700 20px sans-serif";
+            ctx.fillText("CREDENCIAL OFICIAL DE INGRESO", 320, 118);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.roundRect(140, 155, 360, 360, 24);
+            ctx.fill();
+            ctx.drawImage(sourceEl, 165, 180, 310, 310);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "900 32px sans-serif";
+            ctx.fillText(found.player.name.toUpperCase(), 320, 580);
+
+            ctx.fillStyle = "#6ee7b7";
+            ctx.font = "800 24px sans-serif";
+            ctx.fillText(`${team.name} • ${roleOrNum}`, 320, 622);
+
+            ctx.fillStyle = "#cbd5e1";
+            ctx.font = "600 18px sans-serif";
+            ctx.fillText("Válido para 1 ingreso gratuito por día de partido", 320, 690);
+            ctx.fillStyle = "#64748b";
+            ctx.font = "600 15px sans-serif";
+            ctx.fillText(`ID: ${found.player.id}`, 320, 730);
+
+            const a = document.createElement("a");
+            const slug = found.player.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "jugador";
+            a.download = `qr-ingreso-${slug}.png`;
+            a.href = card.toDataURL("image/png");
+            a.click();
+            showToast("⬇️ Credencial QR descargada");
+          };
+        }
+      }, 30);
+    }
+
+    function openQrScannerModal() {
+      if (!ui.isAdmin) return;
+      const todayKey = getTodayDateKey();
+      const todayLog = (state.qrCheckins && state.qrCheckins[todayKey]) || {};
+      const todayCount = Object.keys(todayLog).length;
+
+      openModal("📷 Escáner QR de Ingreso (1 vez por día)", `
+        <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="muted">Fecha de control: <strong>${esc(todayKey)}</strong></span>
+          <span class="status-pill status-finalizado">✅ Ingresos hoy: <strong id="qrTodayCounter">${todayCount}</strong></span>
+        </div>
+
+        <div id="qrCameraBox" style="position:relative;background:#050811;border:2px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:10px;min-height:240px;display:flex;align-items:center;justify-content:center;">
+          <video id="qrVideoEl" playsinline muted style="width:100%;max-height:280px;object-fit:cover;display:none;"></video>
+          <div style="position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;">
+            <div style="width:185px;height:185px;border:3px solid rgba(16,185,129,0.85);border-radius:18px;box-shadow:0 0 0 9999px rgba(5,8,17,0.38);"></div>
+          </div>
+          <div id="qrCamStatusMsg" class="muted" style="padding:18px;text-align:center;position:relative;z-index:2;">⏳ Activando cámara del dispositivo...</div>
+        </div>
+
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;">
+          <button type="button" class="btn btn-primary btn-sm" id="btnToggleCameraQr">🎥 Encender / Reiniciar Cámara</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnSwitchCameraQr">🔄 Cambiar Cámara</button>
+        </div>
+
+        <div id="qrScanResultBanner" style="display:none;border-radius:12px;padding:12px;margin-bottom:10px;text-align:center;"></div>
+
+        <form id="manualQrCodeForm" style="display:flex;gap:6px;margin-bottom:12px;">
+          <input type="text" id="manualQrCodeInput" class="input" placeholder="Validar código manual (ej: COPA1928|...)" />
+          <button type="submit" class="btn btn-gold btn-sm">Validar</button>
+        </form>
+
+        <div style="border-top:1px solid var(--border);padding-top:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="font-size:0.82rem;">📋 Últimos ingresos registrados hoy</strong>
+            <button type="button" class="btn btn-danger btn-sm" id="clearTodayQrBtn">Reiniciar Día</button>
+          </div>
+          <div id="qrTodayLogList" style="max-height:150px;overflow-y:auto;"></div>
+        </div>
+      `);
+
+      const renderQrTodayLog = () => {
+        const listEl = document.getElementById("qrTodayLogList");
+        const countEl = document.getElementById("qrTodayCounter");
+        if (!listEl) return;
+        const currentToday = getTodayDateKey();
+        const entries = Object.values((state.qrCheckins && state.qrCheckins[currentToday]) || {})
+          .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        if (countEl) countEl.textContent = entries.length;
+        if (!entries.length) {
+          listEl.innerHTML = `<p class="muted" style="font-size:0.78rem;">Aún no se escaneó ningún pase hoy.</p>`;
+          return;
+        }
+        listEl.innerHTML = entries.map(item => `
+          <div class="alarm-item" style="margin-top:4px;">
+            <span>✅ <strong>${esc(item.name)}</strong> <span class="muted">(${esc(item.teamName)})</span></span>
+            <span class="muted">${esc(item.time)} hs</span>
+          </div>
+        `).join("");
+      };
+
+      const processScannedQr = (rawCode) => {
+        const parsed = parsePersonQrToken(rawCode);
+        const banner = document.getElementById("qrScanResultBanner");
+        if (!banner) return;
+        banner.style.display = "block";
+
+        if (!parsed) {
+          banner.style.background = "rgba(239,68,68,0.18)";
+          banner.style.border = "1px solid rgba(239,68,68,0.55)";
+          banner.innerHTML = `<div style="font-weight:900;color:#fca5a5;font-size:0.95rem;">❌ QR INVÁLIDO</div><div class="muted">El código escaneado no pertenece a este torneo.</div>`;
+          return;
+        }
+
+        const found = findPlayer(parsed.personId);
+        if (!found) {
+          banner.style.background = "rgba(239,68,68,0.18)";
+          banner.style.border = "1px solid rgba(239,68,68,0.55)";
+          banner.innerHTML = `<div style="font-weight:900;color:#fca5a5;font-size:0.95rem;">❌ INTEGRANTE NO ENCONTRADO</div><div class="muted">El jugador fue dado de baja del plantel.</div>`;
+          return;
+        }
+
+        const currentToday = getTodayDateKey();
+        if (!state.qrCheckins) state.qrCheckins = {};
+        if (!state.qrCheckins[currentToday]) state.qrCheckins[currentToday] = {};
+
+        const existing = state.qrCheckins[currentToday][found.player.id];
+        if (existing) {
+          banner.style.background = "rgba(239,68,68,0.22)";
+          banner.style.border = "2px solid #ef4444";
+          banner.innerHTML = `
+            <div style="font-weight:900;color:#fca5a5;font-size:1rem;">⛔ ACCESO DENEGADO — YA INGRESÓ HOY</div>
+            <div style="font-weight:800;margin-top:4px;">${esc(found.player.name)} (${esc(found.team.name)})</div>
+            <div style="font-size:0.8rem;color:#fecaca;margin-top:2px;">Este pase ya fue utilizado hoy a las <strong>${esc(existing.time)} hs</strong>.</div>
+          `;
+          showToast("⛔ Pase ya utilizado hoy");
+          return;
+        }
+
+        const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        state.qrCheckins[currentToday][found.player.id] = {
+          personId: found.player.id,
+          name: found.player.name,
+          teamName: found.team.name,
+          time: nowTime,
+          timestamp: Date.now()
+        };
+
+        state.updatedAt = Date.now();
+        ui.hasLocalUnsyncedChanges = true;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          window.__MEM_STORE__[STORAGE_KEY] = JSON.stringify(state);
+        } catch (e) {}
+        pushStateToFirebase(true);
+
+        banner.style.background = "rgba(16,185,129,0.22)";
+        banner.style.border = "2px solid #10b981";
+        banner.innerHTML = `
+          <div style="font-weight:900;color:#6ee7b7;font-size:1rem;">✅ INGRESO AUTORIZADO</div>
+          <div style="font-weight:800;margin-top:4px;">${esc(found.player.name)} (${esc(found.team.name)})</div>
+          <div style="font-size:0.8rem;color:#a7f3d0;margin-top:2px;">Registrado a las <strong>${esc(nowTime)} hs</strong> • Bloqueado por el resto del día.</div>
+        `;
+        showToast(`✅ Ingreso autorizado: ${found.player.name}`);
+        renderQrTodayLog();
+      };
+
+      setTimeout(async () => {
+        renderQrTodayLog();
+        const clearTodayBtn = document.getElementById("clearTodayQrBtn");
+        if (clearTodayBtn) {
+          clearTodayBtn.onclick = () => {
+            const tKey = getTodayDateKey();
+            if (state.qrCheckins && state.qrCheckins[tKey]) {
+              delete state.qrCheckins[tKey];
+              saveState();
+              renderQrTodayLog();
+            }
+            showToast("🗑️ Registros de ingreso de hoy reiniciados");
+          };
+        }
+
+        let useFrontCamera = false;
+        let lastDetectedCode = "";
+        let lastDetectedAt = 0;
+
+        const startCameraInsideApp = async () => {
+          const video = document.getElementById("qrVideoEl");
+          const statusMsg = document.getElementById("qrCamStatusMsg");
+          if (!video || !statusMsg) return;
+
+          stopQrScannerCamera();
+          statusMsg.style.display = "block";
+          statusMsg.textContent = "⏳ Activando cámara del dispositivo...";
+
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            statusMsg.textContent = "⚠️ Este navegador no permite acceso directo a la cámara. Usá el campo manual de abajo.";
+            return;
+          }
+
+          if (typeof jsQR === "undefined" && !("BarcodeDetector" in window)) {
+            try { await loadExternalScript("https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"); } catch (e) {}
+          }
+
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: useFrontCamera ? "user" : "environment" },
+              audio: false
+            });
+            ui.activeQrStream = stream;
+            video.srcObject = stream;
+            await video.play();
+            video.style.display = "block";
+            statusMsg.style.display = "none";
+
+            const scanCanvas = document.createElement("canvas");
+            const scanCtx = scanCanvas.getContext("2d", { willReadFrequently: true });
+            const detector = ("BarcodeDetector" in window) ? new BarcodeDetector({ formats: ["qr_code"] }) : null;
+
+            const tickScan = async () => {
+              if (!ui.activeQrStream || !document.getElementById("qrVideoEl")) return;
+              if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                let detectedText = "";
+                if (detector) {
+                  try {
+                    const codes = await detector.detect(video);
+                    if (codes && codes.length) detectedText = codes[0].rawValue;
+                  } catch (e) {}
+                } else if (typeof jsQR !== "undefined") {
+                  scanCanvas.width = video.videoWidth;
+                  scanCanvas.height = video.videoHeight;
+                  scanCtx.drawImage(video, 0, 0, scanCanvas.width, scanCanvas.height);
+                  const imgData = scanCtx.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
+                  const qr = jsQR(imgData.data, imgData.width, imgData.height);
+                  if (qr && qr.data) detectedText = qr.data;
+                }
+
+                if (detectedText) {
+                  const now = Date.now();
+                  if (detectedText !== lastDetectedCode || now - lastDetectedAt > 3000) {
+                    lastDetectedCode = detectedText;
+                    lastDetectedAt = now;
+                    processScannedQr(detectedText);
+                  }
+                }
+              }
+              requestAnimationFrame(tickScan);
+            };
+            requestAnimationFrame(tickScan);
+          } catch (err) {
+            video.style.display = "none";
+            statusMsg.style.display = "block";
+            statusMsg.textContent = "⚠️ No se pudo abrir la cámara. Permití el acceso en tu navegador o usá el código manual.";
+          }
+        };
+
+        const toggleBtn = document.getElementById("btnToggleCameraQr");
+        if (toggleBtn) toggleBtn.onclick = () => startCameraInsideApp();
+
+        const switchBtn = document.getElementById("btnSwitchCameraQr");
+        if (switchBtn) {
+          switchBtn.onclick = () => {
+            useFrontCamera = !useFrontCamera;
+            startCameraInsideApp();
+          };
+        }
+
+        const manualForm = document.getElementById("manualQrCodeForm");
+        if (manualForm) {
+          manualForm.onsubmit = (ev) => {
+            ev.preventDefault();
+            const inp = document.getElementById("manualQrCodeInput");
+            if (!inp || !inp.value.trim()) return;
+            processScannedQr(inp.value.trim());
+            inp.value = "";
+          };
+        }
+
+        startCameraInsideApp();
+      }, 30);
+    }
+
     function downloadTeamSheetHtml(teamId) {
       const team = getTeam(teamId);
       if (!team) return;
       const pStats = computePlayerStats();
       const sorted = sortPlayersByJersey(team.players);
-      const staffList = team.staff || [];
       const tLogo = state.tournament.logoUrl || state.cover.imageUrl || "";
       const teamLogoHtml = team.logoUrl
         ? `<img src="${team.logoUrl}" alt="${esc(team.name)}" style="width:72px;height:72px;border-radius:14px;object-fit:cover;border:2px solid #0f172a;" />`
@@ -2424,31 +2611,15 @@
         `;
       }).join("") : `<tr><td colspan="6" style="text-align:center;padding:18px;color:#64748b;">Sin jugadores cargados en este plantel.</td></tr>`;
 
-      const staffSectionHtml = staffList.length ? `
-        <h3 style="margin:18px 0 6px;font-size:15px;">Cuerpo Técnico, Ayudantes y Médicos</h3>
+      const staffList = Array.isArray(team.staff) ? team.staff : [];
+      const staffHtml = staffList.length ? `
+        <h3 style="margin:18px 0 8px;font-size:15px;">Cuerpo Técnico y Auxiliares</h3>
         <table>
-          <thead>
-            <tr>
-              <th style="width:180px;">Cargo</th>
-              <th>Nombre y Apellido</th>
-              <th style="width:82px;">🟨 / 🟥</th>
-              <th style="width:115px;">Estado</th>
-              <th style="width:150px;">Firma</th>
-            </tr>
-          </thead>
+          <thead><tr><th style="width:180px;">Cargo</th><th>Nombre y Apellido</th><th style="width:82px;">🟨 / 🟥</th><th style="width:150px;">Firma</th></tr></thead>
           <tbody>
-            ${staffList.map(s => {
-              const st = pStats[s.id] || { yellow: 0, red: 0, status: "ok" };
-              const estado = st.status === "suspended" ? "SUSPENDIDO" : st.status === "warning" ? "EN CAPILLA" : "HABILITADO";
-              return `
-                <tr>
-                  <td style="font-weight:700;">${esc(s.role)}</td>
-                  <td style="font-weight:700;">${esc(s.name)}</td>
-                  <td style="text-align:center;">${st.yellow || 0} / ${st.red || 0}</td>
-                  <td style="text-align:center;font-weight:700;color:${st.status === "suspended" ? "#b91c1c" : "#065f46"};">${estado}</td>
-                  <td></td>
-                </tr>
-              `;
+            ${staffList.map(m => {
+              const st = pStats[m.id] || { yellow: 0, red: 0 };
+              return `<tr><td><strong>${esc(m.role)}</strong></td><td>${esc(m.name)}</td><td style="text-align:center;">${st.yellow || 0} / ${st.red || 0}</td><td></td></tr>`;
             }).join("")}
           </tbody>
         </table>
@@ -2484,7 +2655,7 @@
       <div>
         <h1>${esc(team.name)} (${esc(team.short)})</h1>
         <div class="sub"><strong>${esc(state.tournament.name)}</strong> • ${esc(state.tournament.subtitle)}</div>
-        <div class="sub">Total jugadores inscriptos: <strong>${sorted.length}</strong> • Cuerpo Técnico: <strong>${staffList.length}</strong></div>
+        <div class="sub">Total jugadores inscriptos: <strong>${sorted.length}</strong></div>
       </div>
     </div>
     ${tLogo ? `<img src="${tLogo}" alt="Torneo" style="width:58px;height:58px;border-radius:12px;object-fit:cover;" />` : ""}
@@ -2502,7 +2673,7 @@
     </thead>
     <tbody>${rowsHtml}</tbody>
   </table>
-  ${staffSectionHtml}
+  ${staffHtml}
   <div class="footer-sign">
     <div class="sign-box">Firma Delegado / Capitán (${esc(team.short)})</div>
     <div class="sign-box">Firma Árbitro / Mesa de Control</div>
@@ -2521,8 +2692,11 @@
 
     const TEAM_COLOR_PALETTE = ["#ef4444", "#3b82f6", "#10b981", "#f59e0b", "#8b5cf6", "#06b6d4", "#ec4899", "#84cc16", "#f97316", "#14b8a6", "#6366f1", "#e11d48"];
 
-    function downloadExcelTemplate() {
-      if (typeof XLSX === "undefined") { showToast("⚠️ Librería Excel aún cargando"); return; }
+    async function downloadExcelTemplate() {
+      if (typeof XLSX === "undefined") {
+        showToast("⏳ Cargando librería Excel...");
+        try { await loadExternalScript("https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"); } catch (e) { showToast("⚠️ No se pudo cargar Excel"); return; }
+      }
       const rows = [
         { "Equipo": "Atlético Norte", "Nombre y Apellido": "Juan Pérez", "Numero Camiseta": 10 },
         { "Equipo": "Atlético Norte", "Nombre y Apellido": "Carlos Gómez", "Numero Camiseta": "" },
@@ -2732,7 +2906,7 @@
           let shortCode = words.length >= 2 ? words.slice(0, 3).map(w => w[0]).join("").toUpperCase() : cleanTeamName.slice(0, 3).toUpperCase();
           if (shortCode.length < 2) shortCode = (cleanTeamName + "EQ").slice(0, 3).toUpperCase();
           const color = TEAM_COLOR_PALETTE[state.teams.length % TEAM_COLOR_PALETTE.length];
-          team = { id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), name: cleanTeamName, short: shortCode, color, logoUrl: "", players: [], staff: [] };
+          team = { id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), name: cleanTeamName, short: shortCode, color, logoUrl: "", players: [] };
           state.teams.push(team);
           createdTeams++;
         }
@@ -2802,6 +2976,37 @@
       });
     }
 
+    function openRulesEditorModal() {
+      requireAdmin(() => {
+        const r = state.rules || createEmptyState().rules;
+        openModal("📜 Editar Reglamento y Comunicados", `
+          <form id="rulesEditorForm">
+            <div class="form-group"><label>Título de la Sección</label><input class="input" name="title" value="${esc(r.title)}" required /></div>
+            <div class="form-group"><label>📢 Aviso / Comunicado Destacado (Ej: Suspensión por lluvia)</label><input class="input" name="notice" value="${esc(r.notice || "")}" placeholder="Dejá vacío si no hay avisos urgentes" /></div>
+            <div class="form-group"><label>Texto del Reglamento Oficial</label><textarea class="textarea" name="content" rows="7">${esc(r.content || "")}</textarea></div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;"><button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button><button type="submit" class="btn btn-primary">Guardar Reglamento</button></div>
+          </form>
+        `);
+        setTimeout(() => {
+          const form = document.getElementById("rulesEditorForm");
+          if (form) {
+            form.onsubmit = (e) => {
+              e.preventDefault();
+              const fd = new FormData(form);
+              state.rules = {
+                title: (fd.get("title") || "Reglamento Oficial y Comunicados").trim(),
+                notice: (fd.get("notice") || "").trim(),
+                content: (fd.get("content") || "").trim()
+              };
+              closeModal();
+              saveState();
+              showToast("✅ Reglamento y avisos actualizados");
+            };
+          }
+        }, 30);
+      });
+    }
+
     function openDisciplineEditorModal() {
       requireAdmin(() => {
         const cfg = state.disciplineConfig;
@@ -2813,7 +3018,7 @@
               <div class="form-group"><label>Umbral Alarma Amarilla (En Capilla)</label><input type="number" class="input" name="yellowWarnLimit" min="1" max="10" value="${cfg.yellowWarnLimit}" required /></div>
               <div class="form-group"><label>Límite Amarillas para Suspensión</label><input type="number" class="input" name="yellowSuspendLimit" min="1" max="15" value="${cfg.yellowSuspendLimit}" required /></div>
               <div class="form-group"><label>Fechas Suspensión por Amarillas</label><input type="number" class="input" name="yellowSuspendMatches" min="1" max="10" value="${cfg.yellowSuspendMatches}" /></div>
-              <div class="form-group"><label>Fechas Suspensión por Roja / Expulsión</label><input type="number" class="input" name="redSuspendMatches" min="1" max="10" value="${cfg.redSuspendMatches}" /></div>
+              <div class="form-group"><label>Fechas Suspensión por Roja</label><input type="number" class="input" name="redSuspendMatches" min="1" max="10" value="${cfg.redSuspendMatches}" /></div>
             </div>
             <div class="form-group"><label>Animación de Alarma Visual</label><select class="select" name="pulseAlarm"><option value="true" ${cfg.pulseAlarm ? "selected" : ""}>Activada (Pulso visual en alertas)</option><option value="false" ${!cfg.pulseAlarm ? "selected" : ""}>Desactivada (Estática)</option></select></div>
             <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;"><button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button><button type="submit" class="btn btn-primary">Guardar Reglas</button></div>
@@ -2845,20 +3050,17 @@
 
     function openAddManualCardModal() {
       if (!ui.isAdmin) return;
-      if (!state.teams.some(t => (t.players || []).length > 0 || (t.staff || []).length > 0)) {
-        showToast("⚠️ Primero creá equipos, jugadores o cuerpo técnico en Admin");
-        return;
-      }
+      if (!state.teams.some(t => (t.players && t.players.length > 0) || (t.staff && t.staff.length > 0))) { showToast("⚠️ Primero creá equipos e integrantes en Admin"); return; }
       const playerOptions = state.teams.map(t => {
-        const playersHtml = sortPlayersByJersey(t.players || []).map(p => `<option value="${t.id}::${p.id}">${formatJerseyDisplay(p.num)} ${esc(p.name)}</option>`).join("");
-        const staffHtml = (t.staff || []).map(st => `<option value="${t.id}::${st.id}">[${esc(st.role)}] ${esc(st.name)}</option>`).join("");
-        return `<optgroup label="${esc(t.name)}">${playersHtml}${staffHtml}</optgroup>`;
+        const pOpts = sortPlayersByJersey(t.players || []).map(p => `<option value="${t.id}::${p.id}">${formatJerseyDisplay(p.num)} ${esc(p.name)}</option>`).join("");
+        const sOpts = (t.staff || []).map(st => `<option value="${t.id}::${st.id}">[${esc(st.role)}] ${esc(st.name)}</option>`).join("");
+        return `<optgroup label="${esc(t.name)}">${pOpts}${sOpts}</optgroup>`;
       }).join("");
-      openModal("🟨🟥 Cargar Tarjeta / Expulsión Directa", `
+      openModal("🟨🟥 Cargar Tarjeta / Sanción Directa", `
         <form id="manualCardForm">
           <div class="form-group"><label>Jugador o Cuerpo Técnico</label><select class="select" name="teamPlayer" required>${playerOptions}</select></div>
           <div class="form-group"><label>Tipo de Tarjeta / Sanción</label><select class="select" name="type"><option value="yellow">🟨 Tarjeta Amarilla</option><option value="red">🟥 Tarjeta Roja / Expulsión</option></select></div>
-          <div class="form-group"><label>Observación / Motivo</label><input class="input" name="note" placeholder="Ej: Expulsión DT / Acumulación / Informe arbitral" /></div>
+          <div class="form-group"><label>Observación / Motivo</label><input class="input" name="note" placeholder="Ej: Acumulación / Expulsión cuerpo técnico" /></div>
           <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;"><button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button><button type="submit" class="btn btn-primary">Registrar</button></div>
         </form>
       `);
@@ -2869,7 +3071,7 @@
             e.preventDefault();
             const fd = new FormData(form), [teamId, playerId] = String(fd.get("teamPlayer")).split("::");
             state.manualCards.push({ id: "mc_" + Date.now(), teamId, playerId, type: fd.get("type"), note: fd.get("note") || "" });
-            closeModal(); saveState(); showToast("✅ Tarjeta / expulsión registrada en disciplina");
+            closeModal(); saveState(); showToast("✅ Sanción registrada en disciplina");
           };
         }
       }, 30);
@@ -2886,21 +3088,21 @@
       }
       if (!targetCard) return;
       const fp = findPlayer(targetCard.playerId);
-      const playerLabel = fp ? `${formatPersonLabel(fp.player)} (${fp.team.name})` : "Integrante";
+      const playerLabel = fp ? `${fp.isStaff ? `[${fp.player.role || "CT"}]` : formatJerseyDisplay(fp.player.num)} ${fp.player.name} (${fp.team.name})` : "Integrante";
 
       openModal("✏️ Editar Registro Disciplinario", `
         <form id="editCardEventForm">
           <p class="muted" style="margin-bottom:10px;">Integrante: <strong>${esc(playerLabel)}</strong></p>
           <div class="form-group">
-            <label>Tipo de Tarjeta / Sanción</label>
+            <label>Tipo de Tarjeta</label>
             <select class="select" name="type">
               <option value="yellow" ${targetCard.type === "yellow" ? "selected" : ""}>🟨 Tarjeta Amarilla</option>
-              <option value="red" ${targetCard.type === "red" ? "selected" : ""}>🟥 Tarjeta Roja / Expulsión</option>
+              <option value="red" ${targetCard.type === "red" ? "selected" : ""}>🟥 Tarjeta Roja</option>
             </select>
           </div>
           <div class="form-group">
             <label>Observación / Minuto / Motivo</label>
-            <input class="input" name="note" value="${esc(targetCard.note || "")}" placeholder="Ej: Min 34' / Expulsión banco / Informe arbitral" />
+            <input class="input" name="note" value="${esc(targetCard.note || "")}" placeholder="Ej: Min 34' / Informe arbitral" />
           </div>
           <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
             <button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button>
@@ -2939,14 +3141,11 @@
 
       function renderEditorContent() {
         const home = getTeamDisplay(match.homeId), away = getTeamDisplay(match.awayId);
-        const bothPlayers = [
-          ...(home.players || []).map(p => ({ ...p, team: home, isStaff: false })),
-          ...(away.id !== home.id ? (away.players || []).map(p => ({ ...p, team: away, isStaff: false })) : [])
-        ];
+        const bothPlayers = [...(home.players || []).map(p => ({ ...p, team: home, isStaff: false })), ...(away.id !== home.id ? (away.players || []).map(p => ({ ...p, team: away, isStaff: false })) : [])];
         const bothPeopleForCards = [
           ...bothPlayers,
-          ...(home.staff || []).map(st => ({ id: st.id, num: "", name: st.name, role: st.role, team: home, isStaff: true })),
-          ...(away.id !== home.id ? (away.staff || []).map(st => ({ id: st.id, num: "", name: st.name, role: st.role, team: away, isStaff: true })) : [])
+          ...(home.staff || []).map(st => ({ id: st.id, name: st.name, role: st.role, num: "", team: home, isStaff: true })),
+          ...(away.id !== home.id ? (away.staff || []).map(st => ({ id: st.id, name: st.name, role: st.role, num: "", team: away, isStaff: true })) : [])
         ];
         openModal(isNew ? "+ Nuevo Partido" : `✏️ Editar Partido (Fecha ${match.round})`, `
           <form id="matchEditorForm">
@@ -2960,19 +3159,21 @@
               <div class="form-group"><label>Equipo Visitante</label><select class="select" name="awayId" id="editMatchAway"><option value="LIBRE" ${match.awayId === "LIBRE" ? "selected" : ""}>-- FECHA LIBRE --</option>${state.teams.map(t => `<option value="${t.id}" ${t.id === match.awayId ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></div>
             </div>
             <div class="grid-2">
-              <div class="form-group"><label>Goles Local (${esc(home.short)})</label><input type="number" class="input" name="homeGoals" min="0" value="${match.homeGoals}" /></div>
-              <div class="form-group"><label>Goles Visitante (${esc(away.short)})</label><input type="number" class="input" name="awayGoals" min="0" value="${match.awayGoals}" /></div>
+              <div class="form-group"><label>Goles Local (${esc(home.short)})</label><input type="number" class="input" name="homeGoals" id="editHomeGoalsInput" min="0" value="${match.homeGoals}" /></div>
+              <div class="form-group"><label>Goles Visitante (${esc(away.short)})</label><input type="number" class="input" name="awayGoals" id="editAwayGoalsInput" min="0" value="${match.awayGoals}" /></div>
             </div>
-            <div style="background:var(--bg-elev);border:1px solid rgba(16,185,129,0.35);border-radius:12px;padding:10px;margin-bottom:12px;">
-              <strong style="font-size:0.84rem;display:block;margin-bottom:8px;color:#6ee7b7;">⚽ Goleadores del Partido</strong>
-              ${bothPlayers.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"><select class="select" id="newGoalPlayer" style="flex:1 1 180px;">${bothPlayers.map(p => `<option value="${p.team.id}::${p.id}">[${esc(p.team.short)}] ${formatJerseyDisplay(p.num)} ${esc(p.name)}</option>`).join("")}</select><input type="number" class="input" id="newGoalCount" min="1" max="15" value="1" style="width:68px;text-align:center;" /><button type="button" class="btn btn-primary btn-sm" id="addMatchGoalBtn">+ Gol</button></div>` : `<p class="muted" style="margin-bottom:6px;">Cargá jugadores en los planteles para asignar goleadores.</p>`}
-              ${match.goals.length ? match.goals.map((g, idx) => { const fp = findPlayer(g.playerId); const qty = Math.max(1, Number(g.count) || 1); return `<div class="alarm-item"><span>⚽ ${fp ? `${formatJerseyDisplay(fp.player.num)} ${esc(fp.player.name)} (${esc(fp.team.short)})` : "Jugador"} ${qty > 1 ? `<strong>x${qty}</strong>` : ""}</span><button type="button" class="btn btn-danger btn-sm" data-remove-goal-idx="${idx}">✕</button></div>`; }).join("") : `<span class="muted">Sin goleadores registrados en este partido.</span>`}
+
+            <div style="background:var(--bg-elev);border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:12px;">
+              <strong style="font-size:0.84rem;display:block;margin-bottom:8px;">⚽ Goleadores del Partido (para Tabla de Goleadores)</strong>
+              ${bothPlayers.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"><select class="select" id="newGoalPlayer" style="flex:1 1 180px;">${bothPlayers.map(p => `<option value="${p.team.id}::${p.id}">[${esc(p.team.short)}] ${formatJerseyDisplay(p.num)} ${esc(p.name)}</option>`).join("")}</select><input type="number" id="newGoalCount" class="input" style="width:74px;" min="1" max="20" value="1" /><button type="button" class="btn btn-primary btn-sm" id="addMatchGoalBtn">+ Gol</button></div>` : `<p class="muted" style="margin-bottom:6px;">Cargá jugadores en los planteles para registrar goleadores.</p>`}
+              ${match.goals.length ? match.goals.map((g, idx) => { const fp = findPlayer(g.playerId); return `<div class="alarm-item"><span>⚽ ${fp ? `${formatJerseyDisplay(fp.player.num)} ${esc(fp.player.name)} (${esc(fp.team.short)})` : "Jugador"} <strong>x${g.count || 1}</strong></span><button type="button" class="btn btn-danger btn-sm" data-remove-goal-idx="${idx}">✕</button></div>`; }).join("") : `<span class="muted">Sin goleadores asignados aún.</span>`}
             </div>
+
             <div class="form-group"><label>⭐ Jugador del Partido (MVP)</label><select class="select" name="mvpPlayerId"><option value="">-- Sin asignar --</option>${bothPlayers.map(p => `<option value="${p.id}" ${match.mvpPlayerId === p.id ? "selected" : ""}>[${esc(p.team.short)}] ${formatJerseyDisplay(p.num)} ${esc(p.name)}</option>`).join("")}</select></div>
             <div style="background:var(--bg-elev);border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:12px;">
-              <strong style="font-size:0.84rem;display:block;margin-bottom:8px;">🟨🟥 Tarjetas / Expulsiones (Jugadores y Cuerpo Técnico)</strong>
-              ${bothPeopleForCards.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"><select class="select" id="newCardPlayer" style="flex:1 1 180px;">${bothPeopleForCards.map(p => `<option value="${p.team.id}::${p.id}">[${esc(p.team.short)}] ${esc(formatPersonLabel(p))}</option>`).join("")}</select><select class="select" id="newCardType" style="width:140px;"><option value="yellow">🟨 Amarilla</option><option value="red">🟥 Roja / Exp.</option></select><button type="button" class="btn btn-gold btn-sm" id="addMatchCardBtn">+ Añadir</button></div>` : `<p class="muted" style="margin-bottom:6px;">Cargá jugadores o cuerpo técnico en los planteles para asignar tarjetas.</p>`}
-              ${match.cards.length ? match.cards.map((c, idx) => { const fp = findPlayer(c.playerId); return `<div class="alarm-item"><span>${c.type === "red" ? "🟥" : "🟨"} ${fp ? `${esc(formatPersonLabel(fp.player))} (${esc(fp.team.short)})` : "Integrante"}</span><button type="button" class="btn btn-danger btn-sm" data-remove-card-idx="${idx}">✕</button></div>`; }).join("") : `<span class="muted">Sin tarjetas en este partido.</span>`}
+              <strong style="font-size:0.84rem;display:block;margin-bottom:8px;">🟨🟥 Tarjetas y Expulsiones (Jugadores y Cuerpo Técnico)</strong>
+              ${bothPeopleForCards.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"><select class="select" id="newCardPlayer" style="flex:1 1 180px;">${bothPeopleForCards.map(p => `<option value="${p.team.id}::${p.id}">[${esc(p.team.short)}] ${p.isStaff ? `[${esc(p.role)}]` : formatJerseyDisplay(p.num)} ${esc(p.name)}</option>`).join("")}</select><select class="select" id="newCardType" style="width:120px;"><option value="yellow">🟨 Amarilla</option><option value="red">🟥 Roja</option></select><button type="button" class="btn btn-gold btn-sm" id="addMatchCardBtn">+ Añadir</button></div>` : `<p class="muted" style="margin-bottom:6px;">Cargá jugadores o cuerpo técnico en los planteles para asignar tarjetas.</p>`}
+              ${match.cards.length ? match.cards.map((c, idx) => { const fp = findPlayer(c.playerId); return `<div class="alarm-item"><span>${c.type === "red" ? "🟥" : "🟨"} ${fp ? `${fp.isStaff ? `[${esc(fp.player.role || "CT")}]` : formatJerseyDisplay(fp.player.num)} ${esc(fp.player.name)} (${esc(fp.team.short)})` : "Integrante"}</span><button type="button" class="btn btn-danger btn-sm" data-remove-card-idx="${idx}">✕</button></div>`; }).join("") : `<span class="muted">Sin tarjetas en este partido.</span>`}
             </div>
             <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;">
               ${!isNew ? `<button type="button" class="btn btn-danger btn-sm" id="deleteMatchBtn">🗑️ Eliminar Partido</button>` : `<span></span>`}
@@ -2988,10 +3189,16 @@
           if (addGoalBtn) {
             addGoalBtn.onclick = () => {
               const val = document.getElementById("newGoalPlayer").value;
-              const count = Math.max(1, Number(document.getElementById("newGoalCount").value) || 1);
+              const cnt = Math.max(1, parseInt(document.getElementById("newGoalCount").value, 10) || 1);
               if (!val) return;
               const [teamId, playerId] = val.split("::");
-              match.goals.push({ id: "g_" + Date.now(), teamId, playerId, count });
+              const existing = match.goals.find(g => g.playerId === playerId && g.teamId === teamId);
+              if (existing) existing.count = (Number(existing.count) || 1) + cnt;
+              else match.goals.push({ id: "g_" + Date.now(), teamId, playerId, count: cnt });
+              const homeSum = match.goals.filter(g => g.teamId === match.homeId).reduce((acc, g) => acc + (Number(g.count) || 1), 0);
+              const awaySum = match.goals.filter(g => g.teamId === match.awayId).reduce((acc, g) => acc + (Number(g.count) || 1), 0);
+              match.homeGoals = Math.max(Number(document.getElementById("editHomeGoalsInput")?.value) || 0, homeSum);
+              match.awayGoals = Math.max(Number(document.getElementById("editAwayGoalsInput")?.value) || 0, awaySum);
               renderEditorContent();
             };
           }
@@ -3086,8 +3293,8 @@
       else if (ui.activeTab === "scorers") content = renderScorers();
       else if (ui.activeTab === "roundmvp") content = renderRoundMvp();
       else if (ui.activeTab === "discipline") content = renderDiscipline();
-      else if (ui.activeTab === "mvp") content = renderMvp();
       else if (ui.activeTab === "rules") content = renderRules();
+      else if (ui.activeTab === "mvp") content = renderMvp();
       else if (ui.activeTab === "admin" && ui.isAdmin) content = renderAdmin();
       else content = renderFixture();
       if (ui.activeTab !== "admin") content += renderSocialFooterCard();
@@ -3116,9 +3323,9 @@
       const tourForm = document.getElementById("tournamentSettingsForm");
       if (tourForm) {
         const logoInput = document.getElementById("logoFileInput");
-        const watermarkInput = document.getElementById("watermarkFileInput");
+        const wmInput = document.getElementById("watermarkFileInput");
         let newLogoData = "";
-        let newWatermarkData = "";
+        let newWmData = "";
         if (logoInput) {
           logoInput.onchange = async (e) => {
             const file = e.target.files?.[0];
@@ -3127,11 +3334,11 @@
             showToast("✅ Logotipo cargado");
           };
         }
-        if (watermarkInput) {
-          watermarkInput.onchange = async (e) => {
+        if (wmInput) {
+          wmInput.onchange = async (e) => {
             const file = e.target.files?.[0];
             if (!file) return;
-            newWatermarkData = await compressImageFile(file, 420, 0.82);
+            newWmData = await compressImageFile(file, 420, 0.8);
             showToast("✅ Marca de agua cargada");
           };
         }
@@ -3141,7 +3348,7 @@
           state.tournament.name = fd.get("name"); state.tournament.subtitle = fd.get("subtitle");
           state.tournament.adminPin = fd.get("adminPin") || "1234"; state.tournament.logoColor = fd.get("logoColor");
           if (newLogoData) state.tournament.logoUrl = newLogoData;
-          if (newWatermarkData) state.tournament.watermarkUrl = newWatermarkData;
+          if (newWmData) state.tournament.watermarkUrl = newWmData;
           saveState(); showToast("✅ Identidad del torneo guardada");
         };
       }
@@ -3196,20 +3403,23 @@
           const fd = new FormData(addStaffForm), team = getTeam(ui.adminTeamId);
           if (!team) return;
           if (!Array.isArray(team.staff)) team.staff = [];
-          const roleVal = String(fd.get("role") || "Director Técnico (DT)").trim();
-          const nameVal = String(fd.get("name") || "").trim();
+          const roleVal = (fd.get("role") || "Director Técnico (DT)").trim();
+          const nameVal = (fd.get("name") || "").trim();
           if (!nameVal) return;
-          team.staff.push({ id: "st_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5), role: roleVal, name: nameVal });
-          saveState(); showToast(`✅ ${roleVal} agregado al equipo`);
+          team.staff.push({ id: "st_" + Date.now(), role: roleVal, name: nameVal });
+          saveState(); showToast("✅ Integrante de cuerpo técnico agregado");
         };
       }
 
       const excelInput = document.getElementById("excelImportInput");
       if (excelInput) {
-        excelInput.onchange = (e) => {
+        excelInput.onchange = async (e) => {
           const file = e.target.files?.[0];
           if (!file) return;
-          if (typeof XLSX === "undefined") { showToast("⚠️ Librería Excel aún cargando"); return; }
+          if (typeof XLSX === "undefined") {
+            showToast("⏳ Cargando librería Excel...");
+            try { await loadExternalScript("https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"); } catch (err) { showToast("⚠️ No se pudo cargar Excel"); return; }
+          }
           const reader = new FileReader();
           reader.onload = (ev) => {
             try {
@@ -3280,11 +3490,6 @@
         else { requireAdmin(() => { ui.activeTab = "admin"; renderAll(); }); }
       } else if (action === "open-roster") {
         openRosterModal(target.dataset.teamId);
-      } else if (action === "open-person-qr") {
-        if (!ui.isAdmin) return;
-        openPersonQrModal(target.dataset.teamId, target.dataset.personId);
-      } else if (action === "open-qr-scanner") {
-        openQrScannerModal();
       } else if (action === "download-team-sheet") {
         downloadTeamSheetHtml(target.dataset.teamId);
       } else if (action === "trigger-quick-team-logo") {
@@ -3302,6 +3507,14 @@
         openMatchEditorModal(target.dataset.matchId);
       } else if (action === "open-new-match") {
         openMatchEditorModal(null);
+      } else if (action === "share-fixture-wa") {
+        shareFixtureWhatsApp();
+      } else if (action === "share-standings-wa") {
+        shareStandingsWhatsApp();
+      } else if (action === "download-match-flyer") {
+        generateMatchFlyerPng(target.dataset.matchId);
+      } else if (action === "open-rules-editor") {
+        openRulesEditorModal();
       } else if (action === "open-discipline-editor") {
         openDisciplineEditorModal();
       } else if (action === "open-add-manual-card") {
@@ -3338,7 +3551,7 @@
         state.tournament.logoUrl = ""; saveState();
       } else if (action === "clear-watermark") {
         if (!ui.isAdmin) return;
-        state.tournament.watermarkUrl = ""; saveState(); showToast("Marca de agua personalizada quitada");
+        state.tournament.watermarkUrl = ""; saveState(); showToast("Marca de agua quitada");
       } else if (action === "open-new-team") {
         if (!ui.isAdmin) return;
         openModal("+ Nuevo Equipo", `
@@ -3364,7 +3577,7 @@
           document.getElementById("teamForm").onsubmit = (ev) => {
             ev.preventDefault();
             const fd = new FormData(ev.target), id = "t_" + Date.now();
-            state.teams.push({ id, name: fd.get("name"), short: (fd.get("short") || "EQP").toUpperCase(), color: fd.get("color"), logoUrl: newTeamLogo, players: [], staff: [] });
+            state.teams.push({ id, name: fd.get("name"), short: (fd.get("short") || "EQP").toUpperCase(), color: fd.get("color"), logoUrl: newTeamLogo, players: [] });
             ui.adminTeamId = id; closeModal(); saveState(); showToast("✅ Equipo creado");
           };
         }, 30);
@@ -3460,21 +3673,28 @@
         if (!team) return;
         team.players = team.players.filter(p => p.id !== target.dataset.playerId);
         saveState();
+      } else if (action === "open-person-qr") {
+        if (!ui.isAdmin) return;
+        openPersonQrModal(target.dataset.personId);
+      } else if (action === "open-qr-scanner") {
+        if (!ui.isAdmin) return;
+        openQrScannerModal();
       } else if (action === "edit-staff") {
         if (!ui.isAdmin) return;
         const team = getTeam(target.dataset.teamId);
         if (!team || !Array.isArray(team.staff)) return;
-        const st = team.staff.find(s => s.id === target.dataset.staffId);
-        if (!st) return;
+        const member = team.staff.find(s => s.id === target.dataset.staffId);
+        if (!member) return;
+        const roles = ["Director Técnico (DT)", "Ayudante de Campo", "Médico / Kinesiólogo", "Preparador Físico", "Delegado"];
         openModal("✏️ Editar Cuerpo Técnico", `
           <form id="editStaffForm">
             <div class="form-group">
-              <label>Cargo / Función</label>
+              <label>Cargo / Rol</label>
               <select class="select" name="role">
-                ${STAFF_ROLES.map(r => `<option value="${esc(r)}" ${st.role === r ? "selected" : ""}>${esc(r)}</option>`).join("")}
+                ${roles.map(r => `<option value="${esc(r)}" ${member.role === r ? "selected" : ""}>${esc(r)}</option>`).join("")}
               </select>
             </div>
-            <div class="form-group"><label>Nombre y Apellido</label><input class="input" name="name" value="${esc(st.name)}" required /></div>
+            <div class="form-group"><label>Nombre y Apellido</label><input class="input" name="name" value="${esc(member.name)}" required /></div>
             <button type="submit" class="btn btn-primary" style="width:100%;">Guardar</button>
           </form>
         `);
@@ -3482,8 +3702,8 @@
           document.getElementById("editStaffForm").onsubmit = (ev) => {
             ev.preventDefault();
             const fd = new FormData(ev.target);
-            st.role = fd.get("role") || st.role;
-            st.name = (fd.get("name") || "").trim() || st.name;
+            member.role = fd.get("role");
+            member.name = (fd.get("name") || "").trim();
             closeModal(); saveState(); showToast("✅ Cuerpo técnico actualizado");
           };
         }, 30);
@@ -3492,7 +3712,30 @@
         const team = getTeam(target.dataset.teamId);
         if (!team || !Array.isArray(team.staff)) return;
         team.staff = team.staff.filter(s => s.id !== target.dataset.staffId);
-        saveState(); showToast("🗑️ Integrante de cuerpo técnico eliminado");
+        saveState(); showToast("🗑️ Integrante eliminado");
+      } else if (action === "add-round-mvp") {
+        if (!ui.isAdmin) return;
+        const r = String(target.dataset.round);
+        const sel = document.getElementById("roundMvpSelect_" + r);
+        const pid = sel ? sel.value : "";
+        if (!pid) { showToast("⚠️ Elegí un jugador primero"); return; }
+        const cur = getRoundMvpIds(r);
+        if (cur.length >= 5) { showToast("⚠️ Máximo 5 jugadores por fecha"); return; }
+        if (!cur.includes(pid)) cur.push(pid);
+        if (!state.roundMvps) state.roundMvps = {};
+        state.roundMvps[r] = cur;
+        saveState();
+        showToast(`🏅 Jugador agregado a la Fecha ${r}`);
+      } else if (action === "remove-round-mvp") {
+        if (!ui.isAdmin) return;
+        const r = String(target.dataset.round);
+        const idx = Number(target.dataset.idx);
+        const cur = getRoundMvpIds(r);
+        cur.splice(idx, 1);
+        if (!state.roundMvps) state.roundMvps = {};
+        state.roundMvps[r] = cur;
+        saveState();
+        showToast(`Jugador quitado de la Fecha ${r}`);
       } else if (action === "generate-round-robin") {
         if (!ui.isAdmin) return;
         if (state.teams.length < 2) { showToast("⚠️ Agregá al menos 2 equipos para generar cruces"); return; }
@@ -3546,21 +3789,30 @@
         if (top.length < 2) { showToast("⚠️ Necesitás equipos en la tabla para armar cruces"); return; }
         const idAt = (idx) => top[idx] ? top[idx].team.id : "";
         state.playoffs.qf = [
-          { id: "qf1", label: "Cuartos 1 (1° vs 8°)", homeId: idAt(0), awayId: idAt(7), homeGoals: 0, awayGoals: 0, homePen: "", awayPen: "", status: "programado", date: "" },
-          { id: "qf2", label: "Cuartos 2 (4° vs 5°)", homeId: idAt(3), awayId: idAt(4), homeGoals: 0, awayGoals: 0, homePen: "", awayPen: "", status: "programado", date: "" },
-          { id: "qf3", label: "Cuartos 3 (2° vs 7°)", homeId: idAt(1), awayId: idAt(6), homeGoals: 0, awayGoals: 0, homePen: "", awayPen: "", status: "programado", date: "" },
-          { id: "qf4", label: "Cuartos 4 (3° vs 6°)", homeId: idAt(2), awayId: idAt(5), homeGoals: 0, awayGoals: 0, homePen: "", awayPen: "", status: "programado", date: "" }
+          { id: "qf1", label: "Cuartos 1 (1° vs 8°)", homeId: idAt(0), awayId: idAt(7), homeGoals: 0, awayGoals: 0, homePenalties: "", awayPenalties: "", status: "programado", date: "" },
+          { id: "qf2", label: "Cuartos 2 (4° vs 5°)", homeId: idAt(3), awayId: idAt(4), homeGoals: 0, awayGoals: 0, homePenalties: "", awayPenalties: "", status: "programado", date: "" },
+          { id: "qf3", label: "Cuartos 3 (2° vs 7°)", homeId: idAt(1), awayId: idAt(6), homeGoals: 0, awayGoals: 0, homePenalties: "", awayPenalties: "", status: "programado", date: "" },
+          { id: "qf4", label: "Cuartos 4 (3° vs 6°)", homeId: idAt(2), awayId: idAt(5), homeGoals: 0, awayGoals: 0, homePenalties: "", awayPenalties: "", status: "programado", date: "" }
         ];
         saveState();
         showToast("⚡ Cruces de Cuartos cargados con los primeros 8");
       } else if (action === "advance-playoff-winners") {
         if (!ui.isAdmin) return;
-        const qf = state.playoffs.qf, sf = state.playoffs.sf, fin = state.playoffs.final;
-        if (sf[0]) { sf[0].homeId = getPlayoffWinnerId(qf[0]) || sf[0].homeId; sf[0].awayId = getPlayoffWinnerId(qf[1]) || sf[0].awayId; }
-        if (sf[1]) { sf[1].homeId = getPlayoffWinnerId(qf[2]) || sf[1].homeId; sf[1].awayId = getPlayoffWinnerId(qf[3]) || sf[1].awayId; }
-        if (fin[0]) { fin[0].homeId = getPlayoffWinnerId(sf[0]) || fin[0].homeId; fin[0].awayId = getPlayoffWinnerId(sf[1]) || fin[0].awayId; }
+        const po = state.playoffs;
+        const wQf1 = getPlayoffWinnerId(po.qf[0]);
+        const wQf2 = getPlayoffWinnerId(po.qf[1]);
+        const wQf3 = getPlayoffWinnerId(po.qf[2]);
+        const wQf4 = getPlayoffWinnerId(po.qf[3]);
+        if (wQf1) po.sf[0].homeId = wQf1;
+        if (wQf2) po.sf[0].awayId = wQf2;
+        if (wQf3) po.sf[1].homeId = wQf3;
+        if (wQf4) po.sf[1].awayId = wQf4;
+        const wSf1 = getPlayoffWinnerId(po.sf[0]);
+        const wSf2 = getPlayoffWinnerId(po.sf[1]);
+        if (wSf1) po.final[0].homeId = wSf1;
+        if (wSf2) po.final[0].awayId = wSf2;
         saveState();
-        showToast("⏭️ Ganadores avanzados a la siguiente fase");
+        showToast("⏭️ Ganadores avanzados a la siguiente llave");
       } else if (action === "edit-playoff-match") {
         if (!ui.isAdmin) return;
         const stage = target.dataset.stage;
@@ -3595,14 +3847,14 @@
               </div>
             </div>
             <div class="grid-2">
-              <div class="form-group"><label>Goles Equipo 1</label><input type="number" class="input" name="homeGoals" min="0" value="${item.homeGoals}" /></div>
-              <div class="form-group"><label>Goles Equipo 2</label><input type="number" class="input" name="awayGoals" min="0" value="${item.awayGoals}" /></div>
+              <div class="form-group"><label>Goles Equipo 1</label><input type="number" class="input" name="homeGoals" id="poHomeGoals" min="0" value="${item.homeGoals}" /></div>
+              <div class="form-group"><label>Goles Equipo 2</label><input type="number" class="input" name="awayGoals" id="poAwayGoals" min="0" value="${item.awayGoals}" /></div>
             </div>
-            <div style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.45);border-radius:12px;padding:10px;margin-bottom:10px;">
-              <strong style="display:block;font-size:0.82rem;color:#fcd34d;margin-bottom:6px;">🎯 Definición por Penales (en caso de empate)</strong>
+            <div id="poPenaltiesBox" style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.45);border-radius:12px;padding:10px;margin-bottom:10px;">
+              <strong style="font-size:0.82rem;color:#fcd34d;display:block;margin-bottom:6px;">🎯 Definición por Penales (en caso de empate)</strong>
               <div class="grid-2" style="margin-bottom:0;">
-                <div class="form-group" style="margin-bottom:0;"><label>Penales Equipo 1</label><input type="number" class="input" name="homePen" min="0" placeholder="-" value="${item.homePen !== undefined && item.homePen !== null ? esc(item.homePen) : ""}" /></div>
-                <div class="form-group" style="margin-bottom:0;"><label>Penales Equipo 2</label><input type="number" class="input" name="awayPen" min="0" placeholder="-" value="${item.awayPen !== undefined && item.awayPen !== null ? esc(item.awayPen) : ""}" /></div>
+                <div class="form-group" style="margin-bottom:0;"><label>Penales Equipo 1</label><input type="number" class="input" name="homePenalties" min="0" placeholder="-" value="${esc(item.homePenalties ?? "")}" /></div>
+                <div class="form-group" style="margin-bottom:0;"><label>Penales Equipo 2</label><input type="number" class="input" name="awayPenalties" min="0" placeholder="-" value="${esc(item.awayPenalties ?? "")}" /></div>
               </div>
             </div>
             <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
@@ -3627,11 +3879,11 @@
               item.awayId = fd.get("awayId");
               item.homeGoals = Math.max(0, Number(fd.get("homeGoals")) || 0);
               item.awayGoals = Math.max(0, Number(fd.get("awayGoals")) || 0);
-              const hpRaw = String(fd.get("homePen") ?? "").trim();
-              const apRaw = String(fd.get("awayPen") ?? "").trim();
-              item.homePen = hpRaw !== "" ? Math.max(0, Number(hpRaw) || 0) : "";
-              item.awayPen = apRaw !== "" ? Math.max(0, Number(apRaw) || 0) : "";
-              if (item.status === "programado" && (item.homeGoals > 0 || item.awayGoals > 0 || item.homePen !== "" || item.awayPen !== "")) {
+              const hpRaw = String(fd.get("homePenalties") || "").trim();
+              const apRaw = String(fd.get("awayPenalties") || "").trim();
+              item.homePenalties = hpRaw !== "" ? Math.max(0, Number(hpRaw) || 0) : "";
+              item.awayPenalties = apRaw !== "" ? Math.max(0, Number(apRaw) || 0) : "";
+              if (item.status === "programado" && (item.homeGoals > 0 || item.awayGoals > 0)) {
                 item.status = "finalizado";
               }
               closeModal();
@@ -3640,208 +3892,6 @@
             };
           }
         }, 30);
-      } else if (action === "open-rules-editor") {
-        requireAdmin(() => {
-          const r = state.rules || createEmptyState().rules;
-          openModal("📜 Editar Reglamento y Comunicado", `
-            <form id="rulesEditorForm">
-              <div class="form-group">
-                <label>📢 Comunicado / Aviso Destacado (dejar vacío para ocultar)</label>
-                <textarea class="textarea" name="urgentNotice" rows="2" placeholder="Ej: Fecha suspendida por lluvia. Se reprograma para el próximo sábado.">${esc(r.urgentNotice || "")}</textarea>
-              </div>
-              <div class="form-group">
-                <label>📜 Texto del Reglamento Oficial</label>
-                <textarea class="textarea" name="text" rows="7" required>${esc(r.text || "")}</textarea>
-              </div>
-              <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
-                <button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button>
-                <button type="submit" class="btn btn-primary">Guardar Reglamento</button>
-              </div>
-            </form>
-          `);
-          setTimeout(() => {
-            const form = document.getElementById("rulesEditorForm");
-            if (form) {
-              form.onsubmit = (ev) => {
-                ev.preventDefault();
-                const fd = new FormData(form);
-                state.rules = {
-                  urgentNotice: (fd.get("urgentNotice") || "").trim(),
-                  text: (fd.get("text") || "").trim()
-                };
-                closeModal();
-                saveState();
-                showToast("✅ Reglamento y comunicados actualizados");
-              };
-            }
-          }, 30);
-        });
-      } else if (action === "add-round-mvp") {
-        if (!ui.isAdmin) return;
-        const r = String(target.dataset.round);
-        const sel = document.getElementById(`roundMvpSelect_${r}`);
-        const pid = sel ? sel.value : "";
-        if (!pid) { showToast("⚠️ Seleccioná un jugador primero"); return; }
-        if (!state.roundMvps) state.roundMvps = {};
-        const prev = state.roundMvps[r];
-        const arr = Array.isArray(prev) ? [...prev] : (typeof prev === "string" && prev ? [prev] : []);
-        if (arr.includes(pid)) { showToast("⚠️ Ese jugador ya está agregado en esta fecha"); return; }
-        if (arr.length >= 5) { showToast("⚠️ Máximo 5 jugadores por fecha"); return; }
-        arr.push(pid);
-        state.roundMvps[r] = arr;
-        saveState();
-        showToast(`🏅 Jugador agregado a la Fecha ${r} (${arr.length}/5)`);
-      } else if (action === "remove-round-mvp") {
-        if (!ui.isAdmin) return;
-        const r = String(target.dataset.round);
-        const idx = Number(target.dataset.idx);
-        if (!state.roundMvps) state.roundMvps = {};
-        const prev = state.roundMvps[r];
-        const arr = Array.isArray(prev) ? [...prev] : (typeof prev === "string" && prev ? [prev] : []);
-        arr.splice(idx, 1);
-        state.roundMvps[r] = arr;
-        saveState();
-        showToast(`🗑️ Jugador quitado de la Fecha ${r}`);
-      } else if (action === "share-fixture-wa") {
-        const lines = [`⚽ *${state.tournament.name}* - Fixture`, ""];
-        state.matches.forEach(m => {
-          const h = getTeamDisplay(m.homeId);
-          if (m.status === "libre" || m.awayId === "LIBRE") {
-            lines.push(`• Fecha ${m.round}: *${h.name}* (LIBRE)`);
-          } else {
-            const a = getTeamDisplay(m.awayId);
-            const sched = formatMatchSchedule(m);
-            lines.push(`• Fecha ${m.round}${sched ? ` (${sched})` : ""}: *${h.name}* ${m.homeGoals} - ${m.awayGoals} *${a.name}*`);
-          }
-        });
-        lines.push("", `📲 Miralo en vivo: ${window.location.href}`);
-        window.open(`https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`, "_blank");
-      } else if (action === "share-standings-wa") {
-        const rows = computeStandings();
-        const lines = [`🏆 *${state.tournament.name}* - Tabla de Posiciones`, ""];
-        rows.forEach((r, idx) => {
-          lines.push(`${idx + 1}. *${r.team.name}* - ${r.pts} pts (${r.pj} PJ, DG ${r.dg > 0 ? "+" + r.dg : r.dg})`);
-        });
-        lines.push("", `📲 Tabla completa: ${window.location.href}`);
-        window.open(`https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`, "_blank");
-      } else if (action === "generate-match-flyer") {
-        const m = state.matches.find(x => x.id === target.dataset.matchId);
-        if (!m) return;
-        const h = getTeamDisplay(m.homeId), a = getTeamDisplay(m.awayId);
-        const canvas = document.createElement("canvas");
-        canvas.width = 1080; canvas.height = 1080;
-        const ctx = canvas.getContext("2d");
-
-        const renderFlyerWithWatermark = (wmImg) => {
-          const grad = ctx.createLinearGradient(0, 0, 0, 1080);
-          grad.addColorStop(0, "#0f172a"); grad.addColorStop(0.5, "#070b14"); grad.addColorStop(1, "#022c22");
-          ctx.fillStyle = grad; ctx.fillRect(0, 0, 1080, 1080);
-
-          if (wmImg) {
-            ctx.save();
-            ctx.globalAlpha = 0.14;
-            const maxWm = 540;
-            const ratio = Math.min(maxWm / (wmImg.width || maxWm), maxWm / (wmImg.height || maxWm));
-            const wmW = (wmImg.width || maxWm) * ratio;
-            const wmH = (wmImg.height || maxWm) * ratio;
-            ctx.drawImage(wmImg, 540 - wmW / 2, 480 - wmH / 2, wmW, wmH);
-            ctx.restore();
-          }
-
-          ctx.strokeStyle = "rgba(16, 185, 129, 0.35)";
-          ctx.lineWidth = 6;
-          ctx.strokeRect(36, 36, 1008, 1008);
-
-          ctx.fillStyle = "#10b981"; ctx.font = "900 42px sans-serif"; ctx.textAlign = "center";
-          ctx.fillText((state.tournament.name || "COPA 1928").toUpperCase(), 540, 130);
-          ctx.fillStyle = "#94a3b8"; ctx.font = "700 26px sans-serif";
-          const sched = formatMatchSchedule(m);
-          ctx.fillText(`FECHA ${m.round}${sched ? " • " + sched : ""}`, 540, 185);
-
-          const drawRoundRect = (x, y, w, h, r, fill, stroke) => {
-            ctx.beginPath();
-            ctx.moveTo(x + r, y);
-            ctx.lineTo(x + w - r, y);
-            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-            ctx.lineTo(x + w, y + h - r);
-            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-            ctx.lineTo(x + r, y + h);
-            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-            ctx.lineTo(x, y + r);
-            ctx.quadraticCurveTo(x, y, x + r, y);
-            ctx.closePath();
-            if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-            if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 4; ctx.stroke(); }
-          };
-
-          const drawTeamName = (text, cx, y, maxW) => {
-            let fontSize = 38;
-            ctx.font = `900 ${fontSize}px sans-serif`;
-            while (ctx.measureText(text).width > maxW && fontSize > 22) {
-              fontSize -= 2;
-              ctx.font = `900 ${fontSize}px sans-serif`;
-            }
-            ctx.fillStyle = "#ffffff";
-            ctx.fillText(text, cx, y);
-          };
-
-          drawRoundRect(75, 260, 415, 430, 24, "rgba(19, 29, 51, 0.72)", "rgba(37, 52, 86, 0.88)");
-          drawRoundRect(590, 260, 415, 430, 24, "rgba(19, 29, 51, 0.72)", "rgba(37, 52, 86, 0.88)");
-
-          ctx.fillStyle = "#94a3b8";
-          ctx.font = "900 32px sans-serif";
-          ctx.fillText("VS", 540, 485);
-
-          drawTeamName(h.name.toUpperCase(), 282, 345, 375);
-          drawTeamName(a.name.toUpperCase(), 797, 345, 375);
-
-          drawRoundRect(162, 390, 240, 175, 20, "rgba(9, 14, 26, 0.78)", "#10b981");
-          drawRoundRect(677, 390, 240, 175, 20, "rgba(9, 14, 26, 0.78)", "#10b981");
-
-          ctx.fillStyle = "#10b981";
-          ctx.font = "900 115px sans-serif";
-          ctx.fillText(String(m.homeGoals ?? 0), 282, 518);
-          ctx.fillText(String(m.awayGoals ?? 0), 797, 518);
-
-          const getTeamScorerLines = (tid) => {
-            const map = new Map();
-            (m.goals || []).forEach(g => {
-              const fp = findPlayer(g.playerId);
-              const gTid = g.teamId || (fp ? fp.team.id : "");
-              if (gTid !== tid) return;
-              const name = fp ? fp.player.name : "Gol";
-              map.set(name, (map.get(name) || 0) + Math.max(1, Number(g.count) || 1));
-            });
-            return Array.from(map.entries()).map(([n, c]) => `⚽ ${n}${c > 1 ? ` x${c}` : ""}`);
-          };
-
-          const hGoalsLines = getTeamScorerLines(h.id);
-          const aGoalsLines = getTeamScorerLines(a.id);
-          ctx.fillStyle = "#6ee7b7";
-          ctx.font = "700 20px sans-serif";
-          hGoalsLines.slice(0, 3).forEach((line, idx) => ctx.fillText(line, 282, 608 + idx * 26));
-          aGoalsLines.slice(0, 3).forEach((line, idx) => ctx.fillText(line, 797, 608 + idx * 26));
-
-          const mvpInfo = m.mvpPlayerId ? findPlayer(m.mvpPlayerId) : null;
-          if (mvpInfo) {
-            drawRoundRect(180, 745, 720, 76, 18, "rgba(245, 158, 11, 0.18)", "rgba(245, 158, 11, 0.65)");
-            ctx.fillStyle = "#fbbf24"; ctx.font = "800 30px sans-serif";
-            ctx.fillText(`⭐ MVP: ${mvpInfo.player.name}`, 540, 794);
-          }
-
-          const link = document.createElement("a");
-          link.download = `placa-${h.short}-vs-${a.short}.png`;
-          link.href = canvas.toDataURL("image/png");
-          link.click();
-          showToast("📸 Placa con marca de agua descargada");
-        };
-
-        const wmSrc = state.tournament.watermarkUrl || state.tournament.logoUrl || ("data:image/svg+xml;charset=UTF-8," + encodeURIComponent(getDefaultLogoSvg(state.tournament.logoColor || "#10b981")));
-        const wmImg = new Image();
-        wmImg.crossOrigin = "anonymous";
-        wmImg.onload = () => renderFlyerWithWatermark(wmImg);
-        wmImg.onerror = () => renderFlyerWithWatermark(null);
-        wmImg.src = wmSrc;
       } else if (action === "push-cloud-now") {
         if (!ui.isAdmin) return;
         pushStateToFirebase(false); showToast("⬆️ Sincronizando con Firebase...");
@@ -3928,14 +3978,6 @@
 
       if (action === "filter-round") { ui.filterRound = target.value; renderAll(); }
       else if (action === "filter-team") { ui.filterTeam = target.value; renderAll(); }
-      else if (action === "set-round-mvp") {
-        if (!ui.isAdmin) return;
-        const r = String(target.dataset.round);
-        if (!state.roundMvps) state.roundMvps = {};
-        state.roundMvps[r] = target.value;
-        saveState();
-        showToast(`🏅 Jugador de la Fecha ${r} actualizado`);
-      }
       else if (action === "select-admin-team") { if (ui.isAdmin) { ui.adminTeamId = target.value; renderAll(); } }
       else if (action === "set-player-override") { if (ui.isAdmin) { state.playerStatusOverrides[target.dataset.playerId] = target.value; saveState(); } }
       else if (action === "inline-player-num") {
@@ -3949,61 +3991,59 @@
         saveState();
         showToast("Dorsal actualizado");
       }
-      else if (action === "inline-staff-role") {
-        if (!ui.isAdmin) return;
-        const team = getTeam(target.dataset.teamId);
-        if (!team || !Array.isArray(team.staff)) return;
-        const st = team.staff.find(s => s.id === target.dataset.staffId);
-        if (!st) return;
-        st.role = target.value;
-        saveState();
-        showToast("Cargo de cuerpo técnico actualizado");
-      }
     });
 
     function updatePwaIconsFromCover() {
       const coverSrc = (state.cover && state.cover.imageUrl) ? state.cover.imageUrl : getDefaultCoverSvg();
-      function renderPngIcon(size, callback) {
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.onload = () => {
-          try {
-            const canvas = document.createElement("canvas");
-            canvas.width = size; canvas.height = size;
-            const ctx = canvas.getContext("2d");
-            const minSide = Math.min(img.width || size, img.height || size);
-            const sx = ((img.width || size) - minSide) / 2;
-            const sy = ((img.height || size) - minSide) / 2;
-            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-            callback(canvas.toDataURL("image/png"));
-          } catch (e) { callback(coverSrc); }
-        };
-        img.onerror = () => callback(coverSrc);
-        img.src = coverSrc;
-      }
+      if (ui.lastIconCoverUrl === coverSrc && ui.cachedIcon192) return;
+      ui.lastIconCoverUrl = coverSrc;
 
-      renderPngIcon(192, (icon192) => {
+      const applyManifestWithIcon = (icon192) => {
+        ui.cachedIcon192 = icon192;
         const fav = document.getElementById("dynamic-favicon"), appleIcon = document.getElementById("dynamic-apple-icon");
         if (fav) fav.href = icon192;
         if (appleIcon) appleIcon.href = icon192;
-        renderPngIcon(512, (icon512) => {
-          const manifest = {
-            name: state.tournament.name || "Copa 1928", short_name: state.tournament.name || "Copa 1928",
-            description: state.tournament.subtitle || "Fixture, Posiciones, Planteles y Disciplina",
-            start_url: window.location.pathname || "./", scope: "./", display: "standalone", orientation: "portrait",
-            background_color: "#070b14", theme_color: "#090e1a",
-            icons: [
-              { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
-              { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
-            ]
-          };
-          const link = document.getElementById("dynamic-manifest");
-          if (link) {
-            try { link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" })); }
-            catch (e) { link.href = "data:application/manifest+json;charset=UTF-8," + encodeURIComponent(JSON.stringify(manifest)); }
-          }
-        });
-      });
+        const manifest = {
+          name: state.tournament.name || "Copa 1928",
+          short_name: state.tournament.name || "Copa 1928",
+          description: state.tournament.subtitle || "Fixture, Posiciones, Planteles y Disciplina",
+          start_url: window.location.pathname || "./",
+          scope: "./",
+          display: "standalone",
+          orientation: "portrait",
+          background_color: "#070b14",
+          theme_color: "#090e1a",
+          icons: [
+            { src: icon192, sizes: "192x192", type: "image/png", purpose: "any" },
+            { src: icon192, sizes: "512x512", type: "image/png", purpose: "any" }
+          ]
+        };
+        const link = document.getElementById("dynamic-manifest");
+        if (link) {
+          link.href = "data:application/manifest+json;charset=UTF-8," + encodeURIComponent(JSON.stringify(manifest));
+        }
+      };
+
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = 192; canvas.height = 192;
+          const ctx = canvas.getContext("2d");
+          const minSide = Math.min(img.width || 192, img.height || 192);
+          const sx = ((img.width || 192) - minSide) / 2;
+          const sy = ((img.height || 192) - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 192, 192);
+          const png192 = canvas.toDataURL("image/png");
+          canvas.width = 0; canvas.height = 0;
+          applyManifestWithIcon(png192);
+        } catch (e) {
+          applyManifestWithIcon(coverSrc);
+        }
+      };
+      img.onerror = () => applyManifestWithIcon(coverSrc);
+      img.src = coverSrc;
     }
 
     (function setupPwa() {
