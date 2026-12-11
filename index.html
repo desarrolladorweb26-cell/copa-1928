@@ -3994,66 +3994,29 @@
     });
 
     function updatePwaIconsFromCover() {
-      const coverSrc = (state.cover && state.cover.imageUrl) ? state.cover.imageUrl : getDefaultCoverSvg();
-      if (ui.lastIconCoverUrl === coverSrc && ui.cachedIcon192) return;
-      ui.lastIconCoverUrl = coverSrc;
-
-      const applyManifestWithIcon = (icon192) => {
-        ui.cachedIcon192 = icon192;
-        const fav = document.getElementById("dynamic-favicon"), appleIcon = document.getElementById("dynamic-apple-icon");
-        if (fav) fav.href = icon192;
-        if (appleIcon) appleIcon.href = icon192;
-        const manifest = {
-          name: state.tournament.name || "Copa 1928",
-          short_name: state.tournament.name || "Copa 1928",
-          description: state.tournament.subtitle || "Fixture, Posiciones, Planteles y Disciplina",
-          start_url: window.location.pathname || "./",
-          scope: "./",
-          display: "standalone",
-          orientation: "portrait",
-          background_color: "#070b14",
-          theme_color: "#090e1a",
-          icons: [
-            { src: icon192, sizes: "192x192", type: "image/png", purpose: "any" },
-            { src: icon192, sizes: "512x512", type: "image/png", purpose: "any" }
-          ]
-        };
-        const link = document.getElementById("dynamic-manifest");
-        if (link) {
-          link.href = "data:application/manifest+json;charset=UTF-8," + encodeURIComponent(JSON.stringify(manifest));
-        }
-      };
-
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = () => {
-        try {
-          const canvas = document.createElement("canvas");
-          canvas.width = 192; canvas.height = 192;
-          const ctx = canvas.getContext("2d");
-          const minSide = Math.min(img.width || 192, img.height || 192);
-          const sx = ((img.width || 192) - minSide) / 2;
-          const sy = ((img.height || 192) - minSide) / 2;
-          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 192, 192);
-          const png192 = canvas.toDataURL("image/png");
-          canvas.width = 0; canvas.height = 0;
-          applyManifestWithIcon(png192);
-        } catch (e) {
-          applyManifestWithIcon(coverSrc);
-        }
-      };
-      img.onerror = () => applyManifestWithIcon(coverSrc);
-      img.src = coverSrc;
+      if (ui.cachedIcon192) return;
+      // Ícono SVG vectorial ultra liviano (< 600 bytes) para evitar que el instalador WebAPK
+      // de Android/iOS colapse por exceso de memoria Base64 al crear el acceso directo.
+      const tinyIconSvg = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#070b14"/><circle cx="96" cy="96" r="68" fill="#10b981"/><text x="96" y="114" font-family="sans-serif" font-size="56" font-weight="900" fill="#04130d" text-anchor="middle">1928</text></svg>`
+      );
+      ui.cachedIcon192 = tinyIconSvg;
+      const fav = document.getElementById("dynamic-favicon");
+      const appleIcon = document.getElementById("dynamic-apple-icon");
+      if (fav) fav.href = tinyIconSvg;
+      if (appleIcon) appleIcon.href = tinyIconSvg;
     }
 
     (function setupPwa() {
       updatePwaIconsFromCover();
       window.addEventListener("beforeinstallprompt", (ev) => { ev.preventDefault(); ui.deferredInstallPrompt = ev; updateInstallButtonsVisibility(); });
-      window.addEventListener("appinstalled", () => { ui.deferredInstallPrompt = null; ui.installBarDismissed = true; updateInstallButtonsVisibility(); showToast("✅ App Copa 1928 instalada"); });
+      window.addEventListener("appinstalled", () => { ui.deferredInstallPrompt = null; ui.installBarDismissed = true; updateInstallButtonsVisibility(); showToast("✅ Acceso directo creado"); });
     })();
 
-    renderAll();
-    initFirebaseSync();
+    requestAnimationFrame(() => {
+      renderAll();
+      setTimeout(() => { initFirebaseSync(); }, 120);
+    });
   </script>
 </body>
 </html>
