@@ -250,6 +250,18 @@
     .inapp-gate { position: fixed; inset: 0; z-index: 9800; background: rgba(5, 8, 17, 0.96); backdrop-filter: blur(14px); display: flex; align-items: center; justify-content: center; padding: 14px; }
     .inapp-gate.hidden { display: none; }
     .inapp-gate-card { width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--accent); border-radius: 20px; padding: 20px 16px; text-align: center; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75); }
+    .scroll-top-fab {
+      position: fixed; right: 16px; bottom: max(76px, calc(env(safe-area-inset-bottom) + 66px)); z-index: 8400;
+      width: 46px; height: 46px; border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #04130d;
+      border: 2px solid rgba(255, 255, 255, 0.25); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transform: translateY(16px) scale(0.92);
+      transition: opacity 0.25s ease, transform 0.25s ease, background 0.18s ease;
+    }
+    .scroll-top-fab.visible { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+    .scroll-top-fab:hover { background: #34d399; transform: translateY(-2px) scale(1.04); }
+    .scroll-top-fab:active { transform: scale(0.95); }
     .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); z-index: 9999; background: #0f172a; border: 1px solid var(--accent); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; max-width: 92vw; text-align: center; box-shadow: 0 12px 30px rgba(0,0,0,0.55); transition: transform 0.28s ease; pointer-events: none; }
     .toast.show { transform: translateX(-50%) translateY(0); }
     .muted { color: var(--muted); font-size: 0.8rem; }
@@ -363,6 +375,11 @@
       </div>
     </div>
   </div>
+  <button type="button" id="scrollTopFab" class="scroll-top-fab" data-action="scroll-to-top" title="Volver arriba" aria-label="Volver arriba">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
   <div id="toast" class="toast"></div>
   <script type="application/json" id="initial-tournament-data">null</script>
   <script type="application/json" id="initial-firebase-config">null</script>
@@ -849,6 +866,7 @@
         showToast("⚠️ Memoria local llena (usá imágenes más livianas)");
       }
       if (!skipCloud) pushStateToFirebase(true);
+      updatePwaIconsFromCover();
       renderAll();
     }
 
@@ -1096,6 +1114,7 @@
         else { badge.style.display = "none"; }
       }
 
+      updatePwaIconsFromCover();
       updateSyncIndicator();
       updateInstallButtonsVisibility();
     }
@@ -2211,6 +2230,7 @@
             <button type="button" class="btn btn-ghost" data-action="open-rules-editor">📜 Editar Reglamento y Avisos</button>
             <button type="button" class="btn btn-primary" data-action="open-add-manual-card">+ Cargar Tarjeta / Sanción</button>
             <button type="button" class="btn btn-gold" data-action="generate-round-robin">🔄 Generar Fixture Todos contra Todos</button>
+            <button type="button" class="btn btn-gold" data-action="download-apk-icons-from-cover">🖼️ Descargar Iconos APK desde Portada</button>
             <button type="button" class="btn btn-primary" data-action="download-standalone-html">⬇️ Descargar index.html Autónomo</button>
             <button type="button" class="btn btn-ghost" data-action="export-json">📤 Exportar JSON</button>
             <button type="button" class="btn btn-ghost" data-action="trigger-import-json">📥 Importar JSON</button>
@@ -3557,8 +3577,11 @@
         e.stopPropagation(); openCoverEditorModal();
       } else if (action === "switch-tab") {
         const nextTab = target.dataset.tab;
-        if (nextTab === "admin" && !ui.isAdmin) { requireAdmin(() => { ui.activeTab = "admin"; renderAll(); }); return; }
+        if (nextTab === "admin" && !ui.isAdmin) { requireAdmin(() => { ui.activeTab = "admin"; renderAll(); window.scrollTo({ top: 0, behavior: "smooth" }); }); return; }
         ui.activeTab = nextTab; renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (action === "scroll-to-top") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
       } else if (action === "exit-admin") {
         ui.isAdmin = false; if (ui.activeTab === "admin") ui.activeTab = "fixture"; renderAll(); showToast("👁️ Vista Visitante activa");
       } else if (action === "toggle-admin") {
@@ -4001,6 +4024,9 @@
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob); a.download = "index.html"; a.click();
         showToast("⬇️ Descargando index.html con datos y Firebase");
+      } else if (action === "download-apk-icons-from-cover") {
+        if (!ui.isAdmin) return;
+        downloadCoverIconsForApk();
       } else if (action === "export-json") {
         if (!ui.isAdmin) return;
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
@@ -4082,7 +4108,108 @@
       }
     });
 
+    function getCoverOrLogoSource() {
+      const coverSrc = (state.cover && state.cover.imageUrl) ? String(state.cover.imageUrl).trim() : "";
+      const logoSrc = (state.tournament && state.tournament.logoUrl) ? String(state.tournament.logoUrl).trim() : "";
+      return coverSrc || logoSrc || getDefaultCoverSvg();
+    }
+
+    function renderSquareCoverDataUrl(src, size) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+            const minSide = Math.min(img.width || size, img.height || size);
+            const sx = ((img.width || size) - minSide) / 2;
+            const sy = ((img.height || size) - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            resolve(canvas.toDataURL("image/png"));
+          } catch (e) {
+            resolve("");
+          }
+        };
+        img.onerror = () => resolve("");
+        img.src = src;
+      });
+    }
+
+    async function updatePwaIconsFromCover() {
+      const src = getCoverOrLogoSource();
+      if (!src || ui.lastIconCoverUrl === src) return;
+      ui.lastIconCoverUrl = src;
+      const icon192 = await renderSquareCoverDataUrl(src, 192);
+      const finalHref = icon192 || src;
+      ui.cachedIcon192 = finalHref;
+
+      const fav = document.getElementById("dynamic-favicon");
+      const appleIcon = document.getElementById("dynamic-apple-icon");
+      if (fav) fav.href = finalHref;
+      if (appleIcon) appleIcon.href = finalHref;
+
+      if (icon192) {
+        try {
+          const icon512 = await renderSquareCoverDataUrl(src, 512) || icon192;
+          const dynamicManifestObj = {
+            name: `${state.tournament.name || "Copa 1928"} - Torneo de Fútbol`,
+            short_name: (state.tournament.name || "Copa 1928").slice(0, 16),
+            start_url: window.location.origin + "/",
+            scope: window.location.origin + "/",
+            display: "standalone",
+            background_color: "#070b14",
+            theme_color: "#090e1a",
+            orientation: "portrait",
+            icons: [
+              { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+              { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+            ]
+          };
+          if (ui.cachedManifestUrl) URL.revokeObjectURL(ui.cachedManifestUrl);
+          const blob = new Blob([JSON.stringify(dynamicManifestObj)], { type: "application/manifest+json" });
+          ui.cachedManifestUrl = URL.createObjectURL(blob);
+          const manifestLink = document.getElementById("dynamic-manifest");
+          if (manifestLink) manifestLink.href = ui.cachedManifestUrl;
+        } catch (e) {}
+      }
+    }
+
+    async function downloadCoverIconsForApk() {
+      const src = getCoverOrLogoSource();
+      showToast("⏳ Generando icon-192.png e icon-512.png desde la portada...");
+      const p192 = await renderSquareCoverDataUrl(src, 192);
+      const p512 = await renderSquareCoverDataUrl(src, 512);
+      if (!p192 || !p512) {
+        showToast("⚠️ No se pudo procesar la imagen de portada");
+        return;
+      }
+      const a192 = document.createElement("a");
+      a192.download = "icon-192.png";
+      a192.href = p192;
+      a192.click();
+      setTimeout(() => {
+        const a512 = document.createElement("a");
+        a512.download = "icon-512.png";
+        a512.href = p512;
+        a512.click();
+        showToast("✅ Descargados icon-192.png e icon-512.png para subir a GitHub");
+      }, 450);
+    }
+
+    function updateScrollTopButton() {
+      const btn = document.getElementById("scrollTopFab");
+      if (!btn) return;
+      const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+      btn.classList.toggle("visible", scrollY > 240);
+    }
+
+    window.addEventListener("scroll", updateScrollTopButton, { passive: true });
+
     (function setupPwa() {
+      updatePwaIconsFromCover();
       window.addEventListener("beforeinstallprompt", (ev) => { ev.preventDefault(); ui.deferredInstallPrompt = ev; updateInstallButtonsVisibility(); });
       window.addEventListener("appinstalled", () => { ui.deferredInstallPrompt = null; ui.installBarDismissed = true; updateInstallButtonsVisibility(); showToast("✅ Acceso directo creado"); });
 
